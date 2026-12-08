@@ -32,6 +32,7 @@ class FakePrayerRepository implements PrayerRepository {
     String? nameAr,
     String? nameEn,
     DateTime? date,
+    int hijriDayOffset = 0,
   }) async {
     final base = DateTime(2026, 11, 25, 4, 45);
     final prayers = [

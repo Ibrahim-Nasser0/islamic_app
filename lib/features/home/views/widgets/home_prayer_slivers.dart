@@ -5,6 +5,7 @@ import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/responsive/responsive_content_frame.dart';
+import '../../../../core/routes/routes.dart';
 import '../../../../core/widgets/custom_skeleton.dart';
 import '../../presentation/cubit/prayer_times_cubit.dart';
 import '../../presentation/cubit/prayer_times_state.dart';
@@ -144,6 +145,12 @@ class _HeroCardSlot extends StatelessWidget {
             isManualLocation: state.isManualLocation,
             isRefreshingLocation: state.isRefreshingLocation,
             onLocationTap: () => handleHomeLocationTap(context),
+            onDateTap: () async {
+              await Navigator.pushNamed(context, Routes.hijriCalendar);
+              if (context.mounted) {
+                context.read<PrayerTimesCubit>().loadPrayerTimes();
+              }
+            },
           );
         }
         return CustomSkeleton(height: 220.h, borderRadius: 24);

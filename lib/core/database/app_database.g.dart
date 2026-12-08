@@ -2639,6 +2639,219 @@ class AzkarProgressEntriesCompanion
   }
 }
 
+class $FavoriteDuasTable extends FavoriteDuas
+    with TableInfo<$FavoriteDuasTable, FavoriteDua> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FavoriteDuasTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _duaIdMeta = const VerificationMeta('duaId');
+  @override
+  late final GeneratedColumn<String> duaId = GeneratedColumn<String>(
+    'dua_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [duaId, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'favorite_duas';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FavoriteDua> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('dua_id')) {
+      context.handle(
+        _duaIdMeta,
+        duaId.isAcceptableOrUnknown(data['dua_id']!, _duaIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_duaIdMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {duaId};
+  @override
+  FavoriteDua map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FavoriteDua(
+      duaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dua_id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $FavoriteDuasTable createAlias(String alias) {
+    return $FavoriteDuasTable(attachedDatabase, alias);
+  }
+}
+
+class FavoriteDua extends DataClass implements Insertable<FavoriteDua> {
+  final String duaId;
+  final DateTime createdAt;
+  const FavoriteDua({required this.duaId, required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['dua_id'] = Variable<String>(duaId);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  FavoriteDuasCompanion toCompanion(bool nullToAbsent) {
+    return FavoriteDuasCompanion(
+      duaId: Value(duaId),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory FavoriteDua.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FavoriteDua(
+      duaId: serializer.fromJson<String>(json['duaId']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'duaId': serializer.toJson<String>(duaId),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  FavoriteDua copyWith({String? duaId, DateTime? createdAt}) => FavoriteDua(
+    duaId: duaId ?? this.duaId,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  FavoriteDua copyWithCompanion(FavoriteDuasCompanion data) {
+    return FavoriteDua(
+      duaId: data.duaId.present ? data.duaId.value : this.duaId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FavoriteDua(')
+          ..write('duaId: $duaId, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(duaId, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FavoriteDua &&
+          other.duaId == this.duaId &&
+          other.createdAt == this.createdAt);
+}
+
+class FavoriteDuasCompanion extends UpdateCompanion<FavoriteDua> {
+  final Value<String> duaId;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const FavoriteDuasCompanion({
+    this.duaId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FavoriteDuasCompanion.insert({
+    required String duaId,
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : duaId = Value(duaId);
+  static Insertable<FavoriteDua> custom({
+    Expression<String>? duaId,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (duaId != null) 'dua_id': duaId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FavoriteDuasCompanion copyWith({
+    Value<String>? duaId,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return FavoriteDuasCompanion(
+      duaId: duaId ?? this.duaId,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (duaId.present) {
+      map['dua_id'] = Variable<String>(duaId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FavoriteDuasCompanion(')
+          ..write('duaId: $duaId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2652,9 +2865,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $QuranReadingStatesTable(this);
   late final $AzkarProgressEntriesTable azkarProgressEntries =
       $AzkarProgressEntriesTable(this);
+  late final $FavoriteDuasTable favoriteDuas = $FavoriteDuasTable(this);
   late final TasbeehDao tasbeehDao = TasbeehDao(this as AppDatabase);
   late final QuranDao quranDao = QuranDao(this as AppDatabase);
   late final AzkarDao azkarDao = AzkarDao(this as AppDatabase);
+  late final DuasDao duasDao = DuasDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2666,6 +2881,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     quranBookmarks,
     quranReadingStates,
     azkarProgressEntries,
+    favoriteDuas,
   ];
 }
 
@@ -4091,6 +4307,149 @@ typedef $$AzkarProgressEntriesTableProcessedTableManager =
       AzkarProgressEntry,
       PrefetchHooks Function()
     >;
+typedef $$FavoriteDuasTableCreateCompanionBuilder =
+    FavoriteDuasCompanion Function({
+      required String duaId,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+typedef $$FavoriteDuasTableUpdateCompanionBuilder =
+    FavoriteDuasCompanion Function({
+      Value<String> duaId,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$FavoriteDuasTableFilterComposer
+    extends Composer<_$AppDatabase, $FavoriteDuasTable> {
+  $$FavoriteDuasTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get duaId => $composableBuilder(
+    column: $table.duaId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FavoriteDuasTableOrderingComposer
+    extends Composer<_$AppDatabase, $FavoriteDuasTable> {
+  $$FavoriteDuasTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get duaId => $composableBuilder(
+    column: $table.duaId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FavoriteDuasTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FavoriteDuasTable> {
+  $$FavoriteDuasTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get duaId =>
+      $composableBuilder(column: $table.duaId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$FavoriteDuasTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FavoriteDuasTable,
+          FavoriteDua,
+          $$FavoriteDuasTableFilterComposer,
+          $$FavoriteDuasTableOrderingComposer,
+          $$FavoriteDuasTableAnnotationComposer,
+          $$FavoriteDuasTableCreateCompanionBuilder,
+          $$FavoriteDuasTableUpdateCompanionBuilder,
+          (
+            FavoriteDua,
+            BaseReferences<_$AppDatabase, $FavoriteDuasTable, FavoriteDua>,
+          ),
+          FavoriteDua,
+          PrefetchHooks Function()
+        > {
+  $$FavoriteDuasTableTableManager(_$AppDatabase db, $FavoriteDuasTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FavoriteDuasTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FavoriteDuasTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FavoriteDuasTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> duaId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FavoriteDuasCompanion(
+                duaId: duaId,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String duaId,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FavoriteDuasCompanion.insert(
+                duaId: duaId,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FavoriteDuasTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FavoriteDuasTable,
+      FavoriteDua,
+      $$FavoriteDuasTableFilterComposer,
+      $$FavoriteDuasTableOrderingComposer,
+      $$FavoriteDuasTableAnnotationComposer,
+      $$FavoriteDuasTableCreateCompanionBuilder,
+      $$FavoriteDuasTableUpdateCompanionBuilder,
+      (
+        FavoriteDua,
+        BaseReferences<_$AppDatabase, $FavoriteDuasTable, FavoriteDua>,
+      ),
+      FavoriteDua,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4107,4 +4466,6 @@ class $AppDatabaseManager {
       $$QuranReadingStatesTableTableManager(_db, _db.quranReadingStates);
   $$AzkarProgressEntriesTableTableManager get azkarProgressEntries =>
       $$AzkarProgressEntriesTableTableManager(_db, _db.azkarProgressEntries);
+  $$FavoriteDuasTableTableManager get favoriteDuas =>
+      $$FavoriteDuasTableTableManager(_db, _db.favoriteDuas);
 }

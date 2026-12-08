@@ -39,6 +39,7 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
         longitude: _currentLng,
         nameAr: _currentNameAr,
         nameEn: _currentNameEn,
+        hijriDayOffset: _settingsDs?.getHijriDayOffset() ?? 0,
       );
 
       _currentLat = schedule.latitude;
@@ -166,7 +167,8 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
     final scheduler = _alarmScheduler;
     final ds = _settingsDs;
     if (scheduler == null || ds == null) return;
-    final key = '${lat.toStringAsFixed(3)},${lng.toStringAsFixed(3)}';
+    final offset = ds.getHijriDayOffset();
+    final key = '${lat.toStringAsFixed(3)},${lng.toStringAsFixed(3)},$offset';
     if (_lastScheduledCoords == key) return;
     _lastScheduledCoords = key;
     unawaited(

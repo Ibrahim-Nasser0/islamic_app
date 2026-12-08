@@ -24,7 +24,7 @@ class HomeQuickActionsBar extends StatelessWidget {
     final actions = [
       ('qibla'.tr(), FlutterIslamicIcons.solidQibla, Routes.qibla),
       ('mosques'.tr(), FlutterIslamicIcons.locationMosque, Routes.mosques),
-      ('azkar'.tr(), FlutterIslamicIcons.prayer, null),
+      ('duas_short'.tr(), FlutterIslamicIcons.prayer, Routes.duas),
       ('tasbeeh'.tr(), FlutterIslamicIcons.solidTasbih, Routes.tasbeeh),
     ];
 

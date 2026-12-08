@@ -7,6 +7,7 @@ import '../api/api_interceptors.dart';
 import '../config/app_config.dart';
 import '../database/app_database.dart';
 import '../database/daos/azkar_dao.dart';
+import '../database/daos/duas_dao.dart';
 import '../database/daos/hadith_dao.dart';
 import '../database/daos/quran_dao.dart';
 import '../database/daos/tasbeeh_dao.dart';
@@ -48,6 +49,12 @@ import '../../features/mosques/data/datasources/mosques_remote_data_source.dart'
 import '../../features/mosques/data/repositories/mosques_repository_impl.dart';
 import '../../features/mosques/domain/repositories/mosques_repository.dart';
 import '../../features/mosques/presentation/cubit/mosques_cubit.dart';
+import '../../features/hijri_calendar/domain/usecases/build_hijri_month_use_case.dart';
+import '../../features/hijri_calendar/presentation/cubit/hijri_calendar_cubit.dart';
+import '../../features/duas/data/datasources/duas_local_data_source.dart';
+import '../../features/duas/data/repositories/duas_repository_impl.dart';
+import '../../features/duas/domain/repositories/duas_repository.dart';
+import '../../features/duas/presentation/cubit/duas_cubit.dart';
 
 final sl = GetIt.instance;
 
@@ -63,6 +70,7 @@ Future<void> init() async {
   sl.registerLazySingleton<TasbeehDao>(() => appDb.tasbeehDao);
   sl.registerLazySingleton<QuranDao>(() => appDb.quranDao);
   sl.registerLazySingleton<AzkarDao>(() => appDb.azkarDao);
+  sl.registerLazySingleton<DuasDao>(() => appDb.duasDao);
   await SharedPrefsToDriftMigrator.migrateIfNeeded(appDb, sharedPreferences);
 
   final hadithCatalogDb = HadithCatalogDatabase();
@@ -172,4 +180,17 @@ Future<void> init() async {
   await tasbeehDs.warmUp();
   sl.registerLazySingleton<TasbeehLocalDataSource>(() => tasbeehDs);
   sl.registerFactory(() => TasbeehCubit(localDs: sl()));
+
+  // Hijri Calendar & Duas Library
+  sl.registerLazySingleton(
+      () => BuildHijriMonthUseCase(calculationService: sl()));
+  sl.registerFactory(() => HijriCalendarCubit(
+        buildMonthUseCase: sl(),
+        settingsDs: sl(),
+      ));
+  sl.registerLazySingleton<DuasLocalDataSource>(
+      () => DuasLocalDataSourceImpl(duasDao: sl()));
+  sl.registerLazySingleton<DuasRepository>(
+      () => DuasRepositoryImpl(localDataSource: sl()));
+  sl.registerFactory(() => DuasCubit(repository: sl()));
 }

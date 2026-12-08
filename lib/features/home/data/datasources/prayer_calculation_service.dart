@@ -13,6 +13,7 @@ class PrayerCalculationService {
     required String locationNameAr,
     required String locationNameEn,
     DateTime? targetDate,
+    int hijriDayOffset = 0,
   }) {
     final now = DateTime.now();
     final date = targetDate ?? now;
@@ -102,7 +103,7 @@ class PrayerCalculationService {
       ));
     }
 
-    final hijri = HijriDateHelper.getHijriDate(date);
+    final hijri = HijriDateHelper.getHijriDate(date, dayOffset: hijriDayOffset);
 
     return DailyPrayerSchedule(
       prayers: entries,

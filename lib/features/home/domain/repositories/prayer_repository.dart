@@ -10,6 +10,7 @@ abstract class PrayerRepository {
     String? nameAr,
     String? nameEn,
     DateTime? date,
+    int hijriDayOffset = 0,
   });
 
   /// Detects user's live GPS coordinates with multi-stage caching & status reporting.

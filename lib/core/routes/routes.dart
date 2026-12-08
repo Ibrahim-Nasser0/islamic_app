@@ -18,4 +18,6 @@ class Routes {
   static const String hadithDetail = '/hadith-detail';
   static const String adhan = '/adhan';
   static const String privacyPolicy = '/privacy-policy';
+  static const String hijriCalendar = '/hijri-calendar';
+  static const String duas = '/duas';
 }

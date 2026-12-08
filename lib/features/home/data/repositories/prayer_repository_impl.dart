@@ -39,6 +39,7 @@ class PrayerRepositoryImpl implements PrayerRepository {
     String? nameAr,
     String? nameEn,
     DateTime? date,
+    int hijriDayOffset = 0,
   }) async {
     double lat;
     double lng;
@@ -64,6 +65,7 @@ class PrayerRepositoryImpl implements PrayerRepository {
       locationNameAr: locAr,
       locationNameEn: locEn,
       targetDate: date,
+      hijriDayOffset: hijriDayOffset,
     );
   }
 }

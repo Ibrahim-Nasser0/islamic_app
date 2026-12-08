@@ -38,6 +38,7 @@ class AppConstants {
   static const String dailyWirdCompletedDateKey = 'daily_wird_completed_date';
   static const String dailyWirdCursorCompletedKey = 'daily_wird_cursor_completed';
   static const String dailyWirdLastBatchEndKey = 'daily_wird_last_batch_end';
+  static const String hijriDayOffsetKey = 'hijri_day_offset';
 
   // Pagination
   static const int defaultPageSize = 20;

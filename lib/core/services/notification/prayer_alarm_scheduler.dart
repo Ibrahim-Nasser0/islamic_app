@@ -56,12 +56,14 @@ class PrayerAlarmScheduler {
 
     for (int dayOffset = 0; dayOffset < bridgeWindowDays; dayOffset++) {
       final targetDate = now.add(Duration(days: dayOffset));
+      final hijriOffset = ds?.getHijriDayOffset() ?? 0;
       final schedule = _calculationService.calculateSchedule(
         latitude: latitude,
         longitude: longitude,
         locationNameAr: locAr,
         locationNameEn: locEn,
         targetDate: targetDate,
+        hijriDayOffset: hijriOffset,
       );
 
       final adhanPrayers =
@@ -123,7 +125,10 @@ class PrayerAlarmScheduler {
     final resolvedCityEn = (cityEn ?? savedLoc?.nameEn ?? '').trim();
     final chosen = muadhin ?? _resolveMuadhin(ds);
     final lang = languageCode ?? (ds?.getLanguageCode() ?? 'ar');
-    final hijri = HijriDateHelper.getHijriDate(DateTime.now());
+    final hijri = HijriDateHelper.getHijriDate(
+      DateTime.now(),
+      dayOffset: ds?.getHijriDayOffset() ?? 0,
+    );
     await _nativeBridge.previewNativeAdhan({
       'prayerKey': 'fajr',
       'titleAr': 'الفجر',

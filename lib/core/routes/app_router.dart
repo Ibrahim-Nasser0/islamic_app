@@ -15,6 +15,8 @@ import '../../features/tasbeeh/views/tasbeeh_screen.dart';
 import '../../features/adhan/views/adhan_screen.dart';
 import '../../features/adhan/presentation/models/adhan_args.dart';
 import '../../features/settings/views/privacy_policy_screen.dart';
+import '../../features/hijri_calendar/views/hijri_calendar_screen.dart';
+import '../../features/duas/views/duas_screen.dart';
 
 /// Application Router
 class AppRouter {
@@ -88,6 +90,15 @@ class AppRouter {
         );
       case Routes.privacyPolicy:
         return _buildRoute(const PrivacyPolicyScreen(), settings);
+      case Routes.hijriCalendar:
+        return _buildRoute(const HijriCalendarScreen(), settings);
+      case Routes.duas:
+        final args = settings.arguments as Map<String, dynamic>?;
+        final initialCategoryId = args?['categoryId'] as String?;
+        return _buildRoute(
+          DuasScreen(initialCategoryId: initialCategoryId),
+          settings,
+        );
       default:
         return _buildRoute(
           Scaffold(

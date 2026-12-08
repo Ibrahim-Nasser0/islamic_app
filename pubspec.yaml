@@ -93,6 +93,7 @@ flutter:
     - assets/images/
     - assets/lang/
     - assets/hadith/
+    - assets/duas/
     - assets/audio/abdulbasit/
     - assets/audio/harram/
     - assets/audio/alafasy/
