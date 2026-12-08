@@ -3,7 +3,9 @@ import 'package:flutter/foundation.dart';
 import '../../../features/home/data/datasources/hijri_date_helper.dart';
 import '../../../features/home/data/datasources/prayer_calculation_service.dart';
 import '../../../features/home/domain/entities/prayer_time_entry.dart';
+import '../../../features/settings/data/datasources/settings_audio_store.dart';
 import '../../../features/settings/data/datasources/settings_local_data_source.dart';
+import '../../../features/settings/domain/entities/audio_reminder_prefs.dart';
 import '../../../features/settings/presentation/models/muadhin_option.dart';
 import '../../di/injection_container.dart' as di;
 import '../native/native_alarm_bridge_service.dart';
@@ -42,6 +44,9 @@ class PrayerAlarmScheduler {
     }
 
     final ds = _trySettingsDs();
+    final audioPrefs = _tryAudioStore()?.load() ?? const AudioReminderPrefs();
+    final preOffsetMin = audioPrefs.prePrayerOffsetMinutes;
+    final preToneKey = audioPrefs.prePrayerTone.key;
     final savedLoc = ds?.getLocation();
     final resolvedCityAr = (cityAr ?? savedLoc?.nameAr ?? '').trim();
     final resolvedCityEn = (cityEn ?? savedLoc?.nameEn ?? '').trim();
@@ -72,7 +77,7 @@ class PrayerAlarmScheduler {
       for (int i = 0; i < adhanPrayers.length; i++) {
         final prayer = adhanPrayers[i];
         final isFajr = prayer.type == PrayerType.fajr;
-        final preTime = prayer.time.subtract(const Duration(minutes: 5));
+        final preTime = prayer.time.subtract(Duration(minutes: preOffsetMin));
 
         entries.add({
           'adhanId': 2000 + (dayOffset * 10) + i,
@@ -82,6 +87,7 @@ class PrayerAlarmScheduler {
           'titleEn': prayer.nameEn,
           'adhanAtMillis': prayer.time.millisecondsSinceEpoch,
           'preAtMillis': preTime.millisecondsSinceEpoch,
+          'preRawSound': audioPrefs.prePrayerTone.rawNameForPrayer(prayer.type.name),
           'rawSound': chosenMuadhin.getRawSound(isFajr: isFajr),
           'iosSound': chosenMuadhin.getIosCafSound(isFajr: isFajr),
           'channelId': chosenMuadhin.getChannelId(isFajr: isFajr),
@@ -94,7 +100,8 @@ class PrayerAlarmScheduler {
     await _nativeBridge.syncPrayerSchedule({
       'adhanEnabled': adhanEnabled,
       'preAlertEnabled': preAlertEnabled,
-      'preAlertOffsetMinutes': 5,
+      'preAlertOffsetMinutes': preOffsetMin,
+      'preAlertTone': preToneKey,
       'lockscreenEnabled': useLockscreen,
       'languageCode': lang,
       'latitude': latitude,
@@ -161,6 +168,15 @@ class PrayerAlarmScheduler {
       return di.sl<SettingsLocalDataSource>();
     } catch (e) {
       debugPrint('[PrayerAlarmScheduler] SettingsLocalDataSource unavailable: $e');
+      return null;
+    }
+  }
+
+  SettingsAudioStore? _tryAudioStore() {
+    try {
+      return di.sl<SettingsAudioStore>();
+    } catch (e) {
+      debugPrint('[PrayerAlarmScheduler] SettingsAudioStore unavailable: $e');
       return null;
     }
   }

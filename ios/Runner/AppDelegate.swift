@@ -65,7 +65,8 @@ import UserNotifications
     let startAzkar = UNNotificationAction(identifier: "START_AZKAR", title: "بدء الأذكار • Start Azkar", options: [.foreground])
     let snoozeAzkar = UNNotificationAction(identifier: "SNOOZE_AZKAR", title: "تأجيل ٣٠ د • Snooze 30m", options: [])
     let azkarCat = UNNotificationCategory(identifier: "AZKAR_CATEGORY", actions: [startAzkar, snoozeAzkar], intentIdentifiers: [], options: [])
-    center.setNotificationCategories([adhanCat, azkarCat])
+    let salawatCat = IosPeriodicRemindersScheduler.registerSalawatCategory()
+    center.setNotificationCategories([adhanCat, azkarCat, salawatCat])
   }
 
   private func handleMethodCall(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
@@ -76,6 +77,13 @@ import UserNotifications
     case "syncAzkarSchedule":
       guard let args = call.arguments as? [String: Any] else { result(false); return }
       IosAlarmScheduler.syncAzkarSchedule(args) { ok in DispatchQueue.main.async { result(ok) } }
+    case "syncSalawatSchedule":
+      guard let args = call.arguments as? [String: Any] else { result(false); return }
+      IosPeriodicRemindersScheduler.syncSalawatSchedule(args) { ok in DispatchQueue.main.async { result(ok) } }
+    case "syncSeasonalAudioSchedule":
+      guard let args = call.arguments as? [String: Any] else { result(false); return }
+      IosPeriodicRemindersScheduler.syncSeasonalAudio(args) { ok in DispatchQueue.main.async { result(ok) } }
+    case "consumeSalawatCount": result(IosPeriodicRemindersScheduler.consumeSalawatCount())
     case "cancelPrayerAlarms":
       IosAlarmScheduler.cancelRequests(withPrefixes: ["zad_pre_", "zad_adhan_"]) { DispatchQueue.main.async { result(nil) } }
     case "cancelAzkarAlarms":
@@ -122,15 +130,14 @@ import UserNotifications
 
   private func startFullAdhanAudio(rawSound: String) {
     stopAudio()
-    let subpath: String
-    switch rawSound {
-    case "abdulbasit_fajr": subpath = "audio/abdulbasit/abd-elbaset-fajr"
-    case "abdulbasit_regular": subpath = "audio/abdulbasit/abd-elbaset-regular"
-    case "alafasy_fajr": subpath = "audio/alafasy/alafasy-fajr"
-    case "alafasy_regular": subpath = "audio/alafasy/alafasy-regular"
-    case "al_harram_fajr": subpath = "audio/harram/al-harram-fajr"
-    default: subpath = "audio/harram/al-harram-regular"
-    }
+    let map = [
+      "abdulbasit_fajr": "audio/abdulbasit/abd-elbaset-fajr",
+      "abdulbasit_regular": "audio/abdulbasit/abd-elbaset-regular",
+      "alafasy_fajr": "audio/alafasy/alafasy-fajr",
+      "alafasy_regular": "audio/alafasy/alafasy-regular",
+      "al_harram_fajr": "audio/harram/al-harram-fajr",
+    ]
+    let subpath = map[rawSound] ?? "audio/harram/al-harram-regular"
     guard let path = Bundle.main.path(forResource: "Frameworks/App.framework/flutter_assets/assets/\(subpath)", ofType: "mp3") else { return }
     do {
       try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
@@ -187,7 +194,9 @@ import UserNotifications
   override func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
     let userInfo = response.notification.request.content.userInfo
     if response.actionIdentifier == "STOP_ADHAN" { stopAudio() }
+    else if response.actionIdentifier == "MARK_SALAWAT" { IosPeriodicRemindersScheduler.incrementSalawatCount() }
     else if response.actionIdentifier == "OPEN_QIBLA" { dispatchOrStoreRoute("/qibla", args: nil) }
+    else if let route = userInfo["route"] as? String { dispatchOrStoreRoute(route, args: nil) }
     else if response.actionIdentifier == "START_AZKAR" || (userInfo["mode"] as? String) == "azkar" {
       dispatchOrStoreRoute("/azkar-category", args: ["categoryId": userInfo["categoryId"] as? String ?? "morning"])
     } else if response.actionIdentifier == "SNOOZE_AZKAR" {

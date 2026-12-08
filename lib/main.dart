@@ -13,6 +13,7 @@ import 'core/widgets/app_unfocus.dart';
 import 'core/services/native/native_sync_coordinator.dart';
 import 'core/services/notification/notification_service.dart';
 import 'core/services/notification/prayer_alarm_scheduler.dart';
+import 'core/services/notification/audio_reminders_scheduler.dart';
 import 'core/services/notification/azkar_alarm_scheduler.dart';
 import 'features/settings/data/datasources/settings_local_data_source.dart';
 
@@ -135,6 +136,7 @@ Future<void> _bootstrapPostFrameServices({
     await azkarScheduler.scheduleDailyAzkar(
       enabled: settingsDs.getAzkarNotification(),
     );
+    await di.sl<AudioRemindersScheduler>().syncAll();
   } catch (e) {
     debugPrint('Scheduler bootstrap error: $e');
   }

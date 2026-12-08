@@ -52,6 +52,8 @@ void main() {
             {'categoryId': 'morning', 'dhikrId': 'm_1', 'remaining': 0},
             {'categoryId': 'evening', 'dhikrId': 'e_4', 'remaining': 2},
           ];
+        case 'consumeSalawatCount':
+          return 0;
         case 'consumePendingLaunchRoute':
           return {
             'route': '/azkar-category',
@@ -103,6 +105,7 @@ void main() {
     expect((launch?['args'] as Map)['categoryId'], 'morning');
     expect(calls.map((c) => c.method), [
       'consumeDhikrUpdates',
+      'consumeSalawatCount',
       'consumePendingLaunchRoute',
     ]);
   });

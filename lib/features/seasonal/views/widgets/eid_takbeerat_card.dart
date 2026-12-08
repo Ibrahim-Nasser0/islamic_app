@@ -17,12 +17,14 @@ class EidTakbeeratCard extends StatelessWidget {
   final int count;
   final VoidCallback onIncrement;
   final VoidCallback onReset;
+  final Widget? playerSlot;
 
   const EidTakbeeratCard({
     super.key,
     required this.count,
     required this.onIncrement,
     required this.onReset,
+    this.playerSlot,
   });
 
   @override
@@ -76,6 +78,10 @@ class EidTakbeeratCard extends StatelessWidget {
             ],
           ),
           Gap(8.h),
+          if (playerSlot != null) ...[
+            playerSlot!,
+            Gap(12.h),
+          ],
           Text(
             EidAndQadrCatalog.eidTakbeeratArabic,
             textDirection: ui.TextDirection.rtl,

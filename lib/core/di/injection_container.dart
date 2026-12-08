@@ -16,7 +16,6 @@ import '../database/hadith_catalog_database.dart';
 import '../database/shared_prefs_migrator.dart';
 import '../theme/theme_cubit.dart';
 import '../services/native/native_alarm_bridge_service.dart';
-import '../services/native/native_sync_coordinator.dart';
 import '../services/native/permission_readiness_cubit.dart';
 import '../services/notification/notification_service.dart';
 import '../services/notification/prayer_alarm_scheduler.dart';
@@ -43,7 +42,6 @@ import '../../features/hadith/domain/repositories/hadith_repository.dart';
 import '../../features/hadith/presentation/cubit/daily_hadith_cubit.dart';
 import '../../features/hadith/presentation/cubit/hadith_cubit.dart';
 import '../../features/settings/data/datasources/settings_local_data_source.dart';
-import '../../features/settings/presentation/cubit/settings_cubit.dart';
 import '../../features/tasbeeh/data/datasources/tasbeeh_local_data_source.dart';
 import '../../features/tasbeeh/presentation/cubit/tasbeeh_cubit.dart';
 import '../../features/mosques/data/datasources/mosques_remote_data_source.dart';
@@ -148,19 +146,11 @@ Future<void> init() async {
       () => SettingsLocalDataSourceImpl(sl(), quranDao: sl(), tasbeehDao: sl()));
   sl.registerLazySingleton<NativeAlarmBridgeService>(
       () => NativeAlarmBridgeService());
-  sl.registerLazySingleton<NativeSyncCoordinator>(
-      () => NativeSyncCoordinator(bridge: sl(), azkarLocalDataSource: sl()));
   sl.registerLazySingleton<NotificationService>(() => NotificationService());
   sl.registerLazySingleton<PrayerAlarmScheduler>(
       () => PrayerAlarmScheduler(calculationService: sl(), nativeBridge: sl()));
   sl.registerLazySingleton<AzkarAlarmScheduler>(
       () => AzkarAlarmScheduler(nativeBridge: sl()));
-  sl.registerFactory(() => SettingsCubit(
-        sl(),
-        alarmScheduler: sl(),
-        azkarScheduler: sl(),
-        nativeBridge: sl(),
-      ));
   sl.registerFactory(() => PermissionReadinessCubit(
         bridge: sl(),
         notificationService: sl(),
@@ -196,4 +186,5 @@ Future<void> init() async {
   sl.registerFactory(() => DuasCubit(repository: sl()));
 
   registerPlan4Dependencies(sl);
+  registerPlan5Dependencies(sl);
 }

@@ -6,13 +6,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/di/injection_container.dart';
 import '../../../core/responsive/responsive_content_frame.dart';
+import '../../../core/services/notification/audio_reminders_scheduler.dart';
 import '../../../core/utils/extensions.dart';
+import '../../../core/utils/haptics.dart';
 import '../../../core/widgets/custom_app_bar.dart';
+import '../../../core/widgets/custom_bottom_sheet.dart';
 import '../../../core/widgets/custom_filter_dropdown.dart';
 import '../../../core/widgets/custom_segmented_control.dart';
 import '../../../core/widgets/custom_skeleton.dart';
+import '../../settings/data/datasources/settings_audio_store.dart';
+import '../../settings/domain/entities/audio_reminder_prefs.dart';
 import '../presentation/cubit/seasonal_cubit.dart';
 import '../presentation/cubit/seasonal_state.dart';
+import 'widgets/ramadan_audio_sheet.dart';
 import 'widgets/ramadan_day_hero_card.dart';
 import 'widgets/ramadan_imsakiyah_table.dart';
 import 'widgets/ramadan_last_ten_tab.dart';
@@ -77,7 +83,34 @@ class _RamadanModeView extends StatelessWidget {
               );
             },
           ),
-          Gap(8.w),
+          IconButton(
+            icon: Icon(
+              Icons.notifications_active_outlined,
+              color: appColors.accentGold,
+            ),
+            tooltip: 'ramadan_audio_sheet_title'.tr(),
+            onPressed: () {
+              AppHaptics.light();
+              final store = sl.isRegistered<SettingsAudioStore>()
+                  ? sl<SettingsAudioStore>()
+                  : null;
+              showCustomBottomSheet(
+                context: context,
+                child: RamadanAudioSheet(
+                  initialPrefs: store?.load() ?? const AudioReminderPrefs(),
+                  onChanged: (next) async {
+                    await store?.save(next);
+                    if (sl.isRegistered<AudioRemindersScheduler>()) {
+                      await sl<AudioRemindersScheduler>().syncSeasonalAudio(
+                        prefs: next,
+                      );
+                    }
+                  },
+                ),
+              );
+            },
+          ),
+          Gap(4.w),
         ],
       ),
       body: BlocBuilder<SeasonalCubit, SeasonalState>(

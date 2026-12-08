@@ -1,29 +1,41 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/services/native/native_alarm_bridge_service.dart';
+import '../../../../core/services/notification/audio_reminders_scheduler.dart';
 import '../../../../core/services/notification/azkar_alarm_scheduler.dart';
 import '../../../../core/services/notification/prayer_alarm_scheduler.dart';
+import '../../data/datasources/settings_audio_store.dart';
 import '../../data/datasources/settings_local_data_source.dart';
+import '../../domain/entities/audio_reminder_prefs.dart';
 import '../models/muadhin_option.dart';
 import 'settings_state.dart';
 
 class SettingsCubit extends Cubit<SettingsState> {
   final SettingsLocalDataSource _localDataSource;
+  final SettingsAudioStore? _audioStore;
   final PrayerAlarmScheduler? _alarmScheduler;
   final AzkarAlarmScheduler? _azkarScheduler;
+  final AudioRemindersScheduler? _audioScheduler;
   final NativeAlarmBridgeService? _nativeBridge;
 
   SettingsCubit(
     this._localDataSource, {
+    SettingsAudioStore? audioStore,
     PrayerAlarmScheduler? alarmScheduler,
     AzkarAlarmScheduler? azkarScheduler,
+    AudioRemindersScheduler? audioScheduler,
     NativeAlarmBridgeService? nativeBridge,
-  })  : _alarmScheduler = alarmScheduler,
+  })  : _audioStore = audioStore,
+        _alarmScheduler = alarmScheduler,
         _azkarScheduler = azkarScheduler,
+        _audioScheduler = audioScheduler,
         _nativeBridge = nativeBridge,
-        super(_createInitialState(_localDataSource));
+        super(_createInitialState(_localDataSource, audioStore));
 
-  static SettingsState _createInitialState(SettingsLocalDataSource dataSource) {
+  static SettingsState _createInitialState(
+    SettingsLocalDataSource dataSource,
+    SettingsAudioStore? audioStore,
+  ) {
     final loc = dataSource.getLocation();
     final savedMuadhinId = dataSource.getMuadhinVoice();
     final selectedMuadhin = MuadhinOption.defaultList.firstWhere(
@@ -45,6 +57,7 @@ class SettingsCubit extends Cubit<SettingsState> {
       isManualLocation: loc.isManual,
       languageCode: dataSource.getLanguageCode(),
       seasonalModePreference: dataSource.getSeasonalModePreference(),
+      audioPrefs: audioStore?.load() ?? const AudioReminderPrefs(),
     );
   }
 
@@ -122,11 +135,26 @@ class SettingsCubit extends Cubit<SettingsState> {
     await _localDataSource.setLanguageCode(code);
     _rescheduleAlarms();
     _azkarScheduler?.scheduleDailyAzkar(enabled: state.azkarNotification, languageCode: code);
+    _audioScheduler?.syncAll(prefs: state.audioPrefs);
   }
 
   Future<void> setSeasonalModePreference(String prefKey) async {
     emit(state.copyWith(seasonalModePreference: prefKey));
     await _localDataSource.setSeasonalModePreference(prefKey);
+    _audioScheduler?.syncSeasonalAudio(prefs: state.audioPrefs);
+  }
+
+  Future<void> updateAudioPrefs(
+    AudioReminderPrefs next, {
+    bool reschedulePrayers = false,
+    bool syncSalawat = false,
+    bool syncSeasonal = false,
+  }) async {
+    emit(state.copyWith(audioPrefs: next));
+    await _audioStore?.save(next);
+    if (reschedulePrayers) _rescheduleAlarms();
+    if (syncSalawat) _audioScheduler?.syncSalawat(prefs: next);
+    if (syncSeasonal) _audioScheduler?.syncSeasonalAudio(prefs: next);
   }
 
   Future<void> setManualLocation({

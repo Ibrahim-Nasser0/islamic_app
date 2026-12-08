@@ -8,8 +8,10 @@ import 'package:islamic_app/core/widgets/custom_switcher_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 
+import '../../../domain/entities/audio_reminder_prefs.dart';
 import '../../models/muadhin_option.dart';
 import 'muadhin_selector_sheet.dart';
+import 'pre_prayer_config_row.dart';
 import 'settings_icon_badge.dart';
 
 class SettingsNotificationCard extends StatelessWidget {
@@ -18,11 +20,15 @@ class SettingsNotificationCard extends StatelessWidget {
   final bool azkarNotification;
   final bool athanSound;
   final MuadhinOption selectedMuadhin;
+  final int prePrayerOffsetMinutes;
+  final PreAdhanTone prePrayerTone;
   final ValueChanged<bool> onPrayerChanged;
   final ValueChanged<bool> onPrePrayerChanged;
   final ValueChanged<bool> onAzkarChanged;
   final ValueChanged<bool> onAthanChanged;
   final ValueChanged<MuadhinOption> onMuadhinChanged;
+  final ValueChanged<int> onPrePrayerOffsetChanged;
+  final ValueChanged<PreAdhanTone> onPrePrayerToneChanged;
 
   const SettingsNotificationCard({
     super.key,
@@ -31,11 +37,15 @@ class SettingsNotificationCard extends StatelessWidget {
     required this.azkarNotification,
     required this.athanSound,
     required this.selectedMuadhin,
+    this.prePrayerOffsetMinutes = 5,
+    this.prePrayerTone = PreAdhanTone.prayerVoice,
     required this.onPrayerChanged,
     required this.onPrePrayerChanged,
     required this.onAzkarChanged,
     required this.onAthanChanged,
     required this.onMuadhinChanged,
+    required this.onPrePrayerOffsetChanged,
+    required this.onPrePrayerToneChanged,
   });
 
   @override
@@ -77,6 +87,13 @@ class SettingsNotificationCard extends StatelessWidget {
             inactiveSwitchIcon: Icons.hourglass_disabled_rounded,
             onChanged: onPrePrayerChanged,
           ),
+          if (prePrayerNotification)
+            PrePrayerConfigRow(
+              offsetMinutes: prePrayerOffsetMinutes,
+              selectedTone: prePrayerTone,
+              onOffsetChanged: onPrePrayerOffsetChanged,
+              onToneChanged: onPrePrayerToneChanged,
+            ),
           Divider(color: appColors.cardBorder, height: 1),
           CustomSwitcherTile(
             title: 'daily_azkar_notifications'.tr(),

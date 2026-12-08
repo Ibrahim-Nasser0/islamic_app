@@ -3,8 +3,8 @@ class AppConfig {
   AppConfig._();
 
   static const String appName = 'زاد المسلم';
-  static const String appVersion = '1.0.5';
-  static const String buildNumber = '5';
+  static const String appVersion = '1.0.8';
+  static const String buildNumber = '8';
   static const String webSite = 'https://zad-almuslim-lac.vercel.app/';
 
   // Developer Info
@@ -20,8 +20,8 @@ class AppConfig {
   static const String adhanAudioSourceUrl = 'https://www.islamweb.net';
 
   // Environment
-  static const bool isProduction = false;
-  static const bool enableLogging = true;
+  static const bool isProduction = true;
+  static const bool enableLogging = false;
 
   // API Configuration
   static String get baseUrl {

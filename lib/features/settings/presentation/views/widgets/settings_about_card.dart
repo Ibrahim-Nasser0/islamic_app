@@ -6,6 +6,8 @@ import 'package:islamic_app/core/config/app_config.dart';
 import 'package:islamic_app/core/routes/routes.dart';
 import 'package:islamic_app/core/utils/extensions.dart';
 import 'package:islamic_app/core/utils/haptics.dart';
+import 'package:islamic_app/core/widgets/custom_bottom_sheet.dart';
+import 'package:islamic_app/features/settings/presentation/views/widgets/audio_credits_sheet.dart';
 import 'package:islamic_app/features/settings/presentation/views/widgets/settings_icon_badge.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -114,27 +116,41 @@ class SettingsAboutCard extends StatelessWidget {
           Gap(6.h),
           Divider(color: appColors.cardBorder, height: 1),
           Gap(12.h),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.graphic_eq_rounded,
-                size: 13.sp,
-                color: appColors.accentGold,
-              ),
-              Gap(6.w),
-              Flexible(
-                child: Text(
-                  'audio_source_credit_label'.tr(),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    color: appColors.textMuted,
-                    fontWeight: FontWeight.w500,
+          InkWell(
+            onTap: () {
+              AppHaptics.light();
+              showCustomBottomSheet(
+                context: context,
+                child: const AudioCreditsSheet(),
+              );
+            },
+            borderRadius: BorderRadius.circular(10.r),
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 4.w),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.graphic_eq_rounded,
+                    size: 13.sp,
+                    color: appColors.accentGold,
                   ),
-                ),
+                  Gap(6.w),
+                  Flexible(
+                    child: Text(
+                      'audio_source_credit_label'.tr(),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 11.sp,
+                        color: appColors.textMuted,
+                        fontWeight: FontWeight.w600,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
           Gap(8.h),
           Row(

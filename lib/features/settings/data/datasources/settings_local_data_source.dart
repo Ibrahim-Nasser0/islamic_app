@@ -178,28 +178,16 @@ class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
 
   @override
   Future<void> resetToGps() => SettingsLocationStore.resetToGps(_prefs);
-
   @override
-  int getHijriDayOffset() =>
-      (_prefs.getInt(AppConstants.hijriDayOffsetKey) ?? 0).clamp(-2, 2);
-
+  int getHijriDayOffset() => (_prefs.getInt(AppConstants.hijriDayOffsetKey) ?? 0).clamp(-2, 2);
   @override
-  Future<void> setHijriDayOffset(int offset) =>
-      _prefs.setInt(AppConstants.hijriDayOffsetKey, offset.clamp(-2, 2));
-
+  Future<void> setHijriDayOffset(int offset) => _prefs.setInt(AppConstants.hijriDayOffsetKey, offset.clamp(-2, 2));
   @override
-  String getSeasonalModePreference() =>
-      _prefs.getString(AppConstants.seasonalModePrefKey) ?? 'auto';
-
+  String getSeasonalModePreference() => _prefs.getString(AppConstants.seasonalModePrefKey) ?? 'auto';
   @override
-  Future<void> setSeasonalModePreference(String mode) =>
-      _prefs.setString(AppConstants.seasonalModePrefKey, mode);
-
+  Future<void> setSeasonalModePreference(String mode) => _prefs.setString(AppConstants.seasonalModePrefKey, mode);
   @override
-  int getImsakOffsetMinutes() =>
-      (_prefs.getInt(AppConstants.imsakOffsetMinutesKey) ?? 10).clamp(5, 20);
-
+  int getImsakOffsetMinutes() => (_prefs.getInt(AppConstants.imsakOffsetMinutesKey) ?? 10).clamp(5, 20);
   @override
-  Future<void> setImsakOffsetMinutes(int minutes) =>
-      _prefs.setInt(AppConstants.imsakOffsetMinutesKey, minutes.clamp(5, 20));
+  Future<void> setImsakOffsetMinutes(int minutes) => _prefs.setInt(AppConstants.imsakOffsetMinutesKey, minutes.clamp(5, 20));
 }

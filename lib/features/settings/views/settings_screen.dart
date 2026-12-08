@@ -9,20 +9,15 @@ import '../../../core/services/native/permission_readiness_cubit.dart';
 import '../../../core/theme/typography.dart';
 import '../../../core/utils/extensions.dart';
 import '../../../core/widgets/custom_app_bar.dart';
-import '../../../core/widgets/permissions_checklist_sheet.dart';
 import '../../quran/presentation/cubit/daily_wird_cubit.dart';
 import '../presentation/cubit/settings_cubit.dart';
 import '../presentation/cubit/settings_state.dart';
 import '../presentation/views/widgets/settings_about_card.dart';
 import '../presentation/views/widgets/settings_hero_header.dart';
 import '../presentation/views/widgets/settings_language_card.dart';
-import '../presentation/views/widgets/settings_location_card.dart';
-import '../presentation/views/widgets/settings_lockscreen_card.dart';
-import '../presentation/views/widgets/settings_notification_card.dart';
-import '../presentation/views/widgets/settings_seasonal_card.dart';
 import '../presentation/views/widgets/settings_share_card.dart';
 import '../presentation/views/widgets/settings_theme_card.dart';
-import '../presentation/views/widgets/settings_wird_card.dart';
+import '../presentation/views/widgets/settings_worship_section.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -88,8 +83,6 @@ class _SettingsView extends StatelessWidget {
       ),
       body: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (context, state) {
-          final cubit = context.read<SettingsCubit>();
-
           return SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
@@ -106,60 +99,7 @@ class _SettingsView extends StatelessWidget {
                 // Section 1: Worship & Adhan
                 _buildSectionTitle('worship_and_alerts'.tr(), appColors),
                 Gap(10.h),
-                SettingsLocationCard(
-                  currentLocationName: state.getDisplayLocation(isAr),
-                  isManual: state.isManualLocation,
-                  onLocationChanged: (nameAr, nameEn, isManual, lat, lng) {
-                    if (isManual) {
-                      cubit.setManualLocation(
-                        lat: lat,
-                        lng: lng,
-                        nameAr: nameAr,
-                        nameEn: nameEn,
-                      );
-                    } else {
-                      cubit.resetToGps(
-                        lat: lat,
-                        lng: lng,
-                        nameAr: nameAr,
-                        nameEn: nameEn,
-                      );
-                    }
-                  },
-                ),
-                Gap(10.h),
-                SettingsNotificationCard(
-                  prayerNotification: state.prayerNotification,
-                  prePrayerNotification: state.prePrayerNotification,
-                  azkarNotification: state.azkarNotification,
-                  athanSound: state.athanSound,
-                  selectedMuadhin: state.selectedMuadhin,
-                  onPrayerChanged: cubit.setPrayerNotification,
-                  onPrePrayerChanged: cubit.setPrePrayerNotification,
-                  onAzkarChanged: cubit.setAzkarNotification,
-                  onAthanChanged: cubit.setAthanSound,
-                  onMuadhinChanged: cubit.setMuadhinVoice,
-                ),
-                Gap(10.h),
-                SettingsLockscreenCard(
-                  adhanLockscreen: state.adhanLockscreen,
-                  isReliabilityOptimal: state.isReliabilityOptimal,
-                  onLockscreenChanged: cubit.setAdhanLockscreen,
-                  onPreviewAdhan: cubit.previewNativeAdhan,
-                  onPreviewAzkar: cubit.previewNativeAzkar,
-                  onFixPermissions: () => PermissionsChecklistSheet.show(
-                    context,
-                    context.read<PermissionReadinessCubit>(),
-                    onUpdated: cubit.refreshReliability,
-                  ),
-                ),
-                Gap(10.h),
-                const SettingsWirdCard(),
-                Gap(10.h),
-                SettingsSeasonalCard(
-                  currentPrefKey: state.seasonalModePreference,
-                  onPrefChanged: cubit.setSeasonalModePreference,
-                ),
+                SettingsWorshipSection(state: state, isAr: isAr),
                 Gap(20.h),
 
                 // Section 2: Atmosphere & Language

@@ -97,6 +97,8 @@ flutter:
     - assets/audio/abdulbasit/
     - assets/audio/harram/
     - assets/audio/alafasy/
+    - assets/audio/tones/
+    - assets/audio/seasonal/
 
   fonts:
     - family: Cairo

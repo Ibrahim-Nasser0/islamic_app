@@ -9,19 +9,26 @@ import '../../../../../core/routes/app_router.dart';
 import '../../../../../core/routes/routes.dart';
 import '../../../../../core/utils/extensions.dart';
 import '../../../../../core/utils/haptics.dart';
+import '../../../../../core/widgets/custom_bottom_sheet.dart';
 import '../../../../../core/widgets/custom_filter_dropdown.dart';
 import '../../../../seasonal/domain/entities/seasonal_entities.dart';
 import '../../../../seasonal/presentation/cubit/seasonal_cubit.dart';
+import '../../../../seasonal/views/widgets/ramadan_audio_sheet.dart';
+import '../../../domain/entities/audio_reminder_prefs.dart';
 
 /// Settings card for Worship Dashboard shortcut and Seasonal Ramadan/Eid preview mode.
 class SettingsSeasonalCard extends StatelessWidget {
   final String currentPrefKey;
   final ValueChanged<String> onPrefChanged;
+  final AudioReminderPrefs audioPrefs;
+  final ValueChanged<AudioReminderPrefs>? onAudioPrefsChanged;
 
   const SettingsSeasonalCard({
     super.key,
     required this.currentPrefKey,
     required this.onPrefChanged,
+    this.audioPrefs = const AudioReminderPrefs(),
+    this.onAudioPrefsChanged,
   });
 
   @override
@@ -123,6 +130,39 @@ class SettingsSeasonalCard extends StatelessWidget {
               ],
             ),
           ),
+          if (onAudioPrefsChanged != null) ...[
+            Divider(height: 1, color: appColors.cardBorder.withValues(alpha: 0.6)),
+            ListTile(
+              onTap: () {
+                AppHaptics.light();
+                showCustomBottomSheet(
+                  context: context,
+                  child: RamadanAudioSheet(
+                    initialPrefs: audioPrefs,
+                    onChanged: onAudioPrefsChanged!,
+                  ),
+                );
+              },
+              leading: Icon(
+                Icons.notifications_active_outlined,
+                color: appColors.accentGold,
+                size: 20.sp,
+              ),
+              title: Text(
+                'ramadan_audio_entry_title'.tr(),
+                style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w700),
+              ),
+              subtitle: Text(
+                'ramadan_audio_entry_sub'.tr(),
+                style: TextStyle(fontSize: 11.sp, color: appColors.textSecondary),
+              ),
+              trailing: Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 14.sp,
+                color: appColors.textMuted,
+              ),
+            ),
+          ],
         ],
       ),
     );

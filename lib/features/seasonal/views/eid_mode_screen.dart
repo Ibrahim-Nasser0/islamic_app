@@ -6,24 +6,58 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/di/injection_container.dart';
 import '../../../core/responsive/responsive_content_frame.dart';
+import '../../../core/services/native/native_sync_coordinator.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/utils/extensions.dart';
 import '../../../core/utils/haptics.dart';
 import '../../../core/widgets/custom_app_bar.dart';
 import '../data/datasources/eid_and_qadr_catalog.dart';
 import '../domain/entities/seasonal_entities.dart';
+import '../presentation/cubit/eid_audio_cubit.dart';
 import '../presentation/cubit/seasonal_cubit.dart';
 import '../presentation/cubit/seasonal_state.dart';
 import 'widgets/eid_takbeerat_card.dart';
+import 'widgets/eid_takbeerat_player_bar.dart';
 
-/// Eid celebration screen displaying written Takbeerat counter and interactive Eid Sunnah checklist.
-class EidModeScreen extends StatelessWidget {
+/// Eid celebration screen displaying audio & written Takbeerat counter and Eid Sunnah checklist.
+class EidModeScreen extends StatefulWidget {
   const EidModeScreen({super.key});
 
   @override
+  State<EidModeScreen> createState() => _EidModeScreenState();
+}
+
+class _EidModeScreenState extends State<EidModeScreen> {
+  late final EidAudioCubit _audioCubit;
+
+  @override
+  void initState() {
+    super.initState();
+    _audioCubit =
+        sl.isRegistered<EidAudioCubit>() ? sl<EidAudioCubit>() : EidAudioCubit();
+    if (sl.isRegistered<NativeSyncCoordinator>()) {
+      sl<NativeSyncCoordinator>().setAdhanStartedHandler(
+        _audioCubit.stopExternal,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    if (sl.isRegistered<NativeSyncCoordinator>()) {
+      sl<NativeSyncCoordinator>().setAdhanStartedHandler(null);
+    }
+    _audioCubit.close();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<SeasonalCubit>()..refresh(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => sl<SeasonalCubit>()..refresh()),
+        BlocProvider.value(value: _audioCubit),
+      ],
       child: const _EidModeView(),
     );
   }
@@ -98,6 +132,7 @@ class _EidModeView extends StatelessWidget {
                     count: state.eidTakbeerCount,
                     onIncrement: cubit.incrementTakbeer,
                     onReset: cubit.resetTakbeer,
+                    playerSlot: const EidTakbeeratPlayerBar(),
                   ),
                   Gap(16.h),
                   Text(
