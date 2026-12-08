@@ -1,110 +1,125 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Application Typography
-/// Centralized text style definitions for the Islamic App
+/// Centralized text style definitions using locally bundled Cairo and Amiri fonts.
 class AppTypography {
   AppTypography._();
 
   // Base Font Family (Cairo for Arabic UI clarity)
-  static String get fontFamily => GoogleFonts.cairo().fontFamily!;
+  static const String fontFamily = 'Cairo';
 
   // Quran Font Family (Amiri for Quranic and Hadith verses)
-  static String get quranFontFamily => GoogleFonts.amiri().fontFamily!;
+  static const String quranFontFamily = 'Amiri';
 
   // Heading Styles
-  static TextStyle h1 = GoogleFonts.cairo(
+  static const TextStyle h1 = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 28,
     fontWeight: FontWeight.bold,
     height: 1.3,
   );
 
-  static TextStyle h2 = GoogleFonts.cairo(
+  static const TextStyle h2 = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 22,
     fontWeight: FontWeight.bold,
     height: 1.3,
   );
 
-  static TextStyle h3 = GoogleFonts.cairo(
+  static const TextStyle h3 = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 18,
     fontWeight: FontWeight.w700,
     height: 1.4,
   );
 
-  static TextStyle h4 = GoogleFonts.cairo(
+  static const TextStyle h4 = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 16,
     fontWeight: FontWeight.w600,
     height: 1.4,
   );
 
-  static TextStyle h5 = GoogleFonts.cairo(
+  static const TextStyle h5 = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 14,
     fontWeight: FontWeight.w600,
     height: 1.4,
   );
 
-  static TextStyle h6 = GoogleFonts.cairo(
+  static const TextStyle h6 = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 12,
     fontWeight: FontWeight.w600,
     height: 1.4,
   );
 
   // Body Text Styles
-  static TextStyle bodyLarge = GoogleFonts.cairo(
+  static const TextStyle bodyLarge = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 15,
     fontWeight: FontWeight.normal,
     height: 1.5,
   );
 
-  static TextStyle bodyMedium = GoogleFonts.cairo(
+  static const TextStyle bodyMedium = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 13,
     fontWeight: FontWeight.normal,
     height: 1.5,
   );
 
-  static TextStyle bodySmall = GoogleFonts.cairo(
+  static const TextStyle bodySmall = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 11,
     fontWeight: FontWeight.normal,
     height: 1.5,
   );
 
   // Button Text Style
-  static TextStyle button = GoogleFonts.cairo(
+  static const TextStyle button = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 14,
     fontWeight: FontWeight.w600,
   );
 
   // Quran & Azkar Specific Text Styles
-  static TextStyle quranAyah = GoogleFonts.amiri(
+  static const TextStyle quranAyah = TextStyle(
+    fontFamily: quranFontFamily,
     fontSize: 22,
     fontWeight: FontWeight.bold,
     height: 2.1,
   );
 
-  static TextStyle quranTranslation = GoogleFonts.cairo(
+  static const TextStyle quranTranslation = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 13,
     fontWeight: FontWeight.normal,
     height: 1.6,
   );
 
-  static TextStyle dhikrText = GoogleFonts.amiri(
+  static const TextStyle dhikrText = TextStyle(
+    fontFamily: quranFontFamily,
     fontSize: 18,
     fontWeight: FontWeight.bold,
     height: 1.8,
   );
 
   // Label Text Styles
-  static TextStyle labelLarge = GoogleFonts.cairo(
+  static const TextStyle labelLarge = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 13,
     fontWeight: FontWeight.w600,
   );
 
-  static TextStyle labelMedium = GoogleFonts.cairo(
+  static const TextStyle labelMedium = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 11,
     fontWeight: FontWeight.w500,
   );
 
-  static TextStyle labelSmall = GoogleFonts.cairo(
+  static const TextStyle labelSmall = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 10,
     fontWeight: FontWeight.w500,
   );

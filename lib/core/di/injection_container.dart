@@ -1,10 +1,8 @@
 import 'package:get_it/get_it.dart';
 import 'package:dio/dio.dart';
-import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../network/network_info.dart';
 import '../api/api_interceptors.dart';
 import '../config/app_config.dart';
 import '../database/app_database.dart';
@@ -71,11 +69,7 @@ Future<void> init() async {
   sl.registerLazySingleton<HadithCatalogDatabase>(() => hadithCatalogDb);
   sl.registerLazySingleton<HadithDao>(() => hadithCatalogDb.hadithDao);
 
-  //! Core
-  sl.registerLazySingleton<NetworkInfo>(() => NetworkInfoImpl(sl()));
-
   //! External
-  sl.registerLazySingleton(() => InternetConnectionChecker.createInstance());
   sl.registerLazySingleton(() => ThemeCubit(sharedPreferences: sl()));
 
   sl.registerLazySingleton(() {
