@@ -1,0 +1,143 @@
+name: Test Gate & Auto PR to Main
+
+on:
+  push:
+    branches:
+      - test
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-and-build:
+    name: Analyze, Test & Build Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Set up Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Accept Android SDK licenses
+        run: yes | flutter doctor --android-licenses || true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run static analysis
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run test suite
+        run: flutter test
+
+      - name: Build Android Release APK (Verification)
+        run: flutter build apk --release
+
+  auto-pr-to-main:
+    name: Create or Update PR to main
+    needs: verify-and-build
+    if: success() && (github.ref == 'refs/heads/test')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - name: Checkout test with full history
+        uses: actions/checkout@v4
+        with:
+          ref: test
+          fetch-depth: 0
+
+      - name: Check diff and create or update Pull Request to main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git fetch origin main test
+
+          AHEAD_COUNT=$(git rev-list --count origin/main..origin/test)
+          echo "Commits ahead of main: $AHEAD_COUNT"
+          if [ "$AHEAD_COUNT" -eq 0 ]; then
+            echo "Branch 'test' has no new commits ahead of 'main'. Skipping PR creation."
+            exit 0
+          fi
+
+          if git diff --quiet origin/main origin/test; then
+            echo "File tree of 'test' is identical to 'main'. Skipping empty PR creation."
+            exit 0
+          fi
+
+          EXISTING_PR=$(gh pr list --base main --head test --state open --json number --jq '.[0].number // empty')
+          COMMIT_LIST=$(git log -n 50 origin/main..origin/test --pretty=format:'- %s (`%h`)' --no-merges)
+          if [ -z "$COMMIT_LIST" ]; then
+            COMMIT_LIST=$(git log -n 50 origin/main..origin/test --pretty=format:'- %s (`%h`)')
+          fi
+
+          SHORT_SHA=$(git rev-parse --short origin/test)
+          LATEST_MSG=$(git log -1 --pretty=%s origin/test)
+
+          if [ -n "$EXISTING_PR" ]; then
+            echo "Open PR #$EXISTING_PR already exists from test -> main. Posting verification update."
+            COMMENT_FILE=$(mktemp)
+            {
+              echo "✅ **Latest verification passed on \`test\` (\`${SHORT_SHA}\`)**"
+              echo ""
+              echo "All checks succeeded:"
+              echo "- \`flutter analyze --no-fatal-infos\` ✅"
+              echo "- \`flutter test\` ✅"
+              echo "- \`flutter build apk --release\` ✅"
+              echo ""
+              echo "### Latest Commit"
+              printf -- '- %s (`%s`)\n' "$LATEST_MSG" "$SHORT_SHA"
+            } > "$COMMENT_FILE"
+            gh pr comment "$EXISTING_PR" --body-file "$COMMENT_FILE"
+            rm -f "$COMMENT_FILE"
+          else
+            echo "Creating new PR from test -> main..."
+            PR_BODY_FILE=$(mktemp)
+            {
+              echo "## ✅ Automated Promotion: \`test\` → \`main\`"
+              echo ""
+              echo "All automated verification checks passed on \`test\` (\`${SHORT_SHA}\`):"
+              echo "- \`flutter analyze --no-fatal-infos\` ✅"
+              echo "- \`flutter test\` ✅"
+              echo "- \`flutter build apk --release\` ✅"
+              echo ""
+              echo "### Included Changes"
+              printf '%s\n' "$COMMIT_LIST"
+              echo ""
+              echo "---"
+              echo "> Merging this PR into \`main\` (via **Create a merge commit**) will trigger **Build & Release Android (APK & AAB)**."
+            } > "$PR_BODY_FILE"
+
+            if ! gh pr create \
+              --base main \
+              --head test \
+              --title "Release: promote verified changes from test (${SHORT_SHA})" \
+              --body-file "$PR_BODY_FILE"; then
+              rm -f "$PR_BODY_FILE"
+              echo "::error::Failed to create PR from 'test' to 'main'. Ensure 'Settings -> Actions -> General -> Allow GitHub Actions to create and approve pull requests' is enabled in this repository."
+              exit 1
+            fi
+            rm -f "$PR_BODY_FILE"
+          fi
