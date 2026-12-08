@@ -84,6 +84,15 @@
             android:exported="false" />
 
         <receiver
+            android:name=".alarm.AlarmReplenishReceiver"
+            android:exported="false" />
+
+        <service
+            android:name=".alarm.AlarmReplenishJobService"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
+
+        <receiver
             android:name=".alarm.NativeBootReceiver"
             android:exported="false">
             <intent-filter>

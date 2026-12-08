@@ -68,6 +68,13 @@ void main() {
             'batteryUnrestricted': false,
             'fullScreenIntent': true,
           };
+        case 'getAlarmCoverage':
+          return {
+            'scheduledDaysAhead': 14,
+            'cachedDaysRemaining': 14,
+            'autoRenewActive': true,
+            'infiniteCalculation': true,
+          };
       }
       return null;
     });
@@ -124,9 +131,16 @@ void main() {
     expect(args['lockscreenEnabled'], true);
     expect(args['cityAr'], 'القاهرة');
     expect(args['cityEn'], 'Cairo');
+    expect(args['latitude'], 30.0444);
+    expect(args['longitude'], 31.2357);
+    expect(args['calculationMethod'], 'egyptian');
+    expect(args['madhab'], 'shafi');
+    expect(args.containsKey('calendarDays'), false);
     expect(entries.length, 35);
     expect((entries.first as Map)['hijriDateAr'], isA<String>().having((s) => s.isNotEmpty, 'non-empty', true));
     expect(entries.any((e) => (e as Map)['prayerKey'] == 'sunrise'), false);
+    expect(args['regularRawSound'], isNotEmpty);
+    expect(args['fajrRawSound'], isNotEmpty);
 
     await scheduler.triggerPreviewAdhan(
       muadhin: MuadhinOption.defaultList.first,
@@ -151,6 +165,8 @@ void main() {
     final syncCall = calls.singleWhere((c) => c.method == 'syncAzkarSchedule');
     final args = syncCall.arguments as Map;
     expect(args['enabled'], true);
+    expect(args['morningHour'], AzkarAlarmScheduler.morningHour);
+    expect(args['eveningHour'], AzkarAlarmScheduler.eveningHour);
     expect((args['morningItems'] as List), isNotEmpty);
     expect((args['eveningItems'] as List), isNotEmpty);
     expect((args['triggers'] as List), isNotEmpty);
@@ -163,14 +179,20 @@ void main() {
     await bridge.openFullScreenIntentSettings();
     await bridge.openBatterySettings();
     final granted = await bridge.requestNotificationPermission();
+    final coverage = await bridge.getAlarmCoverage();
 
     expect(granted, true);
+    expect(coverage.scheduledDaysAhead, 14);
+    expect(coverage.cachedDaysRemaining, 14);
+    expect(coverage.autoRenewActive, true);
+    expect(coverage.infiniteCalculation, true);
     expect(calls.map((c) => c.method), [
       'openNotificationSettings',
       'openExactAlarmSettings',
       'openFullScreenIntentSettings',
       'openBatterySettings',
       'requestNotificationPermission',
+      'getAlarmCoverage',
     ]);
   });
 }

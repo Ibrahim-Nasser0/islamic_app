@@ -6,6 +6,10 @@ class PermissionReadinessState extends Equatable {
   final bool exactAlarmsGranted;
   final bool fullScreenIntentGranted;
   final bool batteryUnrestricted;
+  final int scheduledDaysAhead;
+  final int cachedDaysRemaining;
+  final bool autoRenewActive;
+  final bool infiniteCalculation;
   final bool isBusy;
 
   const PermissionReadinessState({
@@ -14,6 +18,10 @@ class PermissionReadinessState extends Equatable {
     this.exactAlarmsGranted = true,
     this.fullScreenIntentGranted = true,
     this.batteryUnrestricted = true,
+    this.scheduledDaysAhead = 0,
+    this.cachedDaysRemaining = 0,
+    this.autoRenewActive = false,
+    this.infiniteCalculation = false,
     this.isBusy = false,
   });
 
@@ -39,6 +47,10 @@ class PermissionReadinessState extends Equatable {
     bool? exactAlarmsGranted,
     bool? fullScreenIntentGranted,
     bool? batteryUnrestricted,
+    int? scheduledDaysAhead,
+    int? cachedDaysRemaining,
+    bool? autoRenewActive,
+    bool? infiniteCalculation,
     bool? isBusy,
   }) {
     return PermissionReadinessState(
@@ -48,6 +60,10 @@ class PermissionReadinessState extends Equatable {
       fullScreenIntentGranted:
           fullScreenIntentGranted ?? this.fullScreenIntentGranted,
       batteryUnrestricted: batteryUnrestricted ?? this.batteryUnrestricted,
+      scheduledDaysAhead: scheduledDaysAhead ?? this.scheduledDaysAhead,
+      cachedDaysRemaining: cachedDaysRemaining ?? this.cachedDaysRemaining,
+      autoRenewActive: autoRenewActive ?? this.autoRenewActive,
+      infiniteCalculation: infiniteCalculation ?? this.infiniteCalculation,
       isBusy: isBusy ?? this.isBusy,
     );
   }
@@ -59,6 +75,10 @@ class PermissionReadinessState extends Equatable {
         exactAlarmsGranted,
         fullScreenIntentGranted,
         batteryUnrestricted,
+        scheduledDaysAhead,
+        cachedDaysRemaining,
+        autoRenewActive,
+        infiniteCalculation,
         isBusy,
       ];
 }

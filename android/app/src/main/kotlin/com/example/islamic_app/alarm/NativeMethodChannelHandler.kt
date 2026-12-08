@@ -76,7 +76,11 @@ class NativeMethodChannelHandler(
                 result.success(null)
             }
             "cancelAzkarAlarms" -> {
+                NativeScheduleStore.clearAzkarPayload(context)
                 NativeAlarmScheduler.cancelAllAzkarAlarms(context)
+                if (NativeScheduleStore.getScheduledUntilMillis(context) <= 0L) {
+                    NativeAlarmReplenisher.cancelMaintenance(context)
+                }
                 result.success(null)
             }
             "consumePendingLaunchRoute" -> {
@@ -86,25 +90,28 @@ class NativeMethodChannelHandler(
                 result.success(NativeScheduleStore.consumeDhikrUpdates(context))
             }
             "checkReliability" -> {
-                result.success(NativeAlarmScheduler.checkReliability(context))
+                result.success(NativeSettingsHelper.checkReliability(context))
+            }
+            "getAlarmCoverage" -> {
+                result.success(NativeCalendarCache.computeCoverage(context))
             }
             "requestNotificationPermission" -> {
                 handleRequestNotificationPermission(result)
             }
             "openBatterySettings" -> {
-                NativeAlarmScheduler.openBatterySettings(context)
+                NativeSettingsHelper.openBatterySettings(context)
                 result.success(null)
             }
             "openNotificationSettings" -> {
-                NativeAlarmScheduler.openNotificationSettings(context)
+                NativeSettingsHelper.openNotificationSettings(context)
                 result.success(null)
             }
             "openExactAlarmSettings" -> {
-                NativeAlarmScheduler.openExactAlarmSettings(context)
+                NativeSettingsHelper.openExactAlarmSettings(context)
                 result.success(null)
             }
             "openFullScreenIntentSettings" -> {
-                NativeAlarmScheduler.openFullScreenIntentSettings(context)
+                NativeSettingsHelper.openFullScreenIntentSettings(context)
                 result.success(null)
             }
             "previewNativeAdhan" -> {
