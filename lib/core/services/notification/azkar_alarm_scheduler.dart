@@ -72,6 +72,10 @@ class AzkarAlarmScheduler {
     await _nativeBridge.syncAzkarSchedule({
       'enabled': enabled,
       'languageCode': lang,
+      'morningHour': morningHour,
+      'morningMinute': morningMinute,
+      'eveningHour': eveningHour,
+      'eveningMinute': eveningMinute,
       'triggers': triggers,
       'morningItems': AzkarMorningData.items.map(_serializeDhikr).toList(),
       'eveningItems': AzkarEveningData.items.map(_serializeDhikr).toList(),

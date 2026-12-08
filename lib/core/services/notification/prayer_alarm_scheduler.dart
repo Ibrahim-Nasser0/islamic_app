@@ -10,6 +10,8 @@ import '../native/native_alarm_bridge_service.dart';
 import 'notification_service.dart';
 
 class PrayerAlarmScheduler {
+  static const int bridgeWindowDays = 7;
+
   final NotificationService _notificationService = NotificationService();
   final PrayerCalculationService _calculationService;
   final NativeAlarmBridgeService _nativeBridge;
@@ -47,15 +49,18 @@ class PrayerAlarmScheduler {
     final useLockscreen = lockscreenEnabled ?? (ds?.getAdhanLockscreen() ?? true);
     final lang = languageCode ?? (ds?.getLanguageCode() ?? 'ar');
     final now = DateTime.now();
+    final locAr = resolvedCityAr.isNotEmpty ? resolvedCityAr : 'القاهرة';
+    final locEn = resolvedCityEn.isNotEmpty ? resolvedCityEn : 'Cairo';
 
     final List<Map<String, dynamic>> entries = [];
-    for (int dayOffset = 0; dayOffset < 7; dayOffset++) {
+
+    for (int dayOffset = 0; dayOffset < bridgeWindowDays; dayOffset++) {
       final targetDate = now.add(Duration(days: dayOffset));
       final schedule = _calculationService.calculateSchedule(
         latitude: latitude,
         longitude: longitude,
-        locationNameAr: resolvedCityAr.isNotEmpty ? resolvedCityAr : 'القاهرة',
-        locationNameEn: resolvedCityEn.isNotEmpty ? resolvedCityEn : 'Cairo',
+        locationNameAr: locAr,
+        locationNameEn: locEn,
         targetDate: targetDate,
       );
 
@@ -87,12 +92,19 @@ class PrayerAlarmScheduler {
     await _nativeBridge.syncPrayerSchedule({
       'adhanEnabled': adhanEnabled,
       'preAlertEnabled': preAlertEnabled,
+      'preAlertOffsetMinutes': 5,
       'lockscreenEnabled': useLockscreen,
       'languageCode': lang,
+      'latitude': latitude,
+      'longitude': longitude,
+      'calculationMethod': 'egyptian',
+      'madhab': 'shafi',
       'muezzinId': chosenMuadhin.id,
       'muezzinNameAr': chosenMuadhin.nameAr,
       'muezzinNameEn': chosenMuadhin.nameEn,
       'muezzinLocation': chosenMuadhin.location,
+      'regularRawSound': chosenMuadhin.getRawSound(isFajr: false),
+      'fajrRawSound': chosenMuadhin.getRawSound(isFajr: true),
       'cityAr': resolvedCityAr,
       'cityEn': resolvedCityEn,
       'entries': entries,
@@ -131,7 +143,7 @@ class PrayerAlarmScheduler {
   }
 
   Future<void> _cancelLegacyPrayerNotifications() async {
-    for (int dayOffset = 0; dayOffset < 7; dayOffset++) {
+    for (int dayOffset = 0; dayOffset < bridgeWindowDays; dayOffset++) {
       for (int i = 0; i < 5; i++) {
         await _notificationService.cancel(1000 + (dayOffset * 10) + i);
         await _notificationService.cancel(2000 + (dayOffset * 10) + i);

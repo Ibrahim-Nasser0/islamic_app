@@ -11,6 +11,8 @@ object NativeScheduleStore {
     private const val KEY_DHIKR_UPDATES = "pending_dhikr_updates_json"
     private const val KEY_PENDING_ROUTE = "pending_launch_route"
     private const val KEY_PENDING_ARGS = "pending_launch_args_json"
+    private const val KEY_SCHEDULED_UNTIL = "scheduled_until_millis"
+    private const val KEY_CACHED_UNTIL = "cached_until_millis"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -116,4 +118,17 @@ object NativeScheduleStore {
         }
         return mapOf("route" to route, "args" to argsMap)
     }
+
+    fun saveCoverageTimestamps(context: Context, scheduledUntilMillis: Long, cachedUntilMillis: Long) {
+        prefs(context).edit()
+            .putLong(KEY_SCHEDULED_UNTIL, scheduledUntilMillis)
+            .putLong(KEY_CACHED_UNTIL, cachedUntilMillis)
+            .apply()
+    }
+
+    fun getScheduledUntilMillis(context: Context): Long =
+        prefs(context).getLong(KEY_SCHEDULED_UNTIL, 0L)
+
+    fun getCachedUntilMillis(context: Context): Long =
+        prefs(context).getLong(KEY_CACHED_UNTIL, 0L)
 }

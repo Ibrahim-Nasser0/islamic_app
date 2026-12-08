@@ -32,12 +32,14 @@ class PermissionReadinessCubit extends Cubit<PermissionReadinessState> {
 
   Future<void> refresh() async {
     final rel = await _bridge.checkReliability();
+    final coverage = await _bridge.getAlarmCoverage();
     var locGranted = false;
     try {
       final perm = await Geolocator.checkPermission();
       locGranted = perm == LocationPermission.always ||
           perm == LocationPermission.whileInUse;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('PermissionReadinessCubit location check error: $e');
       locGranted = false;
     }
     if (isClosed) return;
@@ -47,6 +49,10 @@ class PermissionReadinessCubit extends Cubit<PermissionReadinessState> {
       fullScreenIntentGranted: rel['fullScreenIntent'] ?? true,
       batteryUnrestricted: rel['batteryUnrestricted'] ?? true,
       locationGranted: locGranted,
+      scheduledDaysAhead: coverage.scheduledDaysAhead,
+      cachedDaysRemaining: coverage.cachedDaysRemaining,
+      autoRenewActive: coverage.autoRenewActive,
+      infiniteCalculation: coverage.infiniteCalculation,
     ));
   }
 

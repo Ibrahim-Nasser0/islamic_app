@@ -32,10 +32,17 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
                 runCatching {
                     ContextCompat.startForegroundService(context, serviceIntent)
                 }.onFailure {
+                    android.util.Log.w("PrayerAlarmReceiver", "Foreground service fallback: ${it.message}")
                     showFallbackAdhanNotification(context, intent)
                 }
+                runCatching { NativeAlarmReplenisher.replenishPrayers(context) }
+                    .onFailure { android.util.Log.w("PrayerAlarmReceiver", "Replenish prayers failed: ${it.message}") }
             }
-            ACTION_PRE_PRAYER -> showPrePrayerNotification(context, intent)
+            ACTION_PRE_PRAYER -> {
+                showPrePrayerNotification(context, intent)
+                runCatching { NativeAlarmReplenisher.replenishPrayers(context) }
+                    .onFailure { android.util.Log.w("PrayerAlarmReceiver", "Replenish prayers failed: ${it.message}") }
+            }
         }
     }
 
@@ -225,11 +232,13 @@ class AzkarAlarmReceiver : BroadcastReceiver() {
             .addAction(0, if (isAr) "تأجيل 30 د" else "Snooze 30m", snoozePending)
             .build()
         nm.notify(notifId, notif)
+        runCatching { NativeAlarmReplenisher.replenishAzkar(context) }
+            .onFailure { android.util.Log.w("AzkarAlarmReceiver", "Replenish azkar failed: ${it.message}") }
     }
 }
 
 class NativeBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        NativeAlarmScheduler.rescheduleFromStorage(context)
+        NativeAlarmReplenisher.replenishAll(context)
     }
 }
