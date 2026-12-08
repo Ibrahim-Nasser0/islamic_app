@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../utils/constants.dart';
 import '../../utils/extensions.dart';
+import '../../utils/haptics.dart';
 import 'morphing_nav_bar_item.dart';
 
 export 'morphing_nav_bar_item.dart';
@@ -22,6 +23,22 @@ class MorphingNavBar extends StatelessWidget {
     required this.items,
   });
 
+  void _selectIndex(int index) {
+    if (index != currentIndex) {
+      AppHaptics.selection();
+      onTap(index);
+    }
+  }
+
+  void _handleItemTap(int index) {
+    if (index != currentIndex) {
+      AppHaptics.selection();
+      onTap(index);
+    } else {
+      AppHaptics.light();
+    }
+  }
+
   void _handleScrub({
     required Offset localPosition,
     required double totalWidth,
@@ -34,9 +51,7 @@ class MorphingNavBar extends StatelessWidget {
         ? ((1.0 - ratio) * items.length).floor()
         : (ratio * items.length).floor();
     final clampedIndex = index.clamp(0, items.length - 1);
-    if (clampedIndex != currentIndex) {
-      onTap(clampedIndex);
-    }
+    _selectIndex(clampedIndex);
   }
 
   @override
@@ -102,7 +117,7 @@ class MorphingNavBar extends StatelessWidget {
                               return MorphingNavBarItem(
                                 item: items[i],
                                 isSelected: i == currentIndex,
-                                onTap: () => onTap(i),
+                                onTap: () => _handleItemTap(i),
                               );
                             }),
                           ),
