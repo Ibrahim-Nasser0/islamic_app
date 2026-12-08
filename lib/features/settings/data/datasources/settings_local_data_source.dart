@@ -43,6 +43,10 @@ abstract class SettingsLocalDataSource {
   Future<void> resetToGps();
   int getHijriDayOffset();
   Future<void> setHijriDayOffset(int offset);
+  String getSeasonalModePreference();
+  Future<void> setSeasonalModePreference(String mode);
+  int getImsakOffsetMinutes();
+  Future<void> setImsakOffsetMinutes(int minutes);
 }
 
 class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
@@ -182,4 +186,20 @@ class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
   @override
   Future<void> setHijriDayOffset(int offset) =>
       _prefs.setInt(AppConstants.hijriDayOffsetKey, offset.clamp(-2, 2));
+
+  @override
+  String getSeasonalModePreference() =>
+      _prefs.getString(AppConstants.seasonalModePrefKey) ?? 'auto';
+
+  @override
+  Future<void> setSeasonalModePreference(String mode) =>
+      _prefs.setString(AppConstants.seasonalModePrefKey, mode);
+
+  @override
+  int getImsakOffsetMinutes() =>
+      (_prefs.getInt(AppConstants.imsakOffsetMinutesKey) ?? 10).clamp(5, 20);
+
+  @override
+  Future<void> setImsakOffsetMinutes(int minutes) =>
+      _prefs.setInt(AppConstants.imsakOffsetMinutesKey, minutes.clamp(5, 20));
 }

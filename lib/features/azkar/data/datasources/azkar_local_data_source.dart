@@ -3,6 +3,7 @@ import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/database/daos/azkar_dao.dart';
+import '../../../../core/database/daos/worship_stats_dao.dart';
 import '../../domain/entities/azkar_category.dart';
 import '../../domain/entities/dhikr_item.dart';
 import 'azkar_evening_data.dart';
@@ -20,12 +21,15 @@ abstract class AzkarLocalDataSource {
 class AzkarLocalDataSourceImpl implements AzkarLocalDataSource {
   final SharedPreferences? _prefs;
   final AzkarDao? _azkarDao;
+  final WorshipStatsDao? _worshipStatsDao;
 
   AzkarLocalDataSourceImpl({
     SharedPreferences? sharedPreferences,
     AzkarDao? azkarDao,
+    WorshipStatsDao? worshipStatsDao,
   })  : _prefs = sharedPreferences,
-        _azkarDao = azkarDao;
+        _azkarDao = azkarDao,
+        _worshipStatsDao = worshipStatsDao;
 
   Future<SharedPreferences> _getPrefs() async {
     return _prefs ?? await SharedPreferences.getInstance();
@@ -62,10 +66,22 @@ class AzkarLocalDataSourceImpl implements AzkarLocalDataSource {
         dhikrId: dhikrId,
         remainingCount: remaining,
       );
-      return;
+    } else {
+      final prefs = await _getPrefs();
+      await prefs.setInt('dhikr_${categoryId}_$dhikrId', remaining);
     }
-    final prefs = await _getPrefs();
-    await prefs.setInt('dhikr_${categoryId}_$dhikrId', remaining);
+    if (remaining == 0 && (categoryId == 'morning' || categoryId == 'evening')) {
+      final cat = await getCategoryById(categoryId);
+      if (cat.isAllCompleted) {
+        final now = DateTime.now();
+        final m = now.month.toString().padLeft(2, '0');
+        final d = now.day.toString().padLeft(2, '0');
+        await _worshipStatsDao?.markAzkarDone(
+          '${now.year}-$m-$d',
+          categoryId: categoryId,
+        );
+      }
+    }
   }
 
   @override

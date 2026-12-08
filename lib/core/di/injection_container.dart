@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api/api_interceptors.dart';
 import '../config/app_config.dart';
+import 'injection_worship_module.dart';
 import '../database/app_database.dart';
 import '../database/daos/azkar_dao.dart';
 import '../database/daos/duas_dao.dart';
@@ -130,7 +131,7 @@ Future<void> init() async {
 
   // Azkar Feature
   sl.registerLazySingleton<AzkarLocalDataSource>(
-      () => AzkarLocalDataSourceImpl(azkarDao: sl()));
+      () => AzkarLocalDataSourceImpl(azkarDao: sl(), worshipStatsDao: sl()));
   sl.registerLazySingleton<AzkarRepository>(() => AzkarRepositoryImpl(localDataSource: sl()));
   sl.registerFactory(() => AzkarCubit(repository: sl(), syncCoordinator: sl()));
   sl.registerLazySingleton(() => TimedAzkarCubit(sl()));
@@ -193,4 +194,6 @@ Future<void> init() async {
   sl.registerLazySingleton<DuasRepository>(
       () => DuasRepositoryImpl(localDataSource: sl()));
   sl.registerFactory(() => DuasCubit(repository: sl()));
+
+  registerPlan4Dependencies(sl);
 }

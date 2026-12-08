@@ -10,7 +10,7 @@ import '../../../../core/utils/extensions.dart';
 import '../../../../core/utils/haptics.dart';
 import '../../../../core/widgets/widgets.dart';
 
-/// Quick actions bar for Qibla, Mosques, Azkar and Tasbeeh.
+/// Quick actions bar for Qibla, Mosques, Prayer Log and Tasbeeh.
 /// Adapts between a 4-column Row and a 2x2 Grid on narrow viewports or high text scale.
 class HomeQuickActionsBar extends StatelessWidget {
   const HomeQuickActionsBar({super.key});
@@ -24,7 +24,7 @@ class HomeQuickActionsBar extends StatelessWidget {
     final actions = [
       ('qibla'.tr(), FlutterIslamicIcons.solidQibla, Routes.qibla),
       ('mosques'.tr(), FlutterIslamicIcons.locationMosque, Routes.mosques),
-      ('duas_short'.tr(), FlutterIslamicIcons.prayer, Routes.duas),
+      ('prayer_log_short'.tr(), FlutterIslamicIcons.solidSajadah, Routes.worshipStats),
       ('tasbeeh'.tr(), FlutterIslamicIcons.solidTasbih, Routes.tasbeeh),
     ];
 

@@ -20,4 +20,7 @@ class Routes {
   static const String privacyPolicy = '/privacy-policy';
   static const String hijriCalendar = '/hijri-calendar';
   static const String duas = '/duas';
+  static const String worshipStats = '/worship-stats';
+  static const String ramadanMode = '/ramadan-mode';
+  static const String eidMode = '/eid-mode';
 }

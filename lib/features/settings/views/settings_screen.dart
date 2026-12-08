@@ -19,6 +19,7 @@ import '../presentation/views/widgets/settings_language_card.dart';
 import '../presentation/views/widgets/settings_location_card.dart';
 import '../presentation/views/widgets/settings_lockscreen_card.dart';
 import '../presentation/views/widgets/settings_notification_card.dart';
+import '../presentation/views/widgets/settings_seasonal_card.dart';
 import '../presentation/views/widgets/settings_share_card.dart';
 import '../presentation/views/widgets/settings_theme_card.dart';
 import '../presentation/views/widgets/settings_wird_card.dart';
@@ -154,6 +155,11 @@ class _SettingsView extends StatelessWidget {
                 ),
                 Gap(10.h),
                 const SettingsWirdCard(),
+                Gap(10.h),
+                SettingsSeasonalCard(
+                  currentPrefKey: state.seasonalModePreference,
+                  onPrefChanged: cubit.setSeasonalModePreference,
+                ),
                 Gap(20.h),
 
                 // Section 2: Atmosphere & Language

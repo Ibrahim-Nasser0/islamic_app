@@ -17,6 +17,7 @@ class PrayerTimeCard extends StatelessWidget {
   final VoidCallback? onTap;
   final double? width;
   final double? height;
+  final bool isLogged;
 
   const PrayerTimeCard({
     super.key,
@@ -24,6 +25,7 @@ class PrayerTimeCard extends StatelessWidget {
     this.onTap,
     this.width,
     this.height,
+    this.isLogged = false,
   });
 
   @override
@@ -99,10 +101,17 @@ class PrayerTimeCard extends StatelessWidget {
                     end: -10.w,
                     child: Opacity(
                       opacity: 0.08,
-                      child: RubElHizbMark(
-                        size: 46.w,
-                        color: AppColors.accentLight,
-                      ),
+                      child: RubElHizbMark(size: 46.w, color: AppColors.accentLight),
+                    ),
+                  ),
+                if (isLogged)
+                  PositionedDirectional(
+                    top: 6.h,
+                    start: 6.w,
+                    child: Icon(
+                      Icons.check_circle_rounded,
+                      size: 16.sp,
+                      color: isNext ? appColors.accentGold : theme.colorScheme.primary,
                     ),
                   ),
                 Padding(
@@ -117,11 +126,7 @@ class PrayerTimeCard extends StatelessWidget {
                         child: Icon(
                           prayer.icon,
                           size: 14.sp,
-                          color: isNext
-                              ? AppColors.accentLight
-                              : (isPast
-                                  ? appColors.textMuted
-                                  : appColors.accentGold),
+                          color: isNext ? AppColors.accentLight : (isPast ? appColors.textMuted : appColors.accentGold),
                         ),
                       ),
                       Gap(6.h),
@@ -134,11 +139,7 @@ class PrayerTimeCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 11.5.sp,
                               fontWeight: isNext ? FontWeight.bold : FontWeight.w600,
-                              color: isNext
-                                  ? AppColors.quranPage
-                                  : (isPast
-                                      ? appColors.textMuted
-                                      : theme.colorScheme.onSurface),
+                              color: isNext ? AppColors.quranPage : (isPast ? appColors.textMuted : theme.colorScheme.onSurface),
                             ),
                           ),
                           Gap(1.h),
@@ -154,14 +155,8 @@ class PrayerTimeCard extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: isNext ? 15.5.sp : 14.5.sp,
                                     fontWeight: FontWeight.w800,
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
-                                    color: isNext
-                                        ? AppColors.quranPage
-                                        : (isPast
-                                            ? appColors.textMuted
-                                            : theme.colorScheme.onSurface),
+                                    fontFeatures: const [FontFeature.tabularFigures()],
+                                    color: isNext ? AppColors.quranPage : (isPast ? appColors.textMuted : theme.colorScheme.onSurface),
                                   ),
                                 ),
                                 Gap(2.5.w),
@@ -170,9 +165,7 @@ class PrayerTimeCard extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 9.sp,
                                     fontWeight: FontWeight.w600,
-                                    color: isNext
-                                        ? AppColors.accentLight
-                                        : appColors.textMuted,
+                                    color: isNext ? AppColors.accentLight : appColors.textMuted,
                                   ),
                                 ),
                               ],

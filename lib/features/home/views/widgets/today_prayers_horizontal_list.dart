@@ -12,11 +12,13 @@ import 'prayer_time_card.dart';
 class TodayPrayersHorizontalList extends StatelessWidget {
   final List<PrayerTimeEntry> prayers;
   final ValueChanged<int>? onPrayerTap;
+  final Set<PrayerType> completedPrayers;
 
   const TodayPrayersHorizontalList({
     super.key,
     required this.prayers,
     this.onPrayerTap,
+    this.completedPrayers = const {},
   });
 
   @override
@@ -55,6 +57,7 @@ class TodayPrayersHorizontalList extends StatelessWidget {
             ),
             child: PrayerTimeCard(
               prayer: prayers[index],
+              isLogged: completedPrayers.contains(prayers[index].type),
               onTap: () => onPrayerTap?.call(index),
             ),
           );
@@ -85,6 +88,7 @@ class TodayPrayersHorizontalList extends StatelessWidget {
                   child: PrayerTimeCard(
                     prayer: prayers[idx],
                     width: double.infinity,
+                    isLogged: completedPrayers.contains(prayers[idx].type),
                     onTap: () => onPrayerTap?.call(idx),
                   ),
                 ),

@@ -14,6 +14,7 @@ class SettingsState extends Equatable {
   final double longitude;
   final bool isManualLocation;
   final String languageCode;
+  final String seasonalModePreference;
   final Map<String, bool> reliability;
 
   const SettingsState({
@@ -29,6 +30,7 @@ class SettingsState extends Equatable {
     required this.longitude,
     required this.isManualLocation,
     required this.languageCode,
+    this.seasonalModePreference = 'auto',
     this.reliability = const {
       'notifications': true,
       'exactAlarms': true,
@@ -55,6 +57,7 @@ class SettingsState extends Equatable {
     double? longitude,
     bool? isManualLocation,
     String? languageCode,
+    String? seasonalModePreference,
     Map<String, bool>? reliability,
   }) {
     return SettingsState(
@@ -71,6 +74,8 @@ class SettingsState extends Equatable {
       longitude: longitude ?? this.longitude,
       isManualLocation: isManualLocation ?? this.isManualLocation,
       languageCode: languageCode ?? this.languageCode,
+      seasonalModePreference:
+          seasonalModePreference ?? this.seasonalModePreference,
       reliability: reliability ?? this.reliability,
     );
   }
@@ -89,6 +94,7 @@ class SettingsState extends Equatable {
         longitude,
         isManualLocation,
         languageCode,
+        seasonalModePreference,
         reliability,
       ];
 }

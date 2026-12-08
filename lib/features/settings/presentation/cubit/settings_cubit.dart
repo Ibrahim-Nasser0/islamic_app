@@ -44,6 +44,7 @@ class SettingsCubit extends Cubit<SettingsState> {
       longitude: loc.lng,
       isManualLocation: loc.isManual,
       languageCode: dataSource.getLanguageCode(),
+      seasonalModePreference: dataSource.getSeasonalModePreference(),
     );
   }
 
@@ -121,6 +122,11 @@ class SettingsCubit extends Cubit<SettingsState> {
     await _localDataSource.setLanguageCode(code);
     _rescheduleAlarms();
     _azkarScheduler?.scheduleDailyAzkar(enabled: state.azkarNotification, languageCode: code);
+  }
+
+  Future<void> setSeasonalModePreference(String prefKey) async {
+    emit(state.copyWith(seasonalModePreference: prefKey));
+    await _localDataSource.setSeasonalModePreference(prefKey);
   }
 
   Future<void> setManualLocation({

@@ -12,6 +12,8 @@ import '../../../hadith/data/datasources/hadith_local_data_source.dart';
 import '../../../hadith/data/repositories/hadith_repository_impl.dart';
 import '../../../hadith/presentation/cubit/daily_hadith_cubit.dart';
 import '../../../quran/presentation/cubit/daily_wird_cubit.dart';
+import '../../../seasonal/presentation/cubit/seasonal_cubit.dart';
+import '../../../worship_stats/presentation/cubit/worship_checkin_cubit.dart';
 import '../../presentation/cubit/prayer_times_cubit.dart';
 import '../../presentation/cubit/prayer_times_state.dart';
 import 'compact_pinned_hero_card.dart';
@@ -40,6 +42,14 @@ class HomePrayerView extends StatelessWidget {
               ),
             )..loadDailyHadith(),
           ),
+        if (sl.isRegistered<WorshipCheckinCubit>())
+          BlocProvider(create: (_) => sl<WorshipCheckinCubit>()..loadToday())
+        else
+          BlocProvider(create: (_) => WorshipCheckinCubit()),
+        if (sl.isRegistered<SeasonalCubit>())
+          BlocProvider.value(value: sl<SeasonalCubit>()..refresh())
+        else
+          BlocProvider(create: (_) => SeasonalCubit()..refresh()),
       ],
       child: const _HomePrayerContent(),
     );

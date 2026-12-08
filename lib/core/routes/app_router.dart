@@ -17,6 +17,9 @@ import '../../features/adhan/presentation/models/adhan_args.dart';
 import '../../features/settings/views/privacy_policy_screen.dart';
 import '../../features/hijri_calendar/views/hijri_calendar_screen.dart';
 import '../../features/duas/views/duas_screen.dart';
+import '../../features/worship_stats/views/worship_dashboard_screen.dart';
+import '../../features/seasonal/views/ramadan_mode_screen.dart';
+import '../../features/seasonal/views/eid_mode_screen.dart';
 
 /// Application Router
 class AppRouter {
@@ -99,6 +102,12 @@ class AppRouter {
           DuasScreen(initialCategoryId: initialCategoryId),
           settings,
         );
+      case Routes.worshipStats:
+        return _buildRoute(const WorshipDashboardScreen(), settings);
+      case Routes.ramadanMode:
+        return _buildRoute(const RamadanModeScreen(), settings);
+      case Routes.eidMode:
+        return _buildRoute(const EidModeScreen(), settings);
       default:
         return _buildRoute(
           Scaffold(
