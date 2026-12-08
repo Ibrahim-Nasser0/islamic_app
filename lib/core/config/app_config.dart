@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Application Configuration
 class AppConfig {
   AppConfig._();
@@ -20,8 +22,14 @@ class AppConfig {
   static const String adhanAudioSourceUrl = 'https://www.islamweb.net';
 
   // Environment
-  static const bool isProduction = true;
-  static const bool enableLogging = false;
+  static const bool isProduction = bool.fromEnvironment(
+    'IS_PRODUCTION',
+    defaultValue: kReleaseMode,
+  );
+  static const bool enableLogging = bool.fromEnvironment(
+    'ENABLE_LOGGING',
+    defaultValue: !kReleaseMode,
+  );
 
   // API Configuration
   static String get baseUrl {
