@@ -19,6 +19,12 @@ import 'package:islamic_app/features/settings/data/datasources/settings_local_da
 import 'package:islamic_app/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:islamic_app/features/settings/presentation/models/muadhin_option.dart';
 import 'package:islamic_app/features/settings/presentation/views/widgets/location_gps_tile.dart';
+import 'package:islamic_app/features/settings/presentation/views/widgets/pre_adhan_tone_sheet.dart';
+import 'package:islamic_app/features/settings/presentation/views/widgets/pre_prayer_config_row.dart';
+import 'package:islamic_app/features/settings/presentation/views/widgets/salawat_interval_sound_row.dart';
+import 'package:islamic_app/features/settings/presentation/views/widgets/salawat_settings_sheet.dart';
+import 'package:islamic_app/features/settings/presentation/views/widgets/settings_hero_header.dart';
+import 'package:islamic_app/features/settings/presentation/views/widgets/settings_salawat_card.dart';
 import 'package:islamic_app/features/settings/views/settings_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -114,8 +120,46 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(SettingsScreen), findsOneWidget);
+      expect(find.byType(SettingsHeroHeader), findsOneWidget);
+      expect(find.byType(PrePrayerConfigRow), findsNothing);
+      expect(find.byType(SalawatIntervalSoundRow), findsNothing);
       if (cfg.locale.languageCode == 'en') {
-        expect(find.textContaining('Makkah'), findsOneWidget);
+        expect(find.textContaining('Makkah'), findsAtLeastNWidgets(1));
+        expect(find.text('All systems ready'), findsOneWidget);
+        expect(find.text('3/4 active'), findsOneWidget);
+        final prePrayerFinder = find.text('5-Minute Pre-Prayer Alert');
+        await tester.scrollUntilVisible(
+          prePrayerFinder,
+          150,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(prePrayerFinder);
+        await tester.pumpAndSettle();
+        expect(find.byType(PreAdhanToneSheet), findsOneWidget);
+        await tester.ensureVisible(find.text('Confirm Selection'));
+        await tester.tap(find.text('Confirm Selection'));
+        await tester.pumpAndSettle();
+
+        final salawatFinder = find.text('Reminder: Salli ala Muhammad ﷺ');
+        await tester.scrollUntilVisible(
+          salawatFinder,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        // Salawat starts OFF: 1st tap toggles it ON, revealing aligned Customize bar.
+        await tester.tap(salawatFinder);
+        await tester.pumpAndSettle();
+        final salawatCustomize = find.descendant(
+          of: find.byType(SettingsSalawatCard),
+          matching: find.text('Customize'),
+        );
+        await tester.ensureVisible(salawatCustomize);
+        await tester.tap(salawatCustomize);
+        await tester.pumpAndSettle();
+        expect(find.byType(SalawatSettingsSheet), findsOneWidget);
+        await tester.ensureVisible(find.text('OK'));
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
       }
     }
     tester.view.resetPhysicalSize();

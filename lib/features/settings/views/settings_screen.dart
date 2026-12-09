@@ -9,14 +9,13 @@ import '../../../core/services/native/permission_readiness_cubit.dart';
 import '../../../core/theme/typography.dart';
 import '../../../core/utils/extensions.dart';
 import '../../../core/widgets/custom_app_bar.dart';
+import '../../../core/widgets/permissions_checklist_sheet.dart';
 import '../../quran/presentation/cubit/daily_wird_cubit.dart';
 import '../presentation/cubit/settings_cubit.dart';
 import '../presentation/cubit/settings_state.dart';
 import '../presentation/views/widgets/settings_about_card.dart';
+import '../presentation/views/widgets/settings_appearance_card.dart';
 import '../presentation/views/widgets/settings_hero_header.dart';
-import '../presentation/views/widgets/settings_language_card.dart';
-import '../presentation/views/widgets/settings_share_card.dart';
-import '../presentation/views/widgets/settings_theme_card.dart';
 import '../presentation/views/widgets/settings_worship_section.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -90,31 +89,34 @@ class _SettingsView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Top Hero Sanctuary Header
                 SettingsHeroHeader(
                   athanEnabled: state.athanSound,
                   locationName: state.getDisplayLocation(isAr),
+                  muadhinName: state.selectedMuadhin.nameKey.tr(),
+                  activeAlertsCount: (state.prayerNotification ? 1 : 0) +
+                      (state.prePrayerNotification ? 1 : 0) +
+                      (state.azkarNotification ? 1 : 0) +
+                      (state.audioPrefs.salawatEnabled ? 1 : 0),
+                  isReliabilityOptimal: state.isReliabilityOptimal,
+                  onFixPermissions: () => PermissionsChecklistSheet.show(
+                    context,
+                    context.read<PermissionReadinessCubit>(),
+                    onUpdated: context.read<SettingsCubit>().refreshReliability,
+                  ),
                 ),
-                Gap(20.h),
+                Gap(16.h),
 
-                // Section 1: Worship & Adhan
                 _buildSectionTitle('worship_and_alerts'.tr(), appColors),
                 Gap(10.h),
                 SettingsWorshipSection(state: state, isAr: isAr),
-                Gap(20.h),
+                Gap(18.h),
 
-                // Section 2: Atmosphere & Language
                 _buildSectionTitle('atmosphere_and_language'.tr(), appColors),
                 Gap(10.h),
-                const SettingsThemeCard(),
-                Gap(10.h),
-                const SettingsLanguageCard(),
-                Gap(20.h),
+                const SettingsAppearanceCard(),
+                Gap(18.h),
 
-                // Section 3: Ongoing Charity & Blessings
                 _buildSectionTitle('good_deeds_and_sharing'.tr(), appColors),
-                Gap(10.h),
-                const SettingsShareCard(),
                 Gap(10.h),
                 const SettingsAboutCard(),
                 Gap(24.h),

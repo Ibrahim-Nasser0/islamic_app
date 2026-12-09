@@ -1,12 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:flutter/material.dart';
 
 import '../../../../../core/di/injection_container.dart' as di;
-import '../../../../../core/routes/app_router.dart';
-import '../../../../../core/routes/routes.dart';
 import '../../../../../core/utils/extensions.dart';
 import '../../../../../core/utils/haptics.dart';
 import '../../../../../core/widgets/custom_bottom_sheet.dart';
@@ -16,7 +13,7 @@ import '../../../../seasonal/presentation/cubit/seasonal_cubit.dart';
 import '../../../../seasonal/views/widgets/ramadan_audio_sheet.dart';
 import '../../../domain/entities/audio_reminder_prefs.dart';
 
-/// Settings card for Worship Dashboard shortcut and Seasonal Ramadan/Eid preview mode.
+/// Settings card strictly focused on Seasonal Ramadan/Eid preview and seasonal audio alerts.
 class SettingsSeasonalCard extends StatelessWidget {
   final String currentPrefKey;
   final ValueChanged<String> onPrefChanged;
@@ -46,33 +43,6 @@ class SettingsSeasonalCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Material(
-            type: MaterialType.transparency,
-            child: ListTile(
-              onTap: () {
-                AppHaptics.light();
-                AppRouter.navigateTo(context, Routes.worshipStats);
-              },
-              leading: Icon(
-                FlutterIslamicIcons.solidSajadah,
-                color: appColors.accentGold,
-              ),
-              title: Text(
-                'worship_dashboard_title'.tr(),
-                style: TextStyle(fontSize: 13.5.sp, fontWeight: FontWeight.w700),
-              ),
-              subtitle: Text(
-                'settings_worship_stats_sub'.tr(),
-                style: TextStyle(fontSize: 11.5.sp, color: appColors.textSecondary),
-              ),
-              trailing: Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 15.sp,
-                color: appColors.textMuted,
-              ),
-            ),
-          ),
-          Divider(height: 1, color: appColors.cardBorder.withValues(alpha: 0.6)),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
             child: Row(

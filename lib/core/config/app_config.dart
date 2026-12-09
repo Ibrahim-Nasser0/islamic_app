@@ -5,8 +5,8 @@ class AppConfig {
   AppConfig._();
 
   static const String appName = 'زاد المسلم';
-  static const String appVersion = '1.0.8';
-  static const String buildNumber = '8';
+  static const String appVersion = '1.0.9';
+  static const String buildNumber = '9';
   static const String webSite = 'https://zad-almuslim-lac.vercel.app/';
 
   // Developer Info

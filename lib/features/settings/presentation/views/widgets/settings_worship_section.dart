@@ -80,6 +80,7 @@ class SettingsWorshipSection extends StatelessWidget {
         Gap(10.h),
         SettingsSalawatCard(
           prefs: p,
+          useBottomSheet: true,
           onChanged: (next) => cubit.updateAudioPrefs(next, syncSalawat: true),
         ),
         Gap(10.h),

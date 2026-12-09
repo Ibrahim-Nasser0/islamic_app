@@ -577,5 +577,20 @@
   "muadhin_loc_egypt": "مصر",
   "muadhin_loc_makkah": "مكة المكرمة",
   "muadhin_loc_kuwait": "الكويت",
-  "onboarding_next_semantics": "التالي ({current} من {total})"
+  "onboarding_next_semantics": "التالي ({current} من {total})",
+  "configure_action": "تخصيص",
+  "settings_pre_prayer_summary": "قبل {min} د • {tone}",
+  "settings_salawat_summary_quiet": "كل {interval} • هدوء {from}–{to}",
+  "settings_salawat_summary": "كل {interval} • {sound}",
+  "lockscreen_status_optimal": "جاهز • معاينة وفحص الأذونات",
+  "lockscreen_status_warning": "يحتاج ضبط الأذونات • اضغط للإصلاح",
+  "lockscreen_sheet_title": "شاشة القفل والموثوقية",
+  "lockscreen_sheet_sub": "فحص صلاحيات المنبهات ومعاينة واجهة الأذان والأذكار على شاشة القفل",
+  "hero_location_label": "الموقع",
+  "hero_athan_label": "الأذان",
+  "hero_alerts_label": "التنبيهات",
+  "hero_alerts_count": "{count} من {total} مفعّل",
+  "hero_readiness_label": "الجاهزية",
+  "hero_ready_status": "مكتمل وجاهز",
+  "hero_attention_status": "يتطلب صلاحيات"
 }

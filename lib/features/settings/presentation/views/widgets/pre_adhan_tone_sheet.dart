@@ -1,23 +1,29 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:flutter/material.dart';
 
 import '../../../../../core/utils/extensions.dart';
 import '../../../../../core/utils/haptics.dart';
 import '../../../../../core/widgets/custom_button.dart';
+import '../../../../../core/widgets/custom_segmented_control.dart';
 import '../../../domain/entities/audio_reminder_prefs.dart';
+import 'pre_adhan_tone_tile.dart';
 
-/// Modal sheet to pick & live-preview Pre-Adhan notification audio tones.
+/// Unified modal sheet to configure Pre-Adhan timing (5/10/15m) & live audio tone.
 class PreAdhanToneSheet extends StatefulWidget {
   final PreAdhanTone selectedTone;
   final ValueChanged<PreAdhanTone> onSelected;
+  final int? offsetMinutes;
+  final ValueChanged<int>? onOffsetChanged;
 
   const PreAdhanToneSheet({
     super.key,
     required this.selectedTone,
     required this.onSelected,
+    this.offsetMinutes,
+    this.onOffsetChanged,
   });
 
   @override
@@ -25,14 +31,18 @@ class PreAdhanToneSheet extends StatefulWidget {
 }
 
 class _PreAdhanToneSheetState extends State<PreAdhanToneSheet> {
+  static const List<int> _offsets = [5, 10, 15];
+
   AudioPlayer? _player;
   late PreAdhanTone _current;
+  late int _offset;
   PreAdhanTone? _playingTone;
 
   @override
   void initState() {
     super.initState();
     _current = widget.selectedTone;
+    _offset = widget.offsetMinutes ?? 5;
   }
 
   AudioPlayer _ensurePlayer() {
@@ -86,6 +96,7 @@ class _PreAdhanToneSheetState extends State<PreAdhanToneSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final appColors = context.appColors;
+    final offsetIdx = _offsets.indexOf(_offset).clamp(0, 2);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 20.h),
@@ -108,68 +119,35 @@ class _PreAdhanToneSheetState extends State<PreAdhanToneSheet> {
               'pre_adhan_tone_sheet_sub'.tr(),
               style: TextStyle(fontSize: 12.sp, color: appColors.textSecondary),
             ),
+            if (widget.onOffsetChanged != null) ...[
+              Gap(12.h),
+              CustomSegmentedControl(
+                options: [
+                  'pre_offset_5'.tr(),
+                  'pre_offset_10'.tr(),
+                  'pre_offset_15'.tr(),
+                ],
+                selectedIndex: offsetIdx,
+                onValueChanged: (i) {
+                  setState(() => _offset = _offsets[i]);
+                  widget.onOffsetChanged!(_offsets[i]);
+                },
+              ),
+            ],
             Gap(14.h),
-            ...PreAdhanTone.values.map((tone) {
-              final selected = tone == _current;
-              final isPlaying = _playingTone == tone;
-              return Padding(
-                padding: EdgeInsets.only(bottom: 10.h),
-                child: Material(
-                  color: selected
-                      ? theme.colorScheme.primary.withValues(alpha: 0.08)
-                      : theme.colorScheme.surface,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14.r),
-                    side: BorderSide(
-                      color: selected
-                          ? theme.colorScheme.primary
-                          : appColors.cardBorder,
-                      width: selected ? 1.2 : 0.85,
-                    ),
-                  ),
-                  child: ListTile(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14.r),
-                    ),
-                    onTap: () {
-                      AppHaptics.selection();
-                      setState(() => _current = tone);
-                      _preview(tone);
-                    },
-                    title: Text(
-                      tone.titleKey.tr(),
-                      style: TextStyle(
-                        fontSize: 13.5.sp,
-                        fontWeight: FontWeight.w700,
-                        color: appColors.textPrimary,
-                      ),
-                    ),
-                    subtitle: Text(
-                      tone.subtitleKey.tr(),
-                      style: TextStyle(
-                        fontSize: 11.5.sp,
-                        color: appColors.textSecondary,
-                      ),
-                    ),
-                    trailing: tone.previewAssetPath() == null
-                        ? Icon(
-                            Icons.vibration_rounded,
-                            color: appColors.textMuted,
-                          )
-                        : IconButton(
-                            onPressed: () => _preview(tone),
-                            icon: Icon(
-                              isPlaying
-                                  ? Icons.stop_circle_rounded
-                                  : Icons.play_circle_fill_rounded,
-                              color: appColors.accentGold,
-                              size: 28.sp,
-                            ),
-                          ),
-                  ),
-                ),
-              );
-            }),
+            ...PreAdhanTone.values.map(
+              (tone) => PreAdhanToneTile(
+                tone: tone,
+                selected: tone == _current,
+                isPlaying: _playingTone == tone,
+                onSelect: () {
+                  AppHaptics.selection();
+                  setState(() => _current = tone);
+                  _preview(tone);
+                },
+                onPreview: () => _preview(tone),
+              ),
+            ),
             Gap(4.h),
             Text(
               'pre_adhan_credit_footer'.tr(),
