@@ -10,6 +10,7 @@ import '../services/native/permission_readiness_state.dart';
 import '../theme/typography.dart';
 import '../utils/extensions.dart';
 import '../utils/haptics.dart';
+import 'alarm_coverage_badge.dart';
 import 'custom_bottom_sheet.dart';
 import 'custom_button.dart';
 import 'islamic/octagonal_icon_frame.dart';
@@ -168,12 +169,11 @@ class _PermissionsChecklistSheetState extends State<PermissionsChecklistSheet> {
                   title: 'perm_battery_title'.tr(),
                   desc: 'perm_battery_desc'.tr(),
                   granted: state.batteryUnrestricted,
-                  onTap: () {
-                    AppHaptics.light();
-                    cubit.fixBatteryOptimization();
-                  },
+                  onTap: () { AppHaptics.light(); cubit.fixBatteryOptimization(); },
                 ),
-                Gap(18.h),
+                Gap(12.h),
+                AlarmCoverageBadge(state: state),
+                Gap(16.h),
                 CustomButton(
                   text: state.isCoreReady ? 'ok'.tr() : 'perm_grant_all'.tr(),
                   isLoading: state.isBusy,
