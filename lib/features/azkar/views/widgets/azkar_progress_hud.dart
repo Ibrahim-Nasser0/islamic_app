@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../core/utils/dialogs.dart';
 import '../../../../core/utils/extensions.dart';
@@ -64,7 +64,11 @@ class AzkarProgressHud extends StatelessWidget {
                     ),
                     Gap(2.h),
                     Text(
-                      '${category.completedItems} / ${category.totalItems} مكتمل (${(progress * 100).toInt()}%)',
+                      'azkar_progress_summary'.tr(namedArgs: {
+                        'done': '${category.completedItems}',
+                        'total': '${category.totalItems}',
+                        'pct': '${(progress * 100).toInt()}',
+                      }),
                       style: TextStyle(
                         fontSize: 12.sp,
                         color: appColors.textMuted,
@@ -79,15 +83,15 @@ class AzkarProgressHud extends StatelessWidget {
                   color: appColors.textMuted,
                   size: 20.sp,
                 ),
-                tooltip: 'إعادة ضبط',
+                tooltip: 'reset_tooltip'.tr(),
                 onPressed: () async {
                   AppHaptics.heavy();
                   final confirmed = await AppDialogs.confirm(
                     context,
                     title: 'reset_counter'.tr(),
                     message: 'reset_azkar_confirm'.tr(),
-                    confirmText: 'reset_counter'.tr(),
-                    cancelText: 'cancel'.tr(),
+                    confirmText: 'reset_counter',
+                    cancelText: 'cancel',
                   );
                   if (confirmed == true) {
                     onReset();

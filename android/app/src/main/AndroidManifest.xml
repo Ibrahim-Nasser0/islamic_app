@@ -84,6 +84,14 @@
             android:exported="false" />
 
         <receiver
+            android:name=".alarm.SalawatAlarmReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".alarm.SeasonalAudioReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".alarm.AlarmReplenishReceiver"
             android:exported="false" />
 

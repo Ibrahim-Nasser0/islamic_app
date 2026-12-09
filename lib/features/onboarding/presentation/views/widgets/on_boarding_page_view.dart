@@ -1,17 +1,15 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:islamic_app/core/di/injection_container.dart' as di;
-import 'package:islamic_app/core/routes/app_router.dart';
-import 'package:islamic_app/core/routes/routes.dart';
 import 'package:islamic_app/core/services/native/permission_readiness_cubit.dart';
 import 'package:islamic_app/core/utils/constants.dart';
 import 'package:islamic_app/core/utils/extensions.dart';
 import 'package:islamic_app/core/utils/haptics.dart';
-import 'package:islamic_app/features/settings/data/datasources/settings_local_data_source.dart';
-import 'package:material_ui/material_ui.dart';
 
+import '../../cubit/onboarding_cubit.dart';
 import '../../models/page_view_item_model.dart';
 import 'onboarding_nav_bar.dart';
 import 'page_view_item.dart';
@@ -27,7 +25,6 @@ class _OnBoardingPageViewState extends State<OnBoardingPageView> {
   late final PageController _pageController;
   late final PermissionReadinessCubit _permCubit;
   late final AppLifecycleListener _lifecycle;
-  int _currentPage = 0;
 
   @override
   void initState() {
@@ -37,7 +34,7 @@ class _OnBoardingPageViewState extends State<OnBoardingPageView> {
     _pageController = PageController();
     _pageController.addListener(() {
       final page = _pageController.page?.round() ?? 0;
-      if (page != _currentPage) setState(() => _currentPage = page);
+      if (mounted) context.read<OnboardingCubit>().setPage(page);
     });
   }
 
@@ -53,31 +50,34 @@ class _OnBoardingPageViewState extends State<OnBoardingPageView> {
   Widget build(BuildContext context) {
     final List<PageViewItemModel> pages = AppConstants.onBoardingPages(context);
     final appColors = context.appColors;
-    final isLastPage = _currentPage == pages.length - 1;
+    final onboardingCubit = context.read<OnboardingCubit>();
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return BlocProvider.value(
       value: _permCubit,
       child: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
-              child: SizedBox(
-                height: 38.h,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    AnimatedOpacity(
+        child: BlocSelector<OnboardingCubit, OnboardingState, int>(
+          selector: (s) => s.currentPage,
+          builder: (_, currentPage) {
+            final isLastPage = currentPage == pages.length - 1;
+            return Column(
+              children: [
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
+                  child: Container(
+                    constraints: BoxConstraints(minHeight: 48.h),
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: AnimatedOpacity(
                       opacity: isLastPage ? 0.0 : 1.0,
-                      duration: const Duration(milliseconds: 250),
+                      duration: reduceMotion
+                          ? Duration.zero
+                          : const Duration(milliseconds: 250),
                       child: IgnorePointer(
                         ignoring: isLastPage,
                         child: TextButton(
-                          onPressed: () async {
+                          onPressed: () {
                             AppHaptics.light();
-                            await di.sl<SettingsLocalDataSource>().setOnboardingCompleted();
-                            if (!context.mounted) return;
-                            AppRouter.navigateAndReplace(context, Routes.home);
+                            onboardingCubit.completeOnboarding();
                           },
                           style: TextButton.styleFrom(
                             padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 6.h),
@@ -101,26 +101,28 @@ class _OnBoardingPageViewState extends State<OnBoardingPageView> {
                         ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-            Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: pages.length,
-                physics: const BouncingScrollPhysics(),
-                itemBuilder: (context, index) => PageViewItem(pageViewItemModel: pages[index]),
-              ),
-            ),
-            Gap(12.h),
-            OnboardingNavBar(
-              pageController: _pageController,
-              totalPages: pages.length,
-              currentPage: _currentPage,
-            ),
-            Gap(24.h),
-          ],
+                Expanded(
+                  child: PageView.builder(
+                    controller: _pageController,
+                    itemCount: pages.length,
+                    physics: const BouncingScrollPhysics(),
+                    itemBuilder: (context, index) =>
+                        PageViewItem(pageViewItemModel: pages[index]),
+                  ),
+                ),
+                Gap(12.h),
+                OnboardingNavBar(
+                  pageController: _pageController,
+                  totalPages: pages.length,
+                  currentPage: currentPage,
+                  onComplete: onboardingCubit.completeOnboarding,
+                ),
+                Gap(24.h),
+              ],
+            );
+          },
         ),
       ),
     );

@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 /// Enum representing the atmospheric phase of the day based on sun cycle.
 enum DayAtmospherePhase { dawn, noon, afternoon, sunset, night }

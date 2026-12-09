@@ -1,6 +1,6 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../../theme/typography.dart';
 import '../../utils/extensions.dart';
 import 'rub_el_hizb_mark.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/utils/haptics.dart';
@@ -120,7 +120,9 @@ class HadithCardItem extends StatelessWidget {
                             ),
                           ),
                           Gap(8.w),
-                          HadithGradeBadge(hadith: hadith, compact: true),
+                          Flexible(
+                            child: HadithGradeBadge(hadith: hadith, compact: true),
+                          ),
                         ],
                       ),
                     ],

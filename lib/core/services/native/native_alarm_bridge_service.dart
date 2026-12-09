@@ -19,9 +19,14 @@ class NativeAlarmBridgeService {
       _platformSupportedOverride ?? (Platform.isAndroid || Platform.isIOS);
 
   void setNativeRouteListener(
-    Future<void> Function(String route, Map<String, dynamic>? args) onRoute,
-  ) {
+    Future<void> Function(String route, Map<String, dynamic>? args) onRoute, {
+    VoidCallback? onAdhanStarted,
+  }) {
     _channel.setMethodCallHandler((call) async {
+      if (call.method == 'adhanStarted') {
+        onAdhanStarted?.call();
+        return;
+      }
       if (call.method != 'openRoute' || call.arguments is! Map) return;
       final raw = call.arguments as Map;
       final route = raw['route'] as String?;
@@ -38,9 +43,25 @@ class NativeAlarmBridgeService {
   Future<bool> syncAzkarSchedule(Map<String, dynamic> payload) =>
       _invokeBool('syncAzkarSchedule', payload);
 
+  Future<bool> syncSalawatSchedule(Map<String, dynamic> payload) =>
+      _invokeBool('syncSalawatSchedule', payload);
+
+  Future<bool> syncSeasonalAudioSchedule(Map<String, dynamic> payload) =>
+      _invokeBool('syncSeasonalAudioSchedule', payload);
+
   Future<void> cancelAllPrayerAlarms() => _invokeVoid('cancelPrayerAlarms');
 
   Future<void> cancelAllAzkarAlarms() => _invokeVoid('cancelAzkarAlarms');
+
+  Future<int> consumeSalawatCount() async {
+    if (!isSupportedPlatform) return 0;
+    try {
+      return await _channel.invokeMethod<int>('consumeSalawatCount') ?? 0;
+    } catch (e) {
+      debugPrint('NativeAlarmBridgeService consumeSalawatCount error: $e');
+      return 0;
+    }
+  }
 
   Future<Map<String, dynamic>?> consumePendingLaunchRoute() async {
     if (!isSupportedPlatform) return null;

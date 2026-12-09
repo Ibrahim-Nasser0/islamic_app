@@ -1,11 +1,15 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:gap/gap.dart';
 import 'package:islamic_app/core/routes/routes.dart';
 import 'package:islamic_app/core/utils/haptics.dart';
 import 'package:islamic_app/core/widgets/animations/button_animation.dart';
 import 'package:islamic_app/core/widgets/custom_button.dart';
 
+import '../../models/adhan_atmosphere.dart';
+
+/// Bottom action controls for stopping Adhan playback, opening Qibla, or dismissing the screen.
 class AdhanActionsBar extends StatelessWidget {
   final bool isPlaying;
   final VoidCallback onStopAdhan;
@@ -34,20 +38,20 @@ class AdhanActionsBar extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _buildPrimaryActionButton(context),
-          SizedBox(height: 10.h),
+          _buildPrimaryActionButton(),
+          Gap(10.h),
           _buildSecondaryActions(context),
         ],
       ),
     );
   }
 
-  Widget _buildPrimaryActionButton(BuildContext context) {
+  Widget _buildPrimaryActionButton() {
     if (isPlaying) {
       return CustomButton(
         text: 'stop_adhan'.tr(),
         icon: Icons.volume_off_rounded,
-        color: const Color(0xFFEF4444),
+        color: AdhanAtmosphere.stopRed,
         height: 52.h,
         borderRadius: 24,
         onPressed: () {
@@ -60,7 +64,7 @@ class AdhanActionsBar extends StatelessWidget {
     return CustomButton(
       text: 'prayer_completed'.tr(),
       icon: Icons.check_circle_rounded,
-      color: const Color(0xFF10B981),
+      color: AdhanAtmosphere.activeEmerald,
       height: 52.h,
       borderRadius: 24,
       onPressed: () {
@@ -79,7 +83,7 @@ class AdhanActionsBar extends StatelessWidget {
             text: 'qibla_direction'.tr(),
             icon: Icons.explore_rounded,
             isOutlined: true,
-            color: const Color(0xFFFFD54F),
+            color: AdhanAtmosphere.goldBright,
             height: 44.h,
             borderRadius: 20,
             onPressed: () {
@@ -88,7 +92,7 @@ class AdhanActionsBar extends StatelessWidget {
             },
           ).buttonAnimation(),
         ),
-        SizedBox(width: 10.w),
+        Gap(10.w),
         Expanded(
           flex: 2,
           child: CustomButton(

@@ -1,22 +1,21 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:quran/quran.dart' as quran;
 
 import '../../../../core/di/injection_container.dart';
-import '../../../../core/utils/extensions.dart';
-import '../../../../core/utils/haptics.dart';
-import '../presentation/cubit/quran_cubit.dart';
-import '../presentation/cubit/quran_state.dart';
+import '../../../../core/widgets/custom_skeleton.dart';
+import '../presentation/cubit/quran_reader_cubit.dart';
+import '../presentation/cubit/quran_reader_state.dart';
 import 'widgets/quran_ayah_tile.dart';
 import 'widgets/quran_continuous_view.dart';
 import 'widgets/quran_reader_app_bar.dart';
 import 'widgets/surah_header_banner.dart';
+import 'widgets/surah_navigation_row.dart';
 
-/// Full-screen Quran Reader supporting Continuous Mushaf flow and Ayah-by-Ayah modes
-class QuranReaderScreen extends StatefulWidget {
+/// Full-screen Quran Reader supporting lazy Ayah-by-Ayah & Continuous Mushaf modes via [QuranReaderCubit].
+class QuranReaderScreen extends StatelessWidget {
   final int initialSurahNumber;
   final int initialAyah;
 
@@ -27,151 +26,132 @@ class QuranReaderScreen extends StatefulWidget {
   });
 
   @override
-  State<QuranReaderScreen> createState() => _QuranReaderScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) =>
+          sl<QuranReaderCubit>()..initialize(initialSurahNumber: initialSurahNumber),
+      child: const _QuranReaderBody(),
+    );
+  }
 }
 
-class _QuranReaderScreenState extends State<QuranReaderScreen> {
-  late int _currentSurahNumber;
-  bool _isContinuousMode = true;
+class _QuranReaderBody extends StatelessWidget {
+  const _QuranReaderBody();
 
-  @override
-  void initState() {
-    super.initState();
-    _currentSurahNumber = widget.initialSurahNumber.clamp(1, 114);
-  }
-
-  void _changeSurah(int newSurah) {
-    if (newSurah < 1 || newSurah > 114) return;
-    AppHaptics.selection();
-    setState(() => _currentSurahNumber = newSurah);
+  Future<void> _onSetLastRead(
+    BuildContext context,
+    QuranReaderCubit cubit,
+    int ayahNum,
+  ) async {
+    final saved = await cubit.saveLastRead(ayahNum);
+    if (!context.mounted || !saved) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'last_read_saved'.tr(namedArgs: {'ayah': '$ayahNum'}),
+          textAlign: TextAlign.center,
+        ),
+        duration: const Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<QuranCubit>(),
-      child: BlocBuilder<QuranCubit, QuranState>(
-        builder: (context, state) {
-          final cubit = context.read<QuranCubit>();
-          final totalVerses = quran.getVerseCount(_currentSurahNumber);
-          final surahName = quran.getSurahNameArabic(_currentSurahNumber);
-          final appColors = context.appColors;
+    return BlocBuilder<QuranReaderCubit, QuranReaderState>(
+      buildWhen: (prev, curr) =>
+          prev.isLoading != curr.isLoading ||
+          prev.currentSurahNumber != curr.currentSurahNumber ||
+          prev.fontSize != curr.fontSize ||
+          prev.isContinuousMode != curr.isContinuousMode,
+      builder: (context, state) {
+        final cubit = context.read<QuranReaderCubit>();
+        final surahNum = state.currentSurahNumber;
+        final totalVerses = quran.getVerseCount(surahNum);
+        final surahName = quran.getSurahNameArabic(surahNum);
 
-          return Scaffold(
-            appBar: QuranReaderAppBar(
-              title: 'سُورَةُ $surahName',
-              fontSize: state.fontSize,
-              isContinuousMode: _isContinuousMode,
-              onToggleMode: () =>
-                  setState(() => _isContinuousMode = !_isContinuousMode),
-              onIncreaseFont: cubit.increaseFontSize,
-              onDecreaseFont: cubit.decreaseFontSize,
-            ),
-            body: SafeArea(
-              child: ListView(
-                physics: const BouncingScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 30.h),
-                children: [
-                  // 1. Ornamental Surah Header & Basmala
-                  SurahHeaderBanner(surahNumber: _currentSurahNumber),
-
-                  // 2. Reader Body
-                  if (_isContinuousMode)
-                    QuranContinuousView(
-                      surahNumber: _currentSurahNumber,
-                      totalVerses: totalVerses,
-                      fontSize: state.fontSize,
-                      onAyahTap: (ayah) => cubit.saveLastRead(
-                        surahNumber: _currentSurahNumber,
-                        ayahNumber: ayah,
-                      ),
-                    )
-                  else
-                    ...List.generate(totalVerses, (index) {
-                      final ayahNum = index + 1;
-                      final verseText = quran.getVerse(
-                        _currentSurahNumber,
-                        ayahNum,
-                        verseEndSymbol: false,
-                      );
-                      final isBookmarked = cubit.isBookmarked(
-                        _currentSurahNumber,
-                        ayahNum,
-                      );
-
-                      return QuranAyahTile(
-                        surahNumber: _currentSurahNumber,
-                        ayahNumber: ayahNum,
-                        verseText: verseText,
-                        fontSize: state.fontSize,
-                        isBookmarked: isBookmarked,
-                        onToggleBookmark: () => cubit.toggleBookmark(
-                          surahNumber: _currentSurahNumber,
-                          ayahNumber: ayahNum,
+        return Scaffold(
+          appBar: QuranReaderAppBar(
+            title: 'surah_header_title'.tr(namedArgs: {'name': surahName}),
+            fontSize: state.fontSize,
+            isContinuousMode: state.isContinuousMode,
+            onToggleMode: cubit.toggleReadingMode,
+            onIncreaseFont: cubit.increaseFontSize,
+            onDecreaseFont: cubit.decreaseFontSize,
+          ),
+          body: SafeArea(
+            child: state.isLoading
+                ? Padding(
+                    padding: EdgeInsets.all(16.r),
+                    child: CustomSkeleton(height: 360.h, borderRadius: 18),
+                  )
+                : CustomScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    slivers: [
+                      SliverPadding(
+                        padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
+                        sliver: SliverToBoxAdapter(
+                          child: SurahHeaderBanner(surahNumber: surahNum),
                         ),
-                        onSetLastRead: () {
-                          cubit.saveLastRead(
-                            surahNumber: _currentSurahNumber,
-                            ayahNumber: ayahNum,
-                          );
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'تم حفظ آية $ayahNum كآخر قراءة',
-                                textAlign: TextAlign.center,
-                              ),
-                              duration: const Duration(seconds: 2),
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
-                        },
-                      );
-                    }),
-                  Gap(20.h),
-
-                  // 3. Navigation between Surahs
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      if (_currentSurahNumber > 1)
-                        OutlinedButton.icon(
-                          onPressed: () =>
-                              _changeSurah(_currentSurahNumber - 1),
-                          icon: const Icon(Icons.arrow_back_rounded, size: 16),
-                          label: Text('previous_surah'.tr()),
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(color: appColors.cardBorder),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12.r),
+                      ),
+                      if (state.isContinuousMode)
+                        SliverPadding(
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          sliver: SliverToBoxAdapter(
+                            child: QuranContinuousView(
+                              surahNumber: surahNum,
+                              totalVerses: totalVerses,
+                              fontSize: state.fontSize,
+                              onAyahTap: (ayah) =>
+                                  _onSetLastRead(context, cubit, ayah),
                             ),
                           ),
                         )
                       else
-                        const SizedBox.shrink(),
-                      if (_currentSurahNumber < 114)
-                        ElevatedButton.icon(
-                          onPressed: () =>
-                              _changeSurah(_currentSurahNumber + 1),
-                          label: Text('next_surah'.tr()),
-                          icon: const Icon(Icons.arrow_forward_rounded, size: 16),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: appColors.accentGold,
-                            foregroundColor: Colors.black,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12.r),
-                            ),
+                        SliverPadding(
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          sliver: SliverList.builder(
+                            itemCount: totalVerses,
+                            itemBuilder: (context, index) {
+                              final ayahNum = index + 1;
+                              final verseText = quran.getVerse(
+                                surahNum,
+                                ayahNum,
+                                verseEndSymbol: false,
+                              );
+                              return BlocSelector<QuranReaderCubit,
+                                  QuranReaderState, bool>(
+                                selector: (s) => s.isBookmarked(surahNum, ayahNum),
+                                builder: (context, isBookmarked) => QuranAyahTile(
+                                  surahNumber: surahNum,
+                                  ayahNumber: ayahNum,
+                                  verseText: verseText,
+                                  fontSize: state.fontSize,
+                                  isBookmarked: isBookmarked,
+                                  onToggleBookmark: () =>
+                                      cubit.toggleBookmark(ayahNum),
+                                  onSetLastRead: () =>
+                                      _onSetLastRead(context, cubit, ayahNum),
+                                ),
+                              );
+                            },
                           ),
-                        )
-                      else
-                        const SizedBox.shrink(),
+                        ),
+                      SliverPadding(
+                        padding: EdgeInsets.fromLTRB(16.w, 20.h, 16.w, 30.h),
+                        sliver: SliverToBoxAdapter(
+                          child: SurahNavigationRow(
+                            surahNumber: surahNum,
+                            onChangeSurah: cubit.changeSurah,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }

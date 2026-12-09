@@ -1,6 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/utils/extensions.dart';
 
@@ -31,12 +32,14 @@ class HadithBenefitCard extends StatelessWidget {
                 size: 18.sp,
               ),
               Gap(8.w),
-              Text(
-                'من فوائد الحديث والعمل به',
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.bold,
-                  color: appColors.accentGold,
+              Expanded(
+                child: Text(
+                  'hadith_benefit_title'.tr(),
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.bold,
+                    color: appColors.accentGold,
+                  ),
                 ),
               ),
             ],

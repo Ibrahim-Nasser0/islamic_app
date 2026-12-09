@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/custom_button.dart';
@@ -34,32 +34,48 @@ class _MosquesScreenContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final appColors = context.appColors;
+    final cubit = context.read<MosquesCubit>();
 
-    return BlocBuilder<MosquesCubit, MosquesState>(
-      builder: (context, state) {
-        final cubit = context.read<MosquesCubit>();
-
-        return Scaffold(
-          backgroundColor: theme.colorScheme.surface,
-          appBar: MosquesAppBar(
-            mosquesCount: state.mosques.length,
-            isMapView: state.isMapView,
+    return Scaffold(
+      backgroundColor: theme.colorScheme.surface,
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(60.h),
+        child: BlocSelector<MosquesCubit, MosquesState,
+            ({int count, bool isMapView})>(
+          selector: (s) => (count: s.mosques.length, isMapView: s.isMapView),
+          builder: (_, header) => MosquesAppBar(
+            mosquesCount: header.count,
+            isMapView: header.isMapView,
             onToggleView: cubit.toggleViewMode,
             onRefresh: cubit.loadNearbyMosques,
           ),
-          body: Column(
-            children: [
-              MosqueRadiusBar(
-                selectedRadius: state.radiusInMeters,
-                onRadiusChanged: cubit.changeRadius,
-              ),
-              Expanded(
-                child: _buildBody(context, state, cubit, theme, appColors),
-              ),
-            ],
+        ),
+      ),
+      body: Column(
+        children: [
+          BlocSelector<MosquesCubit, MosquesState, double>(
+            selector: (s) => s.radiusInMeters,
+            builder: (_, radius) => MosqueRadiusBar(
+              selectedRadius: radius,
+              onRadiusChanged: cubit.changeRadius,
+            ),
           ),
-        );
-      },
+          Expanded(
+            child: BlocBuilder<MosquesCubit, MosquesState>(
+              buildWhen: (p, c) =>
+                  p.status != c.status ||
+                  p.isMapView != c.isMapView ||
+                  p.mosques != c.mosques ||
+                  p.selectedMosque != c.selectedMosque ||
+                  p.userLatitude != c.userLatitude ||
+                  p.userLongitude != c.userLongitude ||
+                  p.errorMessage != c.errorMessage,
+              builder: (context, state) =>
+                  _buildBody(context, state, cubit, theme, appColors),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

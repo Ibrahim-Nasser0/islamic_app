@@ -1,14 +1,15 @@
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/typography.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/utils/haptics.dart';
 import 'ayah_end_symbol.dart';
 
-/// Single Ayah Tile in Ayah-by-Ayah reading mode with bookmark and copy actions
+/// Single Ayah Tile in Ayah-by-Ayah reading mode with localized tooltips & authentic Arabic text.
 class QuranAyahTile extends StatelessWidget {
   final int surahNumber;
   final int ayahNumber;
@@ -33,9 +34,9 @@ class QuranAyahTile extends StatelessWidget {
     AppHaptics.light();
     Clipboard.setData(ClipboardData(text: '$verseText [$ayahNumber]'));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('تم نسخ الآية الكريمة', textAlign: TextAlign.center),
-        duration: Duration(seconds: 2),
+      SnackBar(
+        content: Text('ayah_copied'.tr(), textAlign: TextAlign.center),
+        duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -53,9 +54,7 @@ class QuranAyahTile extends StatelessWidget {
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(
-          color: isBookmarked
-              ? appColors.accentGold
-              : appColors.cardBorder,
+          color: isBookmarked ? appColors.accentGold : appColors.cardBorder,
           width: isBookmarked ? 1.2 : 0.8,
         ),
         boxShadow: appColors.cardShadow,
@@ -63,14 +62,10 @@ class QuranAyahTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Ayah Controls Bar: Number, Bookmark, Copy, Set Last Read
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              AyahEndSymbol(
-                ayahNumber: ayahNumber,
-                fontSize: 22,
-              ),
+              AyahEndSymbol(ayahNumber: ayahNumber, fontSize: 22),
               Row(
                 children: [
                   IconButton(
@@ -79,7 +74,7 @@ class QuranAyahTile extends StatelessWidget {
                       size: 20.sp,
                       color: appColors.textMuted,
                     ),
-                    tooltip: 'تحديد كآخر قراءة',
+                    tooltip: 'set_last_read_tooltip'.tr(),
                     onPressed: () {
                       AppHaptics.light();
                       onSetLastRead();
@@ -87,10 +82,15 @@ class QuranAyahTile extends StatelessWidget {
                   ),
                   IconButton(
                     icon: Icon(
-                      isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                      isBookmarked
+                          ? Icons.bookmark_rounded
+                          : Icons.bookmark_border_rounded,
                       size: 20.sp,
-                      color: isBookmarked ? appColors.accentGold : appColors.textMuted,
+                      color: isBookmarked
+                          ? appColors.accentGold
+                          : appColors.textMuted,
                     ),
+                    tooltip: 'bookmark_toggle_tooltip'.tr(),
                     onPressed: onToggleBookmark,
                   ),
                   IconButton(
@@ -99,6 +99,7 @@ class QuranAyahTile extends StatelessWidget {
                       size: 18.sp,
                       color: appColors.textMuted,
                     ),
+                    tooltip: 'copy_ayah_tooltip'.tr(),
                     onPressed: () => _copyToClipboard(context),
                   ),
                 ],
@@ -106,8 +107,6 @@ class QuranAyahTile extends StatelessWidget {
             ],
           ),
           Gap(10.h),
-
-          // Sacred Ayah Text
           Text.rich(
             TextSpan(
               children: [

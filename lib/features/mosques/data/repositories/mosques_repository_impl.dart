@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:flutter/foundation.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/errors/failure.dart';
 import '../../domain/entities/mosque.dart';
@@ -23,13 +24,16 @@ class MosquesRepositoryImpl implements MosquesRepository {
         radiusInMeters: radiusInMeters,
       );
 
-      // Sort by nearest distance first
-      mosques.sort((a, b) => a.distanceInMeters.compareTo(b.distanceInMeters));
+      // Sort a copy by nearest distance first (guards unmodifiable lists)
+      final sorted = List<Mosque>.from(mosques)
+        ..sort((a, b) => a.distanceInMeters.compareTo(b.distanceInMeters));
 
-      return Right(mosques);
+      return Right(sorted);
     } on ServerException catch (e) {
+      debugPrint('[MosquesRepository] ServerException: ${e.message}');
       return Left(ServerFailure(message: e.message));
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('[MosquesRepository] Unexpected error: $e\n$stackTrace');
       return Left(ServerFailure(message: e.toString()));
     }
   }

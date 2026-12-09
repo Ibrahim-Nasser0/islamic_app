@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -19,12 +20,18 @@ abstract class QuranLocalDataSource {
 
 class QuranLocalDataSourceImpl implements QuranLocalDataSource {
   final QuranDao? _quranDao;
+  final SharedPreferences? _prefs;
 
   static const String _lastReadKey = 'quran_last_read';
   static const String _bookmarksKey = 'quran_bookmarks';
   static const String _fontSizeKey = 'quran_font_size';
 
-  QuranLocalDataSourceImpl({QuranDao? quranDao}) : _quranDao = quranDao;
+  QuranLocalDataSourceImpl({QuranDao? quranDao, SharedPreferences? prefs})
+      : _quranDao = quranDao,
+        _prefs = prefs;
+
+  Future<SharedPreferences> _resolvePrefs() async =>
+      _prefs ?? await SharedPreferences.getInstance();
 
   @override
   List<SurahInfo> getSurahs() {
@@ -78,7 +85,7 @@ class QuranLocalDataSourceImpl implements QuranLocalDataSource {
         timestamp: state.lastReadAt,
       );
     }
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _resolvePrefs();
     final jsonStr = prefs.getString(_lastReadKey);
     if (jsonStr == null) {
       return QuranBookmark(
@@ -90,7 +97,8 @@ class QuranLocalDataSourceImpl implements QuranLocalDataSource {
     }
     try {
       return QuranBookmark.fromJson(jsonStr);
-    } catch (_) {
+    } catch (e, stackTrace) {
+      debugPrint('[QuranLocalDataSource] Invalid last-read payload: $e\n$stackTrace');
       return null;
     }
   }
@@ -107,7 +115,7 @@ class QuranLocalDataSourceImpl implements QuranLocalDataSource {
       );
       return;
     }
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _resolvePrefs();
     await prefs.setString(_lastReadKey, bookmark.toJson());
   }
 
@@ -127,13 +135,16 @@ class QuranLocalDataSourceImpl implements QuranLocalDataSource {
           )
           .toList();
     }
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _resolvePrefs();
     final list = prefs.getStringList(_bookmarksKey) ?? [];
     return list
         .map((s) {
           try {
             return QuranBookmark.fromJson(s);
-          } catch (_) {
+          } catch (e, stackTrace) {
+            debugPrint(
+              '[QuranLocalDataSource] Corrupted bookmark entry skipped: $e\n$stackTrace',
+            );
             return null;
           }
         })
@@ -153,7 +164,7 @@ class QuranLocalDataSourceImpl implements QuranLocalDataSource {
       );
       return;
     }
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _resolvePrefs();
     final list = await getBookmarks();
     final exists = list.any(
       (b) =>
@@ -177,13 +188,13 @@ class QuranLocalDataSourceImpl implements QuranLocalDataSource {
 
   @override
   Future<double> getFontSize() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _resolvePrefs();
     return prefs.getDouble(_fontSizeKey) ?? 22.0;
   }
 
   @override
   Future<void> saveFontSize(double size) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _resolvePrefs();
     await prefs.setDouble(_fontSizeKey, size);
   }
 }

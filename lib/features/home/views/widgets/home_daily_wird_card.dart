@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../core/routes/app_router.dart';
 import '../../../../core/routes/routes.dart';
@@ -25,6 +25,11 @@ class HomeDailyWirdCard extends StatelessWidget {
     final appColors = context.appColors;
 
     return BlocBuilder<DailyWirdCubit, DailyWirdState>(
+      buildWhen: (prev, curr) =>
+          prev.isLoading != curr.isLoading ||
+          prev.slice != curr.slice ||
+          prev.isCompletedForCurrentBatch != curr.isCompletedForCurrentBatch ||
+          prev.dailyCount != curr.dailyCount,
       builder: (context, state) {
         if (state.isLoading || state.slice == null) {
           return CustomSkeleton(height: 220.h, borderRadius: 18);

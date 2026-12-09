@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/daos/tasbeeh_dao.dart';
@@ -24,7 +25,8 @@ class TasbeehPersistenceMapper {
           totalCount: (entry['total'] as num?)?.toInt() ?? 0,
         );
       }).toList();
-    } catch (_) {
+    } catch (e, stackTrace) {
+      debugPrint('[TasbeehPersistenceMapper] Legacy free decode failed: $e\n$stackTrace');
       return TasbeehDefaults.defaultAzkar;
     }
   }
@@ -47,7 +49,8 @@ class TasbeehPersistenceMapper {
           isEnabled: m['isEnabled'] as bool? ?? true,
         );
       }).toList();
-    } catch (_) {
+    } catch (e, stackTrace) {
+      debugPrint('[TasbeehPersistenceMapper] Legacy wird decode failed: $e\n$stackTrace');
       return TasbeehDefaults.defaultWird;
     }
   }

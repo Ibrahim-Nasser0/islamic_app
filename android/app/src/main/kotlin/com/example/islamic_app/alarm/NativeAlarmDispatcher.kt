@@ -20,6 +20,9 @@ object NativeAlarmDispatcher {
         titleAr: String,
         titleEn: String,
         lang: String,
+        preOffsetMin: Int = 5,
+        preTone: String = "prayer_voice",
+        rawSound: String = "pre_adhan_chime",
     ) {
         val intent = Intent(context, PrayerAlarmReceiver::class.java).apply {
             action = PrayerAlarmReceiver.ACTION_PRE_PRAYER
@@ -28,6 +31,9 @@ object NativeAlarmDispatcher {
             putExtra("titleAr", titleAr)
             putExtra("titleEn", titleEn)
             putExtra("languageCode", lang)
+            putExtra("preOffsetMinutes", preOffsetMin)
+            putExtra("preTone", preTone)
+            putExtra("rawSound", rawSound)
         }
         scheduleExactOrFallback(context, am, id, atMs, intent, useAlarmClock = false)
     }
@@ -105,7 +111,7 @@ object NativeAlarmDispatcher {
         }
     }
 
-    private fun scheduleExactOrFallback(
+    internal fun scheduleExactOrFallback(
         context: Context,
         am: AlarmManager,
         reqCode: Int,

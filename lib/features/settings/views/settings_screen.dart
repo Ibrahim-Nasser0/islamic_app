@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../../core/di/injection_container.dart' as di;
 import '../../../core/services/native/permission_readiness_cubit.dart';
@@ -14,14 +14,9 @@ import '../../quran/presentation/cubit/daily_wird_cubit.dart';
 import '../presentation/cubit/settings_cubit.dart';
 import '../presentation/cubit/settings_state.dart';
 import '../presentation/views/widgets/settings_about_card.dart';
+import '../presentation/views/widgets/settings_appearance_card.dart';
 import '../presentation/views/widgets/settings_hero_header.dart';
-import '../presentation/views/widgets/settings_language_card.dart';
-import '../presentation/views/widgets/settings_location_card.dart';
-import '../presentation/views/widgets/settings_lockscreen_card.dart';
-import '../presentation/views/widgets/settings_notification_card.dart';
-import '../presentation/views/widgets/settings_share_card.dart';
-import '../presentation/views/widgets/settings_theme_card.dart';
-import '../presentation/views/widgets/settings_wird_card.dart';
+import '../presentation/views/widgets/settings_worship_section.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -86,88 +81,42 @@ class _SettingsView extends StatelessWidget {
         showSettingsButton: false,
       ),
       body: BlocBuilder<SettingsCubit, SettingsState>(
+        buildWhen: (p, c) => p != c,
         builder: (context, state) {
-          final cubit = context.read<SettingsCubit>();
-
           return SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Top Hero Sanctuary Header
                 SettingsHeroHeader(
                   athanEnabled: state.athanSound,
                   locationName: state.getDisplayLocation(isAr),
-                ),
-                Gap(20.h),
-
-                // Section 1: Worship & Adhan
-                _buildSectionTitle('worship_and_alerts'.tr(), appColors),
-                Gap(10.h),
-                SettingsLocationCard(
-                  currentLocationName: state.getDisplayLocation(isAr),
-                  isManual: state.isManualLocation,
-                  onLocationChanged: (nameAr, nameEn, isManual, lat, lng) {
-                    if (isManual) {
-                      cubit.setManualLocation(
-                        lat: lat,
-                        lng: lng,
-                        nameAr: nameAr,
-                        nameEn: nameEn,
-                      );
-                    } else {
-                      cubit.resetToGps(
-                        lat: lat,
-                        lng: lng,
-                        nameAr: nameAr,
-                        nameEn: nameEn,
-                      );
-                    }
-                  },
-                ),
-                Gap(10.h),
-                SettingsNotificationCard(
-                  prayerNotification: state.prayerNotification,
-                  prePrayerNotification: state.prePrayerNotification,
-                  azkarNotification: state.azkarNotification,
-                  athanSound: state.athanSound,
-                  selectedMuadhin: state.selectedMuadhin,
-                  onPrayerChanged: cubit.setPrayerNotification,
-                  onPrePrayerChanged: cubit.setPrePrayerNotification,
-                  onAzkarChanged: cubit.setAzkarNotification,
-                  onAthanChanged: cubit.setAthanSound,
-                  onMuadhinChanged: cubit.setMuadhinVoice,
-                ),
-                Gap(10.h),
-                SettingsLockscreenCard(
-                  adhanLockscreen: state.adhanLockscreen,
+                  muadhinName: state.selectedMuadhin.nameKey.tr(),
+                  activeAlertsCount: (state.prayerNotification ? 1 : 0) +
+                      (state.prePrayerNotification ? 1 : 0) +
+                      (state.azkarNotification ? 1 : 0) +
+                      (state.audioPrefs.salawatEnabled ? 1 : 0),
                   isReliabilityOptimal: state.isReliabilityOptimal,
-                  onLockscreenChanged: cubit.setAdhanLockscreen,
-                  onPreviewAdhan: cubit.previewNativeAdhan,
-                  onPreviewAzkar: cubit.previewNativeAzkar,
                   onFixPermissions: () => PermissionsChecklistSheet.show(
                     context,
                     context.read<PermissionReadinessCubit>(),
-                    onUpdated: cubit.refreshReliability,
+                    onUpdated: context.read<SettingsCubit>().refreshReliability,
                   ),
                 ),
-                Gap(10.h),
-                const SettingsWirdCard(),
-                Gap(20.h),
+                Gap(16.h),
 
-                // Section 2: Atmosphere & Language
+                _buildSectionTitle('worship_and_alerts'.tr(), appColors),
+                Gap(10.h),
+                SettingsWorshipSection(state: state, isAr: isAr),
+                Gap(18.h),
+
                 _buildSectionTitle('atmosphere_and_language'.tr(), appColors),
                 Gap(10.h),
-                const SettingsThemeCard(),
-                Gap(10.h),
-                const SettingsLanguageCard(),
-                Gap(20.h),
+                const SettingsAppearanceCard(),
+                Gap(18.h),
 
-                // Section 3: Ongoing Charity & Blessings
                 _buildSectionTitle('good_deeds_and_sharing'.tr(), appColors),
-                Gap(10.h),
-                const SettingsShareCard(),
                 Gap(10.h),
                 const SettingsAboutCard(),
                 Gap(24.h),
@@ -180,15 +129,18 @@ class _SettingsView extends StatelessWidget {
   }
 
   Widget _buildSectionTitle(String title, dynamic appColors) {
-    return Row(
-      children: [
-        Container(
-          width: 3.5.w, height: 14.h,
-          decoration: BoxDecoration(color: appColors.accentGold, borderRadius: BorderRadius.circular(2.r)),
-        ),
-        Gap(8.w),
-        Text(title, style: AppTypography.h4.copyWith(fontSize: 13.sp, fontWeight: FontWeight.bold)),
-      ],
+    return Semantics(
+      header: true,
+      child: Row(
+        children: [
+          Container(
+            width: 3.5.w, height: 14.h,
+            decoration: BoxDecoration(color: appColors.accentGold, borderRadius: BorderRadius.circular(2.r)),
+          ),
+          Gap(8.w),
+          Text(title, style: AppTypography.h4.copyWith(fontSize: 13.sp, fontWeight: FontWeight.bold)),
+        ],
+      ),
     );
   }
 }

@@ -1,5 +1,5 @@
 import 'package:adhan/adhan.dart' as adhan;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../domain/entities/daily_prayer_schedule.dart';
 import '../../domain/entities/prayer_time_entry.dart';
@@ -13,6 +13,7 @@ class PrayerCalculationService {
     required String locationNameAr,
     required String locationNameEn,
     DateTime? targetDate,
+    int hijriDayOffset = 0,
   }) {
     final now = DateTime.now();
     final date = targetDate ?? now;
@@ -87,9 +88,7 @@ class PrayerCalculationService {
           : (isPast ? PrayerEntryStatus.past : PrayerEntryStatus.upcoming);
 
       final diff = p.$4.difference(now);
-      final remText = isNext
-          ? 'باقي ${_formatDuration(diff)}'
-          : (isPast ? 'أُقيمت' : 'قادمة');
+      final remText = isNext && !diff.isNegative ? _formatDuration(diff) : '';
 
       entries.add(PrayerTimeEntry(
         type: p.$1,
@@ -102,7 +101,7 @@ class PrayerCalculationService {
       ));
     }
 
-    final hijri = HijriDateHelper.getHijriDate(date);
+    final hijri = HijriDateHelper.getHijriDate(date, dayOffset: hijriDayOffset);
 
     return DailyPrayerSchedule(
       prayers: entries,

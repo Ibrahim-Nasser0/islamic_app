@@ -18,13 +18,18 @@ class Mosque extends Equatable {
     this.street,
   });
 
-  /// Formatted distance string (e.g. "350 م" or "1.4 كم")
-  String get formattedDistance {
+  /// Unit-agnostic distance breakdown `(isMeters, formattedNumber)`.
+  ({bool isMeters, String value}) get distanceBreakdown {
     if (distanceInMeters < 1000) {
-      return '${distanceInMeters.round()} م';
+      return (isMeters: true, value: '${distanceInMeters.round()}');
     }
-    final km = (distanceInMeters / 1000).toStringAsFixed(1);
-    return '$km كم';
+    return (isMeters: false, value: (distanceInMeters / 1000).toStringAsFixed(1));
+  }
+
+  /// Legacy formatted distance string (use [distanceBreakdown] in localized UI).
+  String get formattedDistance {
+    final b = distanceBreakdown;
+    return b.isMeters ? '${b.value} م' : '${b.value} كم';
   }
 
   /// Approximate walking minutes (average 80 meters per minute)

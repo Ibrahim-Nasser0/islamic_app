@@ -1,8 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/typography.dart';
 import '../../../../core/utils/extensions.dart';
@@ -26,7 +26,12 @@ class QuranLastReadCard extends StatelessWidget {
     final appColors = context.appColors;
 
     final title = lastRead != null
-        ? '${lastRead!.surahName} - آية ${lastRead!.ayahNumber}'
+        ? 'quran_last_read_format'.tr(
+            namedArgs: {
+              'surah': lastRead!.surahName,
+              'ayah': '${lastRead!.ayahNumber}',
+            },
+          )
         : 'surah_al_kahf_last_read'.tr();
 
     return Container(

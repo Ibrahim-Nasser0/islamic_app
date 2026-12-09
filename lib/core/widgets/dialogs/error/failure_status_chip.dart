@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../base/sanctuary_dialog_badge.dart';
 
 /// Sanctuary status chip for Failure states.

@@ -100,26 +100,22 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
     }
 
     private fun showPrePrayerNotification(context: Context, intent: Intent) {
-        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            nm.getNotificationChannel(PRE_CHANNEL_ID) == null
-        ) {
-            nm.createNotificationChannel(
-                NotificationChannel(
-                    PRE_CHANNEL_ID,
-                    "تنبيه ما قبل الصلاة (5 دقائق)",
-                    NotificationManager.IMPORTANCE_HIGH,
-                ).apply {
-                    enableVibration(true)
-                    lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-                }
-            )
-        }
+        if (AdhanForegroundService.isPlaying) return
         val lang = intent.getStringExtra("languageCode") ?: "ar"
         val isAr = lang == "ar"
         val titleAr = intent.getStringExtra("titleAr") ?: "الصلاة"
         val titleEn = intent.getStringExtra("titleEn") ?: "Prayer"
         val notifId = intent.getIntExtra("alarmId", 1001)
+        val offsetMin = intent.getIntExtra("preOffsetMinutes", 5).coerceAtLeast(1)
+        val tone = intent.getStringExtra("preTone") ?: "chime"
+        val rawSound = intent.getStringExtra("rawSound") ?: "pre_adhan_chime"
+        val silent = tone == "silent" || rawSound.isBlank()
+        val channelId = if (silent) "zad_pre_silent_v2" else "zad_pre_${rawSound}_v2"
+        val channelName = if (isAr) "تنبيه ما قبل الصلاة ($titleAr)" else "Pre-Prayer Alert ($titleEn)"
+
+        val nm = NotificationChannelRegistry.ensureSoundChannel(
+            context, channelId, channelName, rawSound, silent = silent,
+        )
 
         val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val pending = launchIntent?.let {
@@ -131,109 +127,18 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             )
         }
 
-        val notif = NotificationCompat.Builder(context, PRE_CHANNEL_ID)
+        val notif = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_stat_mosque)
-            .setContentTitle(if (isAr) "اقترب موعد صلاة $titleAr" else "$titleEn Prayer in 5 minutes")
+            .setContentTitle(if (isAr) "اقتربت صلاة $titleAr" else "$titleEn Prayer in $offsetMin min")
             .setContentText(
-                if (isAr) "بقي 5 دقائق لدخول وقت الصلاة • استعد للوضوء والصلاة"
-                else "5 minutes remaining • Prepare for Wudu & Prayer"
+                if (isAr) "بقي $offsetMin دقائق لدخول وقت الصلاة • استعد للوضوء والصلاة"
+                else "$offsetMin minutes remaining • Prepare for Wudu & Prayer"
             )
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(pending)
             .build()
         nm.notify(notifId, notif)
-    }
-}
-
-class AzkarAlarmReceiver : BroadcastReceiver() {
-    companion object {
-        const val ACTION_AZKAR_REMINDER = "com.example.islamic_app.action.ALARM_AZKAR"
-        const val ACTION_SNOOZE_AZKAR = "com.example.islamic_app.action.SNOOZE_AZKAR"
-        private const val AZKAR_CHANNEL_ID = "zad_native_azkar_v1"
-    }
-
-    override fun onReceive(context: Context, intent: Intent) {
-        val categoryId = intent.getStringExtra("categoryId") ?: "morning"
-        val lang = intent.getStringExtra("languageCode") ?: "ar"
-        val notifId = intent.getIntExtra("alarmId", 3001)
-        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-
-        if (intent.action == ACTION_SNOOZE_AZKAR) {
-            nm.cancel(notifId)
-            NativeAlarmScheduler.scheduleAzkarSnooze(context, categoryId, lang)
-            return
-        }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            nm.getNotificationChannel(AZKAR_CHANNEL_ID) == null
-        ) {
-            nm.createNotificationChannel(
-                NotificationChannel(
-                    AZKAR_CHANNEL_ID,
-                    "أذكار الصباح والمساء",
-                    NotificationManager.IMPORTANCE_HIGH,
-                ).apply {
-                    enableVibration(true)
-                    lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-                }
-            )
-        }
-
-        val openLockAzkar = Intent(context, SanctuaryLockActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(SanctuaryLockActivity.EXTRA_MODE, SanctuaryLockActivity.MODE_AZKAR)
-            putExtra("categoryId", categoryId)
-            putExtra("languageCode", lang)
-        }
-        val contentPending = PendingIntent.getActivity(
-            context,
-            notifId + 100,
-            openLockAzkar,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-
-        val snoozeIntent = Intent(context, AzkarAlarmReceiver::class.java).apply {
-            action = ACTION_SNOOZE_AZKAR
-            putExtra("alarmId", notifId)
-            putExtra("categoryId", categoryId)
-            putExtra("languageCode", lang)
-        }
-        val snoozePending = PendingIntent.getBroadcast(
-            context,
-            notifId + 200,
-            snoozeIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-
-        val isAr = lang == "ar"
-        val isMorning = categoryId == "morning"
-        val title = when {
-            isAr && isMorning -> "أذكار الصباح ☀️"
-            isAr -> "أذكار المساء 🌙"
-            isMorning -> "Morning Azkar ☀️"
-            else -> "Evening Azkar 🌙"
-        }
-        val body = when {
-            isAr && isMorning -> "أصبحنا وأصبح الملك لله • اقرأ أذكارك مباشرة"
-            isAr -> "أمسينا وأمسى الملك لله • حصّن نفسك بالذكر"
-            else -> "Fortress of the Muslim • Tap to read interactively"
-        }
-
-        val notif = NotificationCompat.Builder(context, AZKAR_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_mosque)
-            .setContentTitle(title)
-            .setContentText(body)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .setAutoCancel(true)
-            .setContentIntent(contentPending)
-            .addAction(0, if (isAr) "بدء الأذكار" else "Start Azkar", contentPending)
-            .addAction(0, if (isAr) "تأجيل 30 د" else "Snooze 30m", snoozePending)
-            .build()
-        nm.notify(notifId, notif)
-        runCatching { NativeAlarmReplenisher.replenishAzkar(context) }
-            .onFailure { android.util.Log.w("AzkarAlarmReceiver", "Replenish azkar failed: ${it.message}") }
     }
 }
 

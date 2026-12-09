@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../core/theme/typography.dart';
 import '../../../../core/utils/haptics.dart';
@@ -31,15 +31,19 @@ class CompactPinnedHeroCard extends StatelessWidget {
     final atmosphere = DayAtmosphere.resolveCurrent();
     final clamped = intervalProgress.clamp(0.0, 1.0);
 
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+
     return IgnorePointer(
       ignoring: !visible,
       child: AnimatedSlide(
         offset: visible ? Offset.zero : const Offset(0, -0.35),
-        duration: const Duration(milliseconds: 240),
+        duration:
+            disableAnimations ? Duration.zero : const Duration(milliseconds: 240),
         curve: Curves.easeOutCubic,
         child: AnimatedOpacity(
           opacity: visible ? 1.0 : 0.0,
-          duration: const Duration(milliseconds: 200),
+          duration:
+              disableAnimations ? Duration.zero : const Duration(milliseconds: 200),
           child: Semantics(
             label: 'prayer_name_format'.tr(namedArgs: {'name': nextPrayerName}),
             child: GestureDetector(
@@ -139,7 +143,7 @@ class _CompactLocationInfo extends StatelessWidget {
           onTap: () { AppHaptics.light(); onLocationTap?.call(); },
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(isManualLocation ? Icons.location_city_rounded : Icons.my_location_rounded, size: 10.5.sp, color: accentColor),
-            SizedBox(width: 4.w),
+            Gap(4.w),
             Flexible(
               child: Text(
                 location, maxLines: 1, overflow: TextOverflow.ellipsis,

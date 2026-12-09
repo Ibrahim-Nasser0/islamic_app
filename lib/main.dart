@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -13,6 +14,7 @@ import 'core/widgets/app_unfocus.dart';
 import 'core/services/native/native_sync_coordinator.dart';
 import 'core/services/notification/notification_service.dart';
 import 'core/services/notification/prayer_alarm_scheduler.dart';
+import 'core/services/notification/audio_reminders_scheduler.dart';
 import 'core/services/notification/azkar_alarm_scheduler.dart';
 import 'features/settings/data/datasources/settings_local_data_source.dart';
 
@@ -135,6 +137,7 @@ Future<void> _bootstrapPostFrameServices({
     await azkarScheduler.scheduleDailyAzkar(
       enabled: settingsDs.getAzkarNotification(),
     );
+    await di.sl<AudioRemindersScheduler>().syncAll();
   } catch (e) {
     debugPrint('Scheduler bootstrap error: $e');
   }
@@ -176,17 +179,15 @@ class MyApp extends StatelessWidget {
                 supportedLocales: context.supportedLocales,
                 locale: context.locale,
                 builder: (context, child) {
-                  // Clamp textScaler to [0.90, 1.25] for layout safety
                   final mediaData = MediaQuery.of(context);
-                  final clampedScaler = mediaData.textScaler.clamp(
-                    minScaleFactor: 0.90,
-                    maxScaleFactor: 1.25,
-                  );
                   return MediaQuery(
-                    data: mediaData.copyWith(textScaler: clampedScaler),
-                    child: AppUnfocus(
-                      child: child ?? const SizedBox.shrink(),
+                    data: mediaData.copyWith(
+                      textScaler: mediaData.textScaler.clamp(
+                        minScaleFactor: 0.90,
+                        maxScaleFactor: 1.25,
+                      ),
                     ),
+                    child: AppUnfocus(child: child ?? const SizedBox.shrink()),
                   );
                 },
               );

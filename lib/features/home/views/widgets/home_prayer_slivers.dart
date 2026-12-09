@@ -2,21 +2,24 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../core/responsive/responsive_content_frame.dart';
+import '../../../../core/routes/routes.dart';
 import '../../../../core/widgets/custom_skeleton.dart';
+import '../../../seasonal/presentation/cubit/seasonal_cubit.dart';
+import '../../../seasonal/views/widgets/home_seasonal_banner.dart';
 import '../../presentation/cubit/prayer_times_cubit.dart';
 import '../../presentation/cubit/prayer_times_state.dart';
 import 'daily_hadith_highlight_card.dart';
 import 'home_daily_wird_card.dart';
 import 'home_location_handler.dart';
 import 'home_permission_banner.dart';
+import 'home_prayers_list_slot.dart';
 import 'home_quick_actions_bar.dart';
 import 'home_staggered_entry.dart';
 import 'home_timed_azkar_card.dart';
 import 'kaaba_atmospheric_hero_card.dart';
-import 'today_prayers_horizontal_list.dart';
 
 /// Builds adaptive Slivers for [HomePrayerView]'s [CustomScrollView].
 class HomePrayerSlivers {
@@ -32,9 +35,15 @@ class HomePrayerSlivers {
         child: Padding(
           padding: EdgeInsets.only(top: 14.h),
           child: ResponsiveContentFrame(
-            child: HomePermissionBanner(
-              onPermissionsUpdated: () =>
-                  context.read<PrayerTimesCubit>().refreshLocation(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                HomePermissionBanner(
+                  onPermissionsUpdated: () =>
+                      context.read<PrayerTimesCubit>().refreshLocation(),
+                ),
+                const HomeSeasonalBanner(),
+              ],
             ),
           ),
         ),
@@ -58,7 +67,7 @@ class HomePrayerSlivers {
                             child: KeyedSubtree(key: heroKey, child: const _HeroCardSlot()),
                           ),
                           Gap(20.h),
-                          const HomeStaggeredEntry(index: 1, child: _PrayersListSlot()),
+                          const HomeStaggeredEntry(index: 1, child: HomePrayersListSlot()),
                           Gap(20.h),
                           const HomeStaggeredEntry(index: 5, child: DailyHadithHighlightCard()),
                         ],
@@ -95,7 +104,7 @@ class HomePrayerSlivers {
                       child: KeyedSubtree(key: heroKey, child: const _HeroCardSlot()),
                     ),
                     Gap(20.h),
-                    const HomeStaggeredEntry(index: 1, child: _PrayersListSlot()),
+                    const HomeStaggeredEntry(index: 1, child: HomePrayersListSlot()),
                     Gap(24.h),
                     const HomeStaggeredEntry(index: 2, child: HomeQuickActionsBar()),
                     Gap(24.h),
@@ -111,7 +120,7 @@ class HomePrayerSlivers {
           );
         },
       ),
-      SliverToBoxAdapter(child: SizedBox(height: bottomClearance)),
+      SliverGap(bottomClearance),
     ];
   }
 }
@@ -144,28 +153,16 @@ class _HeroCardSlot extends StatelessWidget {
             isManualLocation: state.isManualLocation,
             isRefreshingLocation: state.isRefreshingLocation,
             onLocationTap: () => handleHomeLocationTap(context),
+            onDateTap: () async {
+              await Navigator.pushNamed(context, Routes.hijriCalendar);
+              if (context.mounted) {
+                context.read<PrayerTimesCubit>().loadPrayerTimes();
+                context.read<SeasonalCubit>().refresh();
+              }
+            },
           );
         }
         return CustomSkeleton(height: 220.h, borderRadius: 24);
-      },
-    );
-  }
-}
-
-class _PrayersListSlot extends StatelessWidget {
-  const _PrayersListSlot();
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<PrayerTimesCubit, PrayerTimesState>(
-      buildWhen: (prev, curr) =>
-          !(prev is PrayerTimesLoaded && curr is PrayerTimesLoaded) ||
-          prev.schedule != curr.schedule,
-      builder: (context, state) {
-        if (state is PrayerTimesLoaded) {
-          return TodayPrayersHorizontalList(prayers: state.schedule.prayers);
-        }
-        return CustomSkeleton(height: 124.h, borderRadius: 17);
       },
     );
   }

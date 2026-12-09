@@ -9,7 +9,7 @@ import 'package:islamic_app/core/utils/haptics.dart';
 import 'package:islamic_app/core/widgets/custom_text_field.dart';
 import 'package:islamic_app/features/home/data/datasources/city_resolver_helper.dart';
 import 'package:islamic_app/features/home/data/datasources/location_service.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import 'location_gps_tile.dart';
 
@@ -129,8 +129,8 @@ class _LocationSelectorSheetState extends State<LocationSelectorSheet> {
             onChanged: (val) => setState(() => _searchQuery = val),
           ),
           Gap(10.h),
-          SizedBox(
-            height: 240.h,
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: 240.h),
             child: ListView.separated(
               physics: const BouncingScrollPhysics(),
               itemCount: filteredCities.length,

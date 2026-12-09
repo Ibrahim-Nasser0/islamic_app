@@ -1,3 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/ic_stat_mosque,@drawable/ic_sanctuary_crescent,@drawable/ic_sanctuary_qibla,@drawable/ic_sanctuary_stop,@drawable/ic_sanctuary_check,@drawable/ic_sanctuary_copy,@drawable/ic_sanctuary_open,@font/amiri_regular,@font/amiri_bold" />
+    tools:keep="@drawable/ic_stat_mosque,@drawable/ic_sanctuary_crescent,@drawable/ic_sanctuary_qibla,@drawable/ic_sanctuary_stop,@drawable/ic_sanctuary_check,@drawable/ic_sanctuary_copy,@drawable/ic_sanctuary_open,@font/amiri_regular,@font/amiri_bold,@raw/pre_adhan_chime,@raw/pre_adhan_zedge,@raw/pre_adhan_fajr,@raw/pre_adhan_dhuhr,@raw/pre_adhan_asr,@raw/pre_adhan_maghrib,@raw/pre_adhan_isha,@raw/salawat_voice,@raw/takbeer_short" />

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/services/location_preference_service.dart';
@@ -8,8 +9,13 @@ import 'mosques_state.dart';
 
 class MosquesCubit extends Cubit<MosquesState> {
   final MosquesRepository repository;
+  final Future<SavedLocationRecord> Function() _loadLocation;
 
-  MosquesCubit({required this.repository}) : super(const MosquesState());
+  MosquesCubit({
+    required this.repository,
+    Future<SavedLocationRecord> Function()? loadLocation,
+  }) : _loadLocation = loadLocation ?? LocationPreferenceService.getActiveLocation,
+        super(const MosquesState());
 
   void _safeEmit(MosquesState newState) {
     if (!isClosed) {
@@ -26,7 +32,7 @@ class MosquesCubit extends Cubit<MosquesState> {
     ));
 
     try {
-      final loc = await LocationPreferenceService.getActiveLocation();
+      final loc = await _loadLocation();
       final result = await repository.getNearbyMosques(
         latitude: loc.latitude,
         longitude: loc.longitude,
@@ -52,7 +58,8 @@ class MosquesCubit extends Cubit<MosquesState> {
           ));
         },
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('[MosquesCubit] loadNearbyMosques failed: $e\n$stackTrace');
       _safeEmit(state.copyWith(
         status: MosquesStatus.error,
         errorMessage: () => e.toString(),

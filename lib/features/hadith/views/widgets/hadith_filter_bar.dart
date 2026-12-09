@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/custom_filter_dropdown.dart';
@@ -38,7 +38,7 @@ class HadithFilterBar extends StatelessWidget {
         children: [
           CustomTextField(
             controller: controller,
-            hint: 'ابحث برقم الحديث أو الكلمة...',
+            hint: 'search_hadith_hint'.tr(),
             prefixIcon: Icon(
               Icons.search_rounded,
               color: appColors.textMuted,

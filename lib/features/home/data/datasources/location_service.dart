@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import '../../../../core/services/location_preference_service.dart';
 import 'city_resolver_helper.dart';
@@ -89,7 +90,8 @@ class LocationService {
           live,
           LocationAcquireStatus.gpsSuccess,
         );
-      } catch (_) {
+      } catch (e) {
+        debugPrint('[LocationService] Live GPS acquisition failed: $e');
         if (lastKnown != null) {
           return await _resolveAndCache(
             lastKnown,
@@ -98,7 +100,8 @@ class LocationService {
         }
         return _fallbackResult(fallback, LocationAcquireStatus.timeout);
       }
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[LocationService] Unexpected acquireLocation error: $e');
       return _fallbackResult(fallback, LocationAcquireStatus.cachedFallback);
     }
   }
@@ -106,7 +109,8 @@ class LocationService {
   Future<Position?> _safeLastKnownPosition() async {
     try {
       return await Geolocator.getLastKnownPosition();
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[LocationService] getLastKnownPosition unavailable: $e');
       return null;
     }
   }

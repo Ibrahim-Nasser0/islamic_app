@@ -1,6 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../../features/onboarding/presentation/models/page_view_item_model.dart';
 
 /// Application Constants
@@ -38,6 +38,9 @@ class AppConstants {
   static const String dailyWirdCompletedDateKey = 'daily_wird_completed_date';
   static const String dailyWirdCursorCompletedKey = 'daily_wird_cursor_completed';
   static const String dailyWirdLastBatchEndKey = 'daily_wird_last_batch_end';
+  static const String hijriDayOffsetKey = 'hijri_day_offset';
+  static const String seasonalModePrefKey = 'seasonal_mode_preference';
+  static const String imsakOffsetMinutesKey = 'imsak_offset_minutes';
 
   // Pagination
   static const int defaultPageSize = 20;

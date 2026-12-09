@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '/../../../core/utils/extensions.dart';
 import '../../models/muadhin_option.dart';
 
@@ -84,7 +84,7 @@ class MuadhinOptionTile extends StatelessWidget {
                         ),
                         Gap(2.h),
                         Text(
-                          option.location,
+                          option.location.tr(),
                           style: TextStyle(fontSize: 11.sp, color: appColors.textMuted),
                         ),
                       ],
@@ -137,7 +137,9 @@ class MuadhinOptionTile extends StatelessWidget {
           onTap: () => onToggleAudio(audioPath),
           borderRadius: BorderRadius.circular(10.r),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 200),
             padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 8.w),
             decoration: BoxDecoration(
               color: isPlayingThis

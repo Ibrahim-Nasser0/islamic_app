@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/typography.dart';
 import '../../../../core/utils/extensions.dart';
@@ -73,13 +73,18 @@ class SurahCardItem extends StatelessWidget {
                   children: [
                     Text(
                       surah.nameEnglish,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: AppTypography.h5.copyWith(
                         fontWeight: FontWeight.bold,
                         color: theme.colorScheme.onSurface,
                       ),
                     ),
                     Gap(3.h),
-                    Row(
+                    Wrap(
+                      spacing: 8.w,
+                      runSpacing: 4.h,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Container(
                           padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
@@ -100,12 +105,10 @@ class SurahCardItem extends StatelessWidget {
                             ),
                           ),
                         ),
-                        Gap(8.w),
                         Text(
                           'ayahs_count'.tr(namedArgs: {'count': '${surah.totalVerses}'}),
                           style: TextStyle(fontSize: 11.sp, color: appColors.textMuted),
                         ),
-                        Gap(8.w),
                         Text(
                           '${"juz".tr()} ${surah.juzNumber}',
                           style: TextStyle(fontSize: 11.sp, color: appColors.textMuted),

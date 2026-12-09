@@ -1,5 +1,5 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../../utils/extensions.dart';
 
 /// Four Ottoman manuscript corner brackets overlaid inside featured cards.

@@ -41,6 +41,12 @@ abstract class SettingsLocalDataSource {
     required String nameEn,
   });
   Future<void> resetToGps();
+  int getHijriDayOffset();
+  Future<void> setHijriDayOffset(int offset);
+  String getSeasonalModePreference();
+  Future<void> setSeasonalModePreference(String mode);
+  int getImsakOffsetMinutes();
+  Future<void> setImsakOffsetMinutes(int minutes);
 }
 
 class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
@@ -56,60 +62,37 @@ class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
         _tasbeehDao = tasbeehDao;
 
   @override
-  bool getPrayerNotification() =>
-      _prefs.getBool(AppConstants.prayerNotificationKey) ?? true;
+  bool getPrayerNotification() => _prefs.getBool(AppConstants.prayerNotificationKey) ?? true;
   @override
-  Future<void> setPrayerNotification(bool value) =>
-      _prefs.setBool(AppConstants.prayerNotificationKey, value);
-
+  Future<void> setPrayerNotification(bool value) => _prefs.setBool(AppConstants.prayerNotificationKey, value);
   @override
-  bool getPrePrayerNotification() =>
-      _prefs.getBool(AppConstants.prePrayerNotificationKey) ?? true;
+  bool getPrePrayerNotification() => _prefs.getBool(AppConstants.prePrayerNotificationKey) ?? true;
   @override
-  Future<void> setPrePrayerNotification(bool value) =>
-      _prefs.setBool(AppConstants.prePrayerNotificationKey, value);
-
+  Future<void> setPrePrayerNotification(bool value) => _prefs.setBool(AppConstants.prePrayerNotificationKey, value);
   @override
-  bool getAzkarNotification() =>
-      _prefs.getBool(AppConstants.azkarNotificationKey) ?? true;
+  bool getAzkarNotification() => _prefs.getBool(AppConstants.azkarNotificationKey) ?? true;
   @override
-  Future<void> setAzkarNotification(bool value) =>
-      _prefs.setBool(AppConstants.azkarNotificationKey, value);
-
+  Future<void> setAzkarNotification(bool value) => _prefs.setBool(AppConstants.azkarNotificationKey, value);
   @override
-  bool getAthanSound() =>
-      _prefs.getBool(AppConstants.athanSoundKey) ?? true;
+  bool getAthanSound() => _prefs.getBool(AppConstants.athanSoundKey) ?? true;
   @override
-  Future<void> setAthanSound(bool value) =>
-      _prefs.setBool(AppConstants.athanSoundKey, value);
-
+  Future<void> setAthanSound(bool value) => _prefs.setBool(AppConstants.athanSoundKey, value);
   @override
-  bool getAdhanLockscreen() =>
-      _prefs.getBool(AppConstants.adhanLockscreenKey) ?? true;
+  bool getAdhanLockscreen() => _prefs.getBool(AppConstants.adhanLockscreenKey) ?? true;
   @override
-  Future<void> setAdhanLockscreen(bool value) =>
-      _prefs.setBool(AppConstants.adhanLockscreenKey, value);
-
+  Future<void> setAdhanLockscreen(bool value) => _prefs.setBool(AppConstants.adhanLockscreenKey, value);
   @override
-  String getMuadhinVoice() =>
-      _prefs.getString(AppConstants.muadhinVoiceKey) ?? 'makkah';
+  String getMuadhinVoice() => _prefs.getString(AppConstants.muadhinVoiceKey) ?? 'makkah';
   @override
-  Future<void> setMuadhinVoice(String value) =>
-      _prefs.setString(AppConstants.muadhinVoiceKey, value);
-
+  Future<void> setMuadhinVoice(String value) => _prefs.setString(AppConstants.muadhinVoiceKey, value);
   @override
-  String getLanguageCode() =>
-      _prefs.getString(AppConstants.languageKey) ?? 'ar';
+  String getLanguageCode() => _prefs.getString(AppConstants.languageKey) ?? 'ar';
   @override
-  Future<void> setLanguageCode(String value) =>
-      _prefs.setString(AppConstants.languageKey, value);
-
+  Future<void> setLanguageCode(String value) => _prefs.setString(AppConstants.languageKey, value);
   @override
-  bool hasCompletedOnboarding() =>
-      _prefs.getBool(AppConstants.onboardingKey) ?? false;
+  bool hasCompletedOnboarding() => _prefs.getBool(AppConstants.onboardingKey) ?? false;
   @override
-  Future<void> setOnboardingCompleted() =>
-      _prefs.setBool(AppConstants.onboardingKey, true);
+  Future<void> setOnboardingCompleted() => _prefs.setBool(AppConstants.onboardingKey, true);
 
   @override
   int getDailyWirdCount() =>
@@ -195,4 +178,16 @@ class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
 
   @override
   Future<void> resetToGps() => SettingsLocationStore.resetToGps(_prefs);
+  @override
+  int getHijriDayOffset() => (_prefs.getInt(AppConstants.hijriDayOffsetKey) ?? 0).clamp(-4, 4);
+  @override
+  Future<void> setHijriDayOffset(int offset) => _prefs.setInt(AppConstants.hijriDayOffsetKey, offset.clamp(-4, 4));
+  @override
+  String getSeasonalModePreference() => _prefs.getString(AppConstants.seasonalModePrefKey) ?? 'auto';
+  @override
+  Future<void> setSeasonalModePreference(String mode) => _prefs.setString(AppConstants.seasonalModePrefKey, mode);
+  @override
+  int getImsakOffsetMinutes() => (_prefs.getInt(AppConstants.imsakOffsetMinutesKey) ?? 10).clamp(5, 20);
+  @override
+  Future<void> setImsakOffsetMinutes(int minutes) => _prefs.setInt(AppConstants.imsakOffsetMinutesKey, minutes.clamp(5, 20));
 }

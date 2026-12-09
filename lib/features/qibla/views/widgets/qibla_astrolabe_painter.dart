@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 /// GPU-rendered Islamic Astrolabe Dial Painter with accurate astronomical degree marks
 class QiblaAstrolabePainter extends CustomPainter {

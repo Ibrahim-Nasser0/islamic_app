@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import 'package:islamic_app/core/services/native/permission_readiness_cubit.dart';
 import 'package:islamic_app/core/services/native/permission_readiness_state.dart';
@@ -27,6 +27,7 @@ class OnboardingPermissionsStage extends StatelessWidget {
       physics: const BouncingScrollPhysics(),
       padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
       child: BlocBuilder<PermissionReadinessCubit, PermissionReadinessState>(
+        buildWhen: (p, c) => p != c,
         builder: (context, state) {
           final cubit = context.read<PermissionReadinessCubit>();
           return Column(
