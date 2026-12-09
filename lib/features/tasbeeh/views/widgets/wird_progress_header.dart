@@ -158,7 +158,9 @@ class WirdProgressHeader extends StatelessWidget {
           // Animated Smooth Linear Progress Bar
           TweenAnimationBuilder<double>(
             tween: Tween<double>(begin: 0.0, end: progress.clamp(0.0, 1.0)),
-            duration: const Duration(milliseconds: 350),
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 350),
             curve: Curves.easeInOutCubic,
             builder: (context, value, _) {
               return ClipRRect(

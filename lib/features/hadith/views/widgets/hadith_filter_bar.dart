@@ -38,7 +38,7 @@ class HadithFilterBar extends StatelessWidget {
         children: [
           CustomTextField(
             controller: controller,
-            hint: 'ابحث برقم الحديث أو الكلمة...',
+            hint: 'search_hadith_hint'.tr(),
             prefixIcon: Icon(
               Icons.search_rounded,
               color: appColors.textMuted,

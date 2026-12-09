@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/colors.dart';
@@ -49,7 +50,8 @@ class _SanctuaryAstrolabeDialState extends State<SanctuaryAstrolabeDial>
   @override
   void didUpdateWidget(covariant SanctuaryAstrolabeDial oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.count > oldWidget.count) {
+    if (widget.count > oldWidget.count &&
+        !MediaQuery.disableAnimationsOf(context)) {
       _rippleCtrl.forward(from: 0.0);
     }
   }
@@ -64,25 +66,31 @@ class _SanctuaryAstrolabeDialState extends State<SanctuaryAstrolabeDial>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final appColors = context.appColors;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final d = widget.diameter;
     final innerD = d * 0.80;
     final activeHero = widget.isCompleted || widget.isMilestoneBeat;
     final trackColor =
         widget.isCompleted ? appColors.statusSuccess : appColors.accentGold;
 
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _isPressed = true),
-      onTapUp: (_) {
-        setState(() => _isPressed = false);
-        _rippleCtrl.forward(from: 0.0);
-        widget.onTap();
-      },
-      onTapCancel: () => setState(() => _isPressed = false),
-      child: AnimatedScale(
-        scale: _isPressed ? 0.94 : 1.0,
-        duration: const Duration(milliseconds: 95),
-        curve: Curves.easeOutCubic,
-        child: SizedBox(
+    return Semantics(
+      button: true,
+      label: 'tasbeeh_dial_semantics'.tr(
+        namedArgs: {'target': widget.targetLabel, 'count': '${widget.count}'},
+      ),
+      child: GestureDetector(
+        onTapDown: (_) => setState(() => _isPressed = true),
+        onTapUp: (_) {
+          setState(() => _isPressed = false);
+          if (!reduceMotion) _rippleCtrl.forward(from: 0.0);
+          widget.onTap();
+        },
+        onTapCancel: () => setState(() => _isPressed = false),
+        child: AnimatedScale(
+          scale: _isPressed && !reduceMotion ? 0.94 : 1.0,
+          duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 95),
+          curve: Curves.easeOutCubic,
+          child: SizedBox(
           width: d,
           height: d,
           child: Stack(
@@ -109,21 +117,27 @@ class _SanctuaryAstrolabeDialState extends State<SanctuaryAstrolabeDial>
               ),
               TweenAnimationBuilder<double>(
                 tween: Tween<double>(end: widget.progress.clamp(0.0, 1.0)),
-                duration: const Duration(milliseconds: 180),
+                duration: reduceMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 180),
                 curve: Curves.easeOutCubic,
                 builder: (_, animatedProgress, _) => Positioned.fill(
-                  child: CustomPaint(
-                    painter: TasbeehAstrolabePainter(
-                      progress: animatedProgress,
-                      activeColor: trackColor,
-                      inactiveColor: appColors.cardBorder,
-                      beadCoreColor: AppColors.accentLight,
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      painter: TasbeehAstrolabePainter(
+                        progress: animatedProgress,
+                        activeColor: trackColor,
+                        inactiveColor: appColors.cardBorder,
+                        beadCoreColor: AppColors.accentLight,
+                      ),
                     ),
                   ),
                 ),
               ),
               AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
+                duration: reduceMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 220),
                 width: innerD,
                 height: innerD,
                 decoration: BoxDecoration(
@@ -165,6 +179,7 @@ class _SanctuaryAstrolabeDialState extends State<SanctuaryAstrolabeDial>
           ),
         ),
       ),
+    ),
     );
   }
 }

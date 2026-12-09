@@ -546,5 +546,20 @@
   "quran_last_read_format": "{surah} • Ayah {ayah}",
   "juz_starts_from_ayah": "{label}: {surah} (Ayah {ayah})",
   "page_short": "p. {page}",
-  "quran_load_error": "Failed to load Quran data"
+  "quran_load_error": "Failed to load Quran data",
+  "dhikr_copied": "Dhikr copied to clipboard",
+  "copy_tooltip": "Copy",
+  "completed_status": "Done",
+  "azkar_done_badge": "Completed",
+  "azkar_tap_hint": "Tap card to count",
+  "reset_tooltip": "Reset",
+  "azkar_progress_summary": "{done} / {total} done ({pct}%)",
+  "hadith_number_title": "Hadith #{number}",
+  "copy_hadith_tooltip": "Copy Hadith",
+  "hadith_copied": "Hadith copied to clipboard",
+  "hadith_benefit_title": "Key Benefits & Practice",
+  "search_hadith_hint": "Search by Hadith number or keyword...",
+  "tasbeeh_dial_semantics": "Tasbeeh counter: {count}, {target}",
+  "duas_favorite_tooltip": "Toggle favorite",
+  "duas_counter_semantics": "Repetition counter: {remaining} of {total} remaining"
 }

@@ -1,15 +1,16 @@
 import 'dart:ui' as ui;
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:flutter/material.dart';
 
 import '../../../../core/theme/typography.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/utils/haptics.dart';
 import '../../domain/entities/dua_item.dart';
+import 'dua_counter_pill.dart';
 
 /// Sanctuary Dua card preserving authentic Arabic script across locales.
 class DuaCard extends StatelessWidget {
@@ -50,56 +51,7 @@ class DuaCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Flexible(
-                child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 10.w,
-                    vertical: 4.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: appColors.badgeBackground,
-                    borderRadius: BorderRadius.circular(999.r),
-                  ),
-                  child: Text(
-                    item.referenceFor(lang),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.w700,
-                      color: appColors.accentGold,
-                    ),
-                  ),
-                ),
-              ),
-              const Spacer(),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                icon: Icon(
-                  isFavorite
-                      ? Icons.favorite_rounded
-                      : Icons.favorite_border_rounded,
-                  size: 20.sp,
-                  color: isFavorite ? appColors.accentGold : appColors.textMuted,
-                ),
-                onPressed: () {
-                  AppHaptics.medium();
-                  onToggleFavorite();
-                },
-              ),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                icon: Icon(
-                  Icons.copy_rounded,
-                  size: 18.sp,
-                  color: appColors.textMuted,
-                ),
-                onPressed: () => _copyDua(context),
-              ),
-            ],
-          ),
+          _buildTopRow(context, appColors, lang),
           Gap(6.h),
           Text(
             item.titleFor(lang),
@@ -132,58 +84,87 @@ class DuaCard extends StatelessWidget {
             ),
           ),
           Gap(12.h),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Text(
-                  item.fadlFor(lang),
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    color: appColors.textSecondary,
-                    height: 1.4,
-                  ),
-                ),
-              ),
-              Gap(10.w),
-              Material(
-                color: theme.colorScheme.primary.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(999.r),
-                child: InkWell(
-                  onTap: () {
-                    AppHaptics.selection();
-                    onTapCounter();
-                  },
-                  borderRadius: BorderRadius.circular(999.r),
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 12.w,
-                      vertical: 6.h,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(999.r),
-                      border: Border.all(
-                        color: theme.colorScheme.primary.withValues(alpha: 0.28),
-                        width: 0.8,
-                      ),
-                    ),
-                    child: Text(
-                      '$remainingCount / ${item.recommendedCount}',
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.primary,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          _buildFooterRow(theme, appColors, lang),
         ],
       ),
     );
   }
+
+  Widget _buildTopRow(
+    BuildContext context,
+    AppThemeColors appColors,
+    String lang,
+  ) =>
+      Row(
+        children: [
+          Flexible(
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+              decoration: BoxDecoration(
+                color: appColors.badgeBackground,
+                borderRadius: BorderRadius.circular(999.r),
+              ),
+              child: Text(
+                item.referenceFor(lang),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.w700,
+                  color: appColors.accentGold,
+                ),
+              ),
+            ),
+          ),
+          const Spacer(),
+          IconButton(
+            tooltip: 'duas_favorite_tooltip'.tr(),
+            visualDensity: VisualDensity.compact,
+            icon: Icon(
+              isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+              size: 20.sp,
+              color: isFavorite ? appColors.accentGold : appColors.textMuted,
+            ),
+            onPressed: () {
+              AppHaptics.medium();
+              onToggleFavorite();
+            },
+          ),
+          IconButton(
+            tooltip: 'copy_tooltip'.tr(),
+            visualDensity: VisualDensity.compact,
+            icon: Icon(Icons.copy_rounded, size: 18.sp, color: appColors.textMuted),
+            onPressed: () => _copyDua(context),
+          ),
+        ],
+      );
+
+  Widget _buildFooterRow(
+    ThemeData theme,
+    AppThemeColors appColors,
+    String lang,
+  ) =>
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Text(
+              item.fadlFor(lang),
+              style: TextStyle(
+                fontSize: 12.sp,
+                color: appColors.textSecondary,
+                height: 1.4,
+              ),
+            ),
+          ),
+          Gap(10.w),
+          DuaCounterPill(
+            remainingCount: remainingCount,
+            recommendedCount: item.recommendedCount,
+            onTap: onTapCounter,
+          ),
+        ],
+      );
 
   void _copyDua(BuildContext context) {
     AppHaptics.light();

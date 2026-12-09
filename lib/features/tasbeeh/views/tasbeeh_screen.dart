@@ -40,6 +40,7 @@ class _TasbeehContent extends StatelessWidget {
       child: BlocProvider.value(
         value: cubit,
         child: BlocBuilder<TasbeehCubit, TasbeehState>(
+          buildWhen: (prev, curr) => prev.wirdItems != curr.wirdItems,
           builder: (ctx, state) => WirdCustomizationSheet(
             items: state.wirdItems,
             onToggle: cubit.toggleWirdItem,
@@ -67,75 +68,95 @@ class _TasbeehContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appColors = context.appColors;
+    final cubit = context.read<TasbeehCubit>();
 
-    return BlocConsumer<TasbeehCubit, TasbeehState>(
+    return BlocListener<TasbeehCubit, TasbeehState>(
       listenWhen: (prev, curr) => !prev.isWirdCompleted && curr.isWirdCompleted,
-      listener: (context, state) {
-        context.showSuccessSnackBar('all_wird_completed'.tr());
-      },
-      builder: (context, state) {
-        final cubit = context.read<TasbeehCubit>();
-        final isWirdMode = state.mode == TasbeehMode.wird;
-
-        return Scaffold(
-          appBar: CustomAppBar(
-            title: 'smart_tasbeeh'.tr(),
-            showBackButton: true,
-            showSettingsButton: false,
-            extraActions: [
-              IconButton(
+      listener: (context, _) =>
+          context.showSuccessSnackBar('all_wird_completed'.tr()),
+      child: Scaffold(
+        appBar: CustomAppBar(
+          title: 'smart_tasbeeh'.tr(),
+          showBackButton: true,
+          showSettingsButton: false,
+          extraActions: [
+            BlocSelector<TasbeehCubit, TasbeehState, TasbeehFeedbackMode>(
+              selector: (state) => state.feedbackMode,
+              builder: (_, feedbackMode) => IconButton(
                 icon: Icon(
-                  _feedbackIcon(state.feedbackMode),
+                  _feedbackIcon(feedbackMode),
                   color: appColors.accentGold,
                 ),
                 iconSize: 21.sp,
-                tooltip: state.feedbackMode.labelKey.tr(),
+                tooltip: feedbackMode.labelKey.tr(),
                 onPressed: cubit.cycleFeedbackMode,
               ),
-            ],
-          ),
-          body: SafeArea(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: EdgeInsets.symmetric(vertical: 12.h),
-              child: ResponsiveContentFrame(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final twoColumns = constraints.maxWidth >= 720;
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        CustomSegmentedControl(
-                          options: ['free_tasbeeh'.tr(), 'daily_wird'.tr()],
-                          selectedIndex: isWirdMode ? 1 : 0,
-                          onValueChanged: (idx) => cubit.setMode(
-                            idx == 1 ? TasbeehMode.wird : TasbeehMode.free,
+            ),
+          ],
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.symmetric(vertical: 12.h),
+            child: ResponsiveContentFrame(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final twoColumns = constraints.maxWidth >= 720;
+                  return BlocSelector<TasbeehCubit, TasbeehState, TasbeehMode>(
+                    selector: (state) => state.mode,
+                    builder: (_, mode) {
+                      final isWirdMode = mode == TasbeehMode.wird;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          CustomSegmentedControl(
+                            options: ['free_tasbeeh'.tr(), 'daily_wird'.tr()],
+                            selectedIndex: isWirdMode ? 1 : 0,
+                            onValueChanged: (idx) => cubit.setMode(
+                              idx == 1 ? TasbeehMode.wird : TasbeehMode.free,
+                            ),
                           ),
-                        ),
-                        Gap(14.h),
-                        if (!isWirdMode)
-                          TasbeehFreeStage(
-                            state: state,
-                            cubit: cubit,
-                            twoColumns: twoColumns,
-                          )
-                        else
-                          TasbeehWirdStage(
-                            state: state,
-                            cubit: cubit,
-                            onCustomize: () => _openCustomizationSheet(context),
-                            twoColumns: twoColumns,
-                          ),
-                      ],
-                    );
-                  },
-                ),
+                          Gap(14.h),
+                          if (!isWirdMode)
+                            BlocBuilder<TasbeehCubit, TasbeehState>(
+                              buildWhen: (p, c) =>
+                                  p.items != c.items ||
+                                  p.selectedIndex != c.selectedIndex ||
+                                  p.target != c.target ||
+                                  p.sessionTotal != c.sessionTotal ||
+                                  p.lifetimeTotal != c.lifetimeTotal ||
+                                  p.isTargetReached != c.isTargetReached,
+                              builder: (_, state) => TasbeehFreeStage(
+                                state: state,
+                                cubit: cubit,
+                                twoColumns: twoColumns,
+                              ),
+                            )
+                          else
+                            BlocBuilder<TasbeehCubit, TasbeehState>(
+                              buildWhen: (p, c) =>
+                                  p.wirdItems != c.wirdItems ||
+                                  p.activeWirdIndex != c.activeWirdIndex ||
+                                  p.isWirdCompleted != c.isWirdCompleted,
+                              builder: (_, state) => TasbeehWirdStage(
+                                state: state,
+                                cubit: cubit,
+                                onCustomize: () =>
+                                    _openCustomizationSheet(context),
+                                twoColumns: twoColumns,
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  );
+                },
               ),
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

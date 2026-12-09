@@ -1,11 +1,13 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:flutter/material.dart';
 
 import '../../../core/utils/extensions.dart';
 import '../../../core/utils/haptics.dart';
+import '../../../core/widgets/custom_app_bar.dart';
 import '../domain/entities/hadith_item.dart';
 import 'widgets/hadith_benefit_card.dart';
 import 'widgets/hadith_content_card.dart';
@@ -23,37 +25,18 @@ class HadithDetailScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        backgroundColor: theme.scaffoldBackgroundColor,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: theme.colorScheme.onSurface,
-            size: 20.sp,
-          ),
-          onPressed: () {
-            AppHaptics.light();
-            Navigator.of(context).pop();
-          },
-        ),
-        title: Text(
-          'الحديث ${hadith.number}',
-          style: TextStyle(
-            fontSize: 18.sp,
-            fontWeight: FontWeight.bold,
-            color: theme.colorScheme.onSurface,
-          ),
-        ),
-        centerTitle: true,
-        actions: [
+      appBar: CustomAppBar(
+        title: 'hadith_number_title'.tr(namedArgs: {'number': '${hadith.number}'}),
+        showBackButton: true,
+        showSettingsButton: false,
+        extraActions: [
           IconButton(
             icon: Icon(
               Icons.copy_rounded,
               color: appColors.accentGold,
               size: 20.sp,
             ),
-            tooltip: 'نسخ الحديث',
+            tooltip: 'copy_hadith_tooltip'.tr(),
             onPressed: () => _copyHadith(context),
           ),
         ],
@@ -87,9 +70,9 @@ class HadithDetailScreen extends StatelessWidget {
         '«${hadith.arabicText}»\n\n[ ${hadith.narrator} - ${hadith.reference} ]';
     Clipboard.setData(ClipboardData(text: fullText));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('تم نسخ الحديث الشريف بنجاح'),
-        duration: Duration(seconds: 1),
+      SnackBar(
+        content: Text('hadith_copied'.tr()),
+        duration: const Duration(seconds: 1),
       ),
     );
   }
@@ -167,8 +150,8 @@ class HadithDetailScreen extends StatelessWidget {
               children: [
                 Text(
                   hadith.narrator,
-                  style: const TextStyle(
-                    fontSize: 13,
+                  style: TextStyle(
+                    fontSize: 13.sp,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

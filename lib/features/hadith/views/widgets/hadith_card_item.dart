@@ -120,7 +120,9 @@ class HadithCardItem extends StatelessWidget {
                             ),
                           ),
                           Gap(8.w),
-                          HadithGradeBadge(hadith: hadith, compact: true),
+                          Flexible(
+                            child: HadithGradeBadge(hadith: hadith, compact: true),
+                          ),
                         ],
                       ),
                     ],

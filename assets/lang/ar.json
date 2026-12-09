@@ -546,5 +546,20 @@
   "quran_last_read_format": "{surah} • آية {ayah}",
   "juz_starts_from_ayah": "{label}: {surah} (آية {ayah})",
   "page_short": "ص {page}",
-  "quran_load_error": "تعذر تحميل بيانات القرآن الكريم"
+  "quran_load_error": "تعذر تحميل بيانات القرآن الكريم",
+  "dhikr_copied": "تم نسخ الذكر بنجاح",
+  "copy_tooltip": "نسخ",
+  "completed_status": "مكتمل",
+  "azkar_done_badge": "تم الإنجاز",
+  "azkar_tap_hint": "المس البطاقة للعد",
+  "reset_tooltip": "إعادة ضبط",
+  "azkar_progress_summary": "{done} / {total} مكتمل ({pct}%)",
+  "hadith_number_title": "الحديث {number}",
+  "copy_hadith_tooltip": "نسخ الحديث",
+  "hadith_copied": "تم نسخ الحديث الشريف بنجاح",
+  "hadith_benefit_title": "من فوائد الحديث والعمل به",
+  "search_hadith_hint": "ابحث برقم الحديث أو الكلمة...",
+  "tasbeeh_dial_semantics": "مسبحة التسبيح: {count}، {target}",
+  "duas_favorite_tooltip": "حفظ في المفضلة",
+  "duas_counter_semantics": "عدّاد التكرار: المتبقي {remaining} من {total}"
 }

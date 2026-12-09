@@ -1,11 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:flutter/material.dart';
 
 import '../../../core/di/injection_container.dart';
-import '../../../core/utils/haptics.dart';
+import '../../../core/widgets/custom_app_bar.dart';
 import '../../../core/widgets/custom_skeleton.dart';
 import '../presentation/cubit/azkar_cubit.dart';
 import '../presentation/cubit/azkar_state.dart';
@@ -13,6 +13,7 @@ import 'widgets/azkar_completion_banner.dart';
 import 'widgets/azkar_progress_hud.dart';
 import 'widgets/dhikr_interactive_card.dart';
 
+/// Category Azkar screen with lazy [SliverList.builder] and scoped rebuilds.
 class AzkarCategoryScreen extends StatelessWidget {
   final String categoryId;
 
@@ -32,38 +33,20 @@ class _AzkarCategoryView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return BlocBuilder<AzkarCubit, AzkarState>(
+      buildWhen: (prev, curr) =>
+          prev.isLoading != curr.isLoading ||
+          prev.activeCategory != curr.activeCategory ||
+          prev.errorMessage != curr.errorMessage,
       builder: (context, state) {
         final category = state.activeCategory;
         final title = category != null ? category.titleKey.tr() : 'azkar'.tr();
 
         return Scaffold(
-          backgroundColor: theme.scaffoldBackgroundColor,
-          appBar: AppBar(
-            backgroundColor: theme.scaffoldBackgroundColor,
-            elevation: 0,
-            leading: IconButton(
-              icon: Icon(
-                Icons.arrow_back_ios_new_rounded,
-                color: theme.colorScheme.onSurface,
-                size: 20.sp,
-              ),
-              onPressed: () {
-                AppHaptics.light();
-                Navigator.of(context).pop();
-              },
-            ),
-            title: Text(
-              title,
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onSurface,
-              ),
-            ),
-            centerTitle: true,
+          appBar: CustomAppBar(
+            title: title,
+            showBackButton: true,
+            showSettingsButton: false,
           ),
           body: state.isLoading || category == null
               ? _buildLoadingSkeleton()
@@ -83,11 +66,9 @@ class _AzkarCategoryView extends StatelessWidget {
           Expanded(
             child: ListView.separated(
               itemCount: 3,
-              separatorBuilder: (_, index) => Gap(12.h),
-              itemBuilder: (_, index) => CustomSkeleton(
-                height: 140.h,
-                borderRadius: 20.r,
-              ),
+              separatorBuilder: (_, _) => Gap(12.h),
+              itemBuilder: (_, _) =>
+                  CustomSkeleton(height: 140.h, borderRadius: 20.r),
             ),
           ),
         ],
@@ -99,28 +80,42 @@ class _AzkarCategoryView extends StatelessWidget {
     final category = state.activeCategory!;
     final cubit = context.read<AzkarCubit>();
 
-    return ListView(
+    return CustomScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 40.h),
-      children: [
-        AzkarProgressHud(
-          category: category,
-          onReset: () => cubit.resetActiveCategory(),
-        ),
-        if (category.isAllCompleted) ...[
-          Gap(16.h),
-          const AzkarCompletionBanner(),
-        ],
-        Gap(16.h),
-        ...category.items.map((item) {
-          return Padding(
-            padding: EdgeInsets.only(bottom: 14.h),
-            child: DhikrInteractiveCard(
-              item: item,
-              onTap: () => cubit.decrementDhikr(item.id),
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 16.h),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              children: [
+                AzkarProgressHud(
+                  category: category,
+                  onReset: cubit.resetActiveCategory,
+                ),
+                if (category.isAllCompleted) ...[
+                  Gap(16.h),
+                  const AzkarCompletionBanner(),
+                ],
+              ],
             ),
-          );
-        }),
+          ),
+        ),
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 40.h),
+          sliver: SliverList.builder(
+            itemCount: category.items.length,
+            itemBuilder: (context, index) {
+              final item = category.items[index];
+              return Padding(
+                padding: EdgeInsets.only(bottom: 14.h),
+                child: DhikrInteractiveCard(
+                  item: item,
+                  onTap: () => cubit.decrementDhikr(item.id),
+                ),
+              );
+            },
+          ),
+        ),
       ],
     );
   }

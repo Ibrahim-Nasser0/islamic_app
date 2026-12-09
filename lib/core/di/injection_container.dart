@@ -38,6 +38,8 @@ import '../../features/hadith/presentation/cubit/daily_hadith_cubit.dart';
 import '../../features/hadith/presentation/cubit/hadith_cubit.dart';
 import '../../features/settings/data/datasources/settings_local_data_source.dart';
 import '../../features/tasbeeh/data/datasources/tasbeeh_local_data_source.dart';
+import '../../features/tasbeeh/data/repositories/tasbeeh_repository_impl.dart';
+import '../../features/tasbeeh/domain/repositories/tasbeeh_repository.dart';
 import '../../features/tasbeeh/presentation/cubit/tasbeeh_cubit.dart';
 import '../../features/mosques/data/datasources/mosques_remote_data_source.dart';
 import '../../features/mosques/data/repositories/mosques_repository_impl.dart';
@@ -158,7 +160,10 @@ Future<void> init() async {
   final tasbeehDs = TasbeehLocalDataSourceImpl(sl(), tasbeehDao: sl());
   await tasbeehDs.warmUp();
   sl.registerLazySingleton<TasbeehLocalDataSource>(() => tasbeehDs);
-  sl.registerFactory(() => TasbeehCubit(localDs: sl()));
+  sl.registerLazySingleton<TasbeehRepository>(
+    () => TasbeehRepositoryImpl(localDataSource: sl()),
+  );
+  sl.registerFactory(() => TasbeehCubit(repository: sl()));
 
   // Hijri Calendar & Duas Library
   sl.registerLazySingleton(
