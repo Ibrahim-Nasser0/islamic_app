@@ -573,5 +573,9 @@
   "hijri_year_suffix": "AH",
   "worship_balance_ring_semantics": "Today's worship balance: {pct}%",
   "eid_takbeer_play_tooltip": "Play Takbeerat",
-  "eid_takbeer_pause_tooltip": "Pause Takbeerat"
+  "eid_takbeer_pause_tooltip": "Pause Takbeerat",
+  "muadhin_loc_egypt": "Egypt",
+  "muadhin_loc_makkah": "Makkah",
+  "muadhin_loc_kuwait": "Kuwait",
+  "onboarding_next_semantics": "Next ({current} of {total})"
 }

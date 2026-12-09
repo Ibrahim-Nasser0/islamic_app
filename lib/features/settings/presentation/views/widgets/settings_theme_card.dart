@@ -17,6 +17,7 @@ class SettingsThemeCard extends StatelessWidget {
     final appColors = context.appColors;
 
     return BlocBuilder<ThemeCubit, ThemeMode>(
+      buildWhen: (p, c) => p != c,
       builder: (context, themeMode) {
         final isNightTheme = themeMode == ThemeMode.dark;
 

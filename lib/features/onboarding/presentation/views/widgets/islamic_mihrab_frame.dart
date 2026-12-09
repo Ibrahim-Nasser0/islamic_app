@@ -47,12 +47,16 @@ class IslamicMihrabFrame extends StatelessWidget {
             ),
           ),
           // Procedural Mihrab Arch CustomPaint
-          CustomPaint(
-            size: Size(size.w, (size * 1.15).w),
-            painter: _MihrabArchPainter(
-              surfaceColor: theme.colorScheme.surface,
-              borderColor: appColors.accentGold.withValues(alpha: 0.45),
-              innerGlowColor: theme.colorScheme.primary.withValues(alpha: 0.06),
+          ExcludeSemantics(
+            child: RepaintBoundary(
+              child: CustomPaint(
+                size: Size(size.w, (size * 1.15).w),
+                painter: _MihrabArchPainter(
+                  surfaceColor: theme.colorScheme.surface,
+                  borderColor: appColors.accentGold.withValues(alpha: 0.45),
+                  innerGlowColor: theme.colorScheme.primary.withValues(alpha: 0.06),
+                ),
+              ),
             ),
           ),
           // Inner content

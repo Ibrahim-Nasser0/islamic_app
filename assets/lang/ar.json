@@ -573,5 +573,9 @@
   "hijri_year_suffix": "هـ",
   "worship_balance_ring_semantics": "نسبة توازن العبادة اليوم: {pct}%",
   "eid_takbeer_play_tooltip": "تشغيل التكبيرات",
-  "eid_takbeer_pause_tooltip": "إيقاف التكبيرات مؤقتاً"
+  "eid_takbeer_pause_tooltip": "إيقاف التكبيرات مؤقتاً",
+  "muadhin_loc_egypt": "مصر",
+  "muadhin_loc_makkah": "مكة المكرمة",
+  "muadhin_loc_kuwait": "الكويت",
+  "onboarding_next_semantics": "التالي ({current} من {total})"
 }

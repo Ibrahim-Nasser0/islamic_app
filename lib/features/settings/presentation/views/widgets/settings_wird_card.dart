@@ -24,6 +24,10 @@ class SettingsWirdCard extends StatelessWidget {
     final appColors = context.appColors;
 
     return BlocBuilder<DailyWirdCubit, DailyWirdState>(
+      buildWhen: (p, c) =>
+          p.dailyCount != c.dailyCount ||
+          p.slice != c.slice ||
+          p.isLoading != c.isLoading,
       builder: (context, state) {
         final cubit = context.read<DailyWirdCubit>();
         final count = state.dailyCount;
@@ -99,30 +103,18 @@ class SettingsWirdCard extends StatelessWidget {
                   ),
                   _StepButton(
                     icon: Icons.remove_rounded,
-                    onTap: count > 1
-                        ? () {
-                            AppHaptics.selection();
-                            cubit.setDailyCount(count - 1);
-                          }
-                        : null,
+                    onTap: count > 1 ? () { AppHaptics.selection(); cubit.setDailyCount(count - 1); } : null,
                   ),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 8.w),
                     child: Text(
-                      count == 1
-                          ? 'settings_wird_ayah_single'.tr()
-                          : 'settings_wird_ayahs'.tr(namedArgs: {'count': '$count'}),
+                      count == 1 ? 'settings_wird_ayah_single'.tr() : 'settings_wird_ayahs'.tr(namedArgs: {'count': '$count'}),
                       style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold, color: appColors.accentGold),
                     ),
                   ),
                   _StepButton(
                     icon: Icons.add_rounded,
-                    onTap: count < 50
-                        ? () {
-                            AppHaptics.selection();
-                            cubit.setDailyCount(count + 1);
-                          }
-                        : null,
+                    onTap: count < 50 ? () { AppHaptics.selection(); cubit.setDailyCount(count + 1); } : null,
                   ),
                 ],
               ),
@@ -178,7 +170,6 @@ class _StepButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final appColors = context.appColors;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(10.r),
@@ -186,11 +177,17 @@ class _StepButton extends StatelessWidget {
         width: 30.w,
         height: 30.w,
         decoration: BoxDecoration(
-          color: appColors.surfaceSubtle,
+          color: context.appColors.surfaceSubtle,
           borderRadius: BorderRadius.circular(10.r),
-          border: Border.all(color: appColors.cardBorder),
+          border: Border.all(color: context.appColors.cardBorder),
         ),
-        child: Icon(icon, size: 16.sp, color: onTap != null ? appColors.accentGold : appColors.textMuted),
+        child: Icon(
+          icon,
+          size: 16.sp,
+          color: onTap != null
+              ? context.appColors.accentGold
+              : context.appColors.textMuted,
+        ),
       ),
     );
   }

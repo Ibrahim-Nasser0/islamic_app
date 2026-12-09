@@ -82,6 +82,7 @@ class _SettingsView extends StatelessWidget {
         showSettingsButton: false,
       ),
       body: BlocBuilder<SettingsCubit, SettingsState>(
+        buildWhen: (p, c) => p != c,
         builder: (context, state) {
           return SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
@@ -126,15 +127,18 @@ class _SettingsView extends StatelessWidget {
   }
 
   Widget _buildSectionTitle(String title, dynamic appColors) {
-    return Row(
-      children: [
-        Container(
-          width: 3.5.w, height: 14.h,
-          decoration: BoxDecoration(color: appColors.accentGold, borderRadius: BorderRadius.circular(2.r)),
-        ),
-        Gap(8.w),
-        Text(title, style: AppTypography.h4.copyWith(fontSize: 13.sp, fontWeight: FontWeight.bold)),
-      ],
+    return Semantics(
+      header: true,
+      child: Row(
+        children: [
+          Container(
+            width: 3.5.w, height: 14.h,
+            decoration: BoxDecoration(color: appColors.accentGold, borderRadius: BorderRadius.circular(2.r)),
+          ),
+          Gap(8.w),
+          Text(title, style: AppTypography.h4.copyWith(fontSize: 13.sp, fontWeight: FontWeight.bold)),
+        ],
+      ),
     );
   }
 }

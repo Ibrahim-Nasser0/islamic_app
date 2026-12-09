@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../api/api_interceptors.dart';
 import '../config/app_config.dart';
 import 'injection_wave1_module.dart';
+import 'injection_wave4_module.dart';
 import 'injection_worship_module.dart';
 import '../database/app_database.dart';
 import '../database/daos/azkar_dao.dart';
@@ -184,4 +185,5 @@ Future<void> init() async {
 
   registerPlan4Dependencies(sl);
   registerPlan5Dependencies(sl);
+  registerWave4Module(sl);
 }

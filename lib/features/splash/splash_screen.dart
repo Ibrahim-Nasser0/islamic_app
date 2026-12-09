@@ -6,14 +6,11 @@ import 'package:islamic_app/core/config/app_config.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/di/injection_container.dart' as di;
-import '../../core/routes/routes.dart';
-import '../../core/services/native/native_sync_coordinator.dart';
-import '../../core/services/notification/notification_service.dart';
 import '../../core/theme/colors.dart';
 import '../../core/theme/typography.dart';
 import '../../core/utils/extensions.dart';
 import '../../core/widgets/widgets.dart';
-import '../settings/data/datasources/settings_local_data_source.dart';
+import 'splash_route_resolver.dart';
 
 /// Royal Islamic Splash Screen aligned with Celestial Obsidian sanctuary.
 class SplashScreen extends StatefulWidget {
@@ -31,54 +28,33 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _navigateToNext() async {
-    try {
-      final nativeRoute = await di
-          .sl<NativeSyncCoordinator>()
-          .consumeInitialLaunchRoute()
-          .timeout(const Duration(seconds: 2), onTimeout: () => null);
-      if (nativeRoute != null && mounted) {
-        final route = nativeRoute['route'] as String;
-        final args = nativeRoute['args'] as Map<String, dynamic>?;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
-          Navigator.pushReplacementNamed(context, Routes.home);
-          if (route != Routes.home) Navigator.pushNamed(context, route, arguments: args);
-        });
-        return;
-      }
-
-      final pending = di.sl<NotificationService>().consumePendingPayload();
-      if (pending != null &&
-          (pending.startsWith('adhan:') || pending.startsWith('pre:'))) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) Navigator.pushReplacementNamed(context, Routes.home);
-        });
-        return;
-      }
-      if (pending != null && pending.startsWith('azkar:')) {
-        final parts = pending.split(':');
-        final categoryId = parts.length > 1 ? parts[1] : 'morning';
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
-          Navigator.pushReplacementNamed(context, Routes.home);
-          Navigator.pushNamed(context, Routes.azkarCategory, arguments: {'categoryId': categoryId});
-        });
-        return;
-      }
-    } catch (e) {
-      debugPrint('SplashScreen: error resolving pending launch route: $e');
+    final resolver = di.sl<SplashRouteResolver>();
+    final launchDest = await resolver.resolveImmediateRoute();
+    if (launchDest != null && mounted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        Navigator.pushReplacementNamed(context, launchDest.baseRoute);
+        if (launchDest.pushRoute != null) {
+          Navigator.pushNamed(
+            context,
+            launchDest.pushRoute!,
+            arguments: launchDest.pushArgs,
+          );
+        }
+      });
+      return;
     }
 
     Future.delayed(const Duration(milliseconds: 2200), () {
       if (!mounted) return;
-      final completed = di.sl<SettingsLocalDataSource>().hasCompletedOnboarding();
-      Navigator.pushReplacementNamed(context, completed ? Routes.home : Routes.onboarding);
+      Navigator.pushReplacementNamed(context, resolver.resolveFallbackRoute());
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final gold = context.appColors.accentGold;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -92,43 +68,18 @@ class _SplashScreenState extends State<SplashScreen> {
         ),
         child: Stack(
           children: [
-            ManuscriptCorners(color: AppColors.secondaryLight.withValues(alpha: 0.45)),
+            ManuscriptCorners(
+              color: AppColors.secondaryLight.withValues(alpha: 0.45),
+            ),
             SafeArea(
               child: Column(
                 children: [
                   Gap(16.h),
-                  _buildBasmalaFrieze(gold),
+                  _buildBasmalaFrieze(gold, reduceMotion: reduceMotion),
                   const Spacer(flex: 3),
-                  OctagonalIconFrame(
-                    size: 120,
-                    active: true,
-                    child: Icon(Icons.mosque_rounded, size: 48.sp, color: gold),
-                  )
-                      .animate()
-                      .scale(begin: const Offset(0.78, 0.78), duration: 700.ms, curve: Curves.easeOutBack)
-                      .fadeIn(duration: 600.ms),
-                  Gap(28.h),
-                  Text(
-                    'app_name'.tr(),
-                    textAlign: TextAlign.center,
-                    style: AppTypography.quranAyah.copyWith(
-                      fontSize: 34.sp,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textDarkPrimary,
-                      height: 1.3,
-                    ),
-                  ).animate().fade(duration: 600.ms, delay: 200.ms).slideY(begin: 0.2),
-                  Gap(10.h),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 32.w),
-                    child: Text(
-                      'splash_verse'.tr(),
-                      textAlign: TextAlign.center,
-                      style: AppTypography.quranAyah.copyWith(fontSize: 17.sp, color: gold, height: 1.8),
-                    ),
-                  ).animate().fade(duration: 600.ms, delay: 350.ms).slideY(begin: 0.2),
+                  _buildBrandSection(gold, reduceMotion: reduceMotion),
                   const Spacer(flex: 4),
-                  _buildDotsIndicator(gold),
+                  _buildDotsIndicator(gold, reduceMotion: reduceMotion),
                   Gap(18.h),
                   Text(
                     'app_version'.tr(
@@ -146,11 +97,52 @@ class _SplashScreenState extends State<SplashScreen> {
     );
   }
 
-  Widget _buildBasmalaFrieze(Color gold) {
-    return Row(
+  Widget _buildBrandSection(Color gold, {required bool reduceMotion}) {
+    final icon = OctagonalIconFrame(
+      size: 120,
+      active: true,
+      child: Icon(Icons.mosque_rounded, size: 48.sp, color: gold),
+    );
+    final title = Text(
+      'app_name'.tr(),
+      textAlign: TextAlign.center,
+      style: AppTypography.quranAyah.copyWith(
+        fontSize: 34.sp,
+        fontWeight: FontWeight.bold,
+        color: AppColors.textDarkPrimary,
+        height: 1.3,
+      ),
+    );
+    final verse = Padding(
+      padding: EdgeInsets.symmetric(horizontal: 32.w),
+      child: Text(
+        'splash_verse'.tr(),
+        textAlign: TextAlign.center,
+        style: AppTypography.quranAyah.copyWith(fontSize: 17.sp, color: gold, height: 1.8),
+      ),
+    );
+    return Column(
+      children: [
+        reduceMotion
+            ? icon
+            : icon.animate().scale(begin: const Offset(0.78, 0.78), duration: 700.ms, curve: Curves.easeOutBack).fadeIn(duration: 600.ms),
+        Gap(28.h),
+        reduceMotion
+            ? title
+            : title.animate().fade(duration: 600.ms, delay: 200.ms).slideY(begin: 0.2),
+        Gap(10.h),
+        reduceMotion
+            ? verse
+            : verse.animate().fade(duration: 600.ms, delay: 350.ms).slideY(begin: 0.2),
+      ],
+    );
+  }
+
+  Widget _buildBasmalaFrieze(Color gold, {required bool reduceMotion}) {
+    final row = Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        RubElHizbMark(size: 11.w, color: gold.withValues(alpha: 0.7)),
+        ExcludeSemantics(child: RubElHizbMark(size: 11.w, color: gold.withValues(alpha: 0.7))),
         Gap(8.w),
         Text(
           'basmala_short'.tr(),
@@ -161,27 +153,35 @@ class _SplashScreenState extends State<SplashScreen> {
           ),
         ),
         Gap(8.w),
-        RubElHizbMark(size: 11.w, color: gold.withValues(alpha: 0.7)),
+        ExcludeSemantics(child: RubElHizbMark(size: 11.w, color: gold.withValues(alpha: 0.7))),
       ],
-    ).animate().fadeIn(duration: 500.ms);
+    );
+    return reduceMotion ? row : row.animate().fadeIn(duration: 500.ms);
   }
 
-  Widget _buildDotsIndicator(Color gold) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(3, (index) {
-        return Container(
-          margin: EdgeInsets.symmetric(horizontal: 4.w),
-          width: 7.w,
-          height: 7.w,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: gold.withValues(alpha: 0.7)),
-        ).animate(onPlay: (c) => c.repeat(reverse: true)).scale(
-              delay: Duration(milliseconds: index * 180),
-              duration: 600.ms,
-              begin: const Offset(0.6, 0.6),
-              end: const Offset(1.2, 1.2),
+  Widget _buildDotsIndicator(Color gold, {required bool reduceMotion}) {
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(3, (index) {
+            final dot = Container(
+              margin: EdgeInsets.symmetric(horizontal: 4.w),
+              width: 7.w,
+              height: 7.w,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: gold.withValues(alpha: 0.7)),
             );
-      }),
+            return reduceMotion
+                ? dot
+                : dot.animate(onPlay: (c) => c.repeat(reverse: true)).scale(
+                      delay: Duration(milliseconds: index * 180),
+                      duration: 600.ms,
+                      begin: const Offset(0.6, 0.6),
+                      end: const Offset(1.2, 1.2),
+                    );
+          }),
+        ),
+      ),
     );
   }
 }

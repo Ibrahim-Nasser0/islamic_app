@@ -28,10 +28,12 @@ class SettingsHeroHeader extends StatelessWidget {
     final appColors = context.appColors;
 
     return BlocBuilder<ThemeCubit, ThemeMode>(
+      buildWhen: (p, c) => p != c,
       builder: (context, themeMode) {
-        return CustomPaint(
-          painter: SettingsHeroPainter(goldColor: appColors.accentGold),
-          child: Container(
+        return RepaintBoundary(
+          child: CustomPaint(
+            painter: SettingsHeroPainter(goldColor: appColors.accentGold),
+            child: Container(
             padding: EdgeInsets.all(18.r),
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -69,7 +71,10 @@ class SettingsHeroHeader extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
+                          Wrap(
+                            spacing: 8.w,
+                            runSpacing: 4.h,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               Text(
                                 'app_name'.tr(),
@@ -80,7 +85,6 @@ class SettingsHeroHeader extends StatelessWidget {
                                   height: 1.2,
                                 ),
                               ),
-                              Gap(8.w),
                               Container(
                                 padding: EdgeInsets.symmetric(
                                     horizontal: 8.w, vertical: 2.h),
@@ -162,6 +166,7 @@ class SettingsHeroHeader extends StatelessWidget {
               ],
             ),
           ),
+        ),
         );
       },
     );

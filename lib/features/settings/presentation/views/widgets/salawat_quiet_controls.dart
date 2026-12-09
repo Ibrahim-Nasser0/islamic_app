@@ -6,9 +6,8 @@ import 'package:flutter/material.dart';
 import '../../../../../core/utils/extensions.dart';
 import '../../../../../core/utils/haptics.dart';
 import '../../../../../core/widgets/custom_bottom_sheet.dart';
-import '../../../../../core/widgets/custom_button.dart';
 import '../../../../../core/widgets/custom_switcher_tile.dart';
-import '../../../../../core/widgets/custom_text_field.dart';
+import 'salawat_custom_interval_sheet.dart';
 
 /// Quiet Hours Start/End pill controls + Custom Minutes bottom sheet for Salawat.
 class SalawatQuietControls extends StatelessWidget {
@@ -35,7 +34,7 @@ class SalawatQuietControls extends StatelessWidget {
   ) {
     return showCustomBottomSheet<int>(
       context: context,
-      child: _CustomIntervalSheet(initialMinutes: initialMinutes),
+      child: SalawatCustomIntervalSheet(initialMinutes: initialMinutes),
     );
   }
 
@@ -110,65 +109,6 @@ class SalawatQuietControls extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _CustomIntervalSheet extends StatefulWidget {
-  final int initialMinutes;
-  const _CustomIntervalSheet({required this.initialMinutes});
-
-  @override
-  State<_CustomIntervalSheet> createState() => _CustomIntervalSheetState();
-}
-
-class _CustomIntervalSheetState extends State<_CustomIntervalSheet> {
-  late final TextEditingController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(text: '${widget.initialMinutes}');
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 20.h),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'salawat_custom_interval_title'.tr(),
-            style: TextStyle(fontSize: 15.5.sp, fontWeight: FontWeight.bold),
-          ),
-          Gap(10.h),
-          CustomTextField(
-            controller: _controller,
-            keyboardType: TextInputType.number,
-            hint: 'salawat_custom_interval_hint'.tr(),
-          ),
-          Gap(14.h),
-          CustomButton(
-            text: 'confirm_selection'.tr(),
-            height: 46.h,
-            borderRadius: 14,
-            onPressed: () {
-              final parsed =
-                  int.tryParse(_controller.text.trim()) ?? widget.initialMinutes;
-              AppHaptics.medium();
-              Navigator.pop(context, parsed.clamp(5, 720));
-            },
-          ),
-        ],
-      ),
     );
   }
 }

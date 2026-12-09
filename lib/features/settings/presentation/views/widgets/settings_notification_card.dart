@@ -158,7 +158,7 @@ class SettingsNotificationCard extends StatelessWidget {
                             ),
                             Gap(2.h),
                             Text(
-                              '${selectedMuadhin.nameKey.tr()} (${selectedMuadhin.location})',
+                              '${selectedMuadhin.nameKey.tr()} (${selectedMuadhin.location.tr()})',
                               style: TextStyle(
                                 fontSize: 12.sp,
                                 color: appColors.accentGold,

@@ -129,8 +129,8 @@ class _LocationSelectorSheetState extends State<LocationSelectorSheet> {
             onChanged: (val) => setState(() => _searchQuery = val),
           ),
           Gap(10.h),
-          SizedBox(
-            height: 240.h,
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: 240.h),
             child: ListView.separated(
               physics: const BouncingScrollPhysics(),
               itemCount: filteredCities.length,

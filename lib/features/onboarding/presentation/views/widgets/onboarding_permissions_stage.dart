@@ -27,6 +27,7 @@ class OnboardingPermissionsStage extends StatelessWidget {
       physics: const BouncingScrollPhysics(),
       padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
       child: BlocBuilder<PermissionReadinessCubit, PermissionReadinessState>(
+        buildWhen: (p, c) => p != c,
         builder: (context, state) {
           final cubit = context.read<PermissionReadinessCubit>();
           return Column(
