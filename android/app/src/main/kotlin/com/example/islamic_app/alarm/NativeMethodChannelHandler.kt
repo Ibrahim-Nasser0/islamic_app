@@ -51,6 +51,10 @@ class NativeMethodChannelHandler(
         channel.invokeMethod("openRoute", mapOf("route" to route, "args" to argsMap))
     }
 
+    fun notifyAdhanStarted() {
+        channel.invokeMethod("adhanStarted", null)
+    }
+
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "syncPrayerSchedule" -> {
@@ -70,6 +74,27 @@ class NativeMethodChannelHandler(
                 }
                 NativeAlarmScheduler.syncAndScheduleAzkar(context, JSONObject(args))
                 result.success(true)
+            }
+            "syncSalawatSchedule" -> {
+                val args = call.arguments as? Map<*, *>
+                if (args == null) {
+                    result.success(false)
+                    return
+                }
+                SalawatSchedulerHelper.syncAndSchedule(context, JSONObject(args))
+                result.success(true)
+            }
+            "syncSeasonalAudioSchedule" -> {
+                val args = call.arguments as? Map<*, *>
+                if (args == null) {
+                    result.success(false)
+                    return
+                }
+                SeasonalSchedulerHelper.syncAndSchedule(context, JSONObject(args))
+                result.success(true)
+            }
+            "consumeSalawatCount" -> {
+                result.success(NativeScheduleStore.consumeSalawatCount(context))
             }
             "cancelPrayerAlarms" -> {
                 NativeAlarmScheduler.cancelAllPrayerAlarms(context)
@@ -116,88 +141,16 @@ class NativeMethodChannelHandler(
             }
             "previewNativeAdhan" -> {
                 val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any>()
-                triggerPreviewAdhan(JSONObject(args))
+                NativePreviewLauncher.triggerPreviewAdhan(context, JSONObject(args))
                 result.success(null)
             }
             "previewNativeAzkar" -> {
                 val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any>()
-                triggerPreviewAzkar(JSONObject(args))
+                NativePreviewLauncher.triggerPreviewAzkar(context, JSONObject(args))
                 result.success(null)
             }
             else -> result.notImplemented()
         }
-    }
-
-    private fun triggerPreviewAdhan(payload: JSONObject) {
-        val prayerKey = payload.optString("prayerKey", "fajr")
-        val titleAr = payload.optString("titleAr", "الفجر")
-        val titleEn = payload.optString("titleEn", "Fajr")
-        val timeMillis = payload.optLong("prayerTimeMillis", System.currentTimeMillis())
-        val rawSound = payload.optString("rawSound", "al_harram_fajr")
-        val lang = payload.optString("languageCode", "ar")
-        val muezzinAr = payload.optString("muezzinNameAr", "أذان الحرم المكي")
-        val muezzinEn = payload.optString("muezzinNameEn", "Makkah Sanctuary")
-        val muezzinLoc = payload.optString("muezzinLocation", "مكة المكرمة")
-        val hijriDateAr = payload.optString("hijriDateAr", "")
-        val hijriDateEn = payload.optString("hijriDateEn", "")
-        val cityAr = payload.optString("cityAr", "")
-        val cityEn = payload.optString("cityEn", "")
-
-        val serviceIntent = Intent(context, AdhanForegroundService::class.java).apply {
-            action = AdhanForegroundService.ACTION_START
-            putExtra("prayerKey", prayerKey)
-            putExtra("titleAr", titleAr)
-            putExtra("titleEn", titleEn)
-            putExtra("prayerTimeMillis", timeMillis)
-            putExtra("rawSound", rawSound)
-            putExtra("lockscreenEnabled", false)
-            putExtra("languageCode", lang)
-            putExtra("muezzinNameAr", muezzinAr)
-            putExtra("muezzinNameEn", muezzinEn)
-            putExtra("muezzinLocation", muezzinLoc)
-            putExtra("hijriDateAr", hijriDateAr)
-            putExtra("hijriDateEn", hijriDateEn)
-            putExtra("cityAr", cityAr)
-            putExtra("cityEn", cityEn)
-        }
-        ContextCompat.startForegroundService(context, serviceIntent)
-
-        val lockIntent = Intent(context, SanctuaryLockActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(SanctuaryLockActivity.EXTRA_MODE, SanctuaryLockActivity.MODE_ADHAN)
-            putExtra("prayerKey", prayerKey)
-            putExtra("titleAr", titleAr)
-            putExtra("titleEn", titleEn)
-            putExtra("prayerTimeMillis", timeMillis)
-            putExtra("languageCode", lang)
-            putExtra("muezzinNameAr", muezzinAr)
-            putExtra("muezzinNameEn", muezzinEn)
-            putExtra("muezzinLocation", muezzinLoc)
-            putExtra("hijriDateAr", hijriDateAr)
-            putExtra("hijriDateEn", hijriDateEn)
-            putExtra("cityAr", cityAr)
-            putExtra("cityEn", cityEn)
-            putExtra("expectPlaying", true)
-        }
-        context.startActivity(lockIntent)
-    }
-
-    private fun triggerPreviewAzkar(payload: JSONObject) {
-        val categoryId = payload.optString("categoryId", "morning")
-        val lang = payload.optString("languageCode", "ar")
-        if (payload.has("items")) {
-            val wrapped = NativeScheduleStore.loadAzkarPayload(context) ?: JSONObject()
-            val key = if (categoryId == "evening") "eveningItems" else "morningItems"
-            wrapped.put(key, payload.optJSONArray("items"))
-            NativeScheduleStore.saveAzkarPayload(context, wrapped.toString())
-        }
-        val lockIntent = Intent(context, SanctuaryLockActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(SanctuaryLockActivity.EXTRA_MODE, SanctuaryLockActivity.MODE_AZKAR)
-            putExtra("categoryId", categoryId)
-            putExtra("languageCode", lang)
-        }
-        context.startActivity(lockIntent)
     }
 
     private fun handleRequestNotificationPermission(result: MethodChannel.Result) {

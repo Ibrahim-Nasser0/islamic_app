@@ -1,25 +1,35 @@
 import 'package:flutter/widgets.dart';
+import '../../database/daos/tasbeeh_dao.dart';
 import '../../routes/app_router.dart';
 import '../../routes/routes.dart';
 import '../../../features/azkar/data/datasources/azkar_local_data_source.dart';
 import 'native_alarm_bridge_service.dart';
 
-/// Synchronizes native lockscreen Azkar updates and deep-link navigation with Flutter.
+/// Synchronizes native lockscreen Azkar/Salawat updates and deep-link navigation with Flutter.
 class NativeSyncCoordinator {
   final NativeAlarmBridgeService _bridge;
   final AzkarLocalDataSource _azkarLocalDataSource;
+  final TasbeehDao? _tasbeehDao;
+  VoidCallback? _onAdhanStarted;
 
   NativeSyncCoordinator({
     required NativeAlarmBridgeService bridge,
     required AzkarLocalDataSource azkarLocalDataSource,
+    TasbeehDao? tasbeehDao,
   })  : _bridge = bridge,
-        _azkarLocalDataSource = azkarLocalDataSource;
+        _azkarLocalDataSource = azkarLocalDataSource,
+        _tasbeehDao = tasbeehDao;
+
+  void setAdhanStartedHandler(VoidCallback? callback) => _onAdhanStarted = callback;
 
   void bindForegroundRouteHandler() {
-    _bridge.setNativeRouteListener((route, args) async {
-      await syncPendingDhikrUpdates();
-      navigateToNativeRoute(route, args);
-    });
+    _bridge.setNativeRouteListener(
+      (route, args) async {
+        await syncPendingDhikrUpdates();
+        navigateToNativeRoute(route, args);
+      },
+      onAdhanStarted: () => _onAdhanStarted?.call(),
+    );
   }
 
   Future<void> syncPendingDhikrUpdates() async {
@@ -35,6 +45,16 @@ class NativeSyncCoordinator {
           remaining,
         );
       }
+    }
+    final salawatDelta = await _bridge.consumeSalawatCount();
+    if (salawatDelta > 0) {
+      final now = DateTime.now();
+      final key =
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      await _tasbeehDao?.recordDailyLog(
+        dateKey: key,
+        tasbeehDelta: salawatDelta,
+      );
     }
   }
 

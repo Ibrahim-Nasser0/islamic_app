@@ -1,20 +1,21 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../../core/di/injection_container.dart';
 import '../../../core/routes/app_router.dart';
 import '../../../core/routes/routes.dart';
 import '../../../core/utils/extensions.dart';
-import '../../../core/utils/haptics.dart';
+import '../../../core/widgets/custom_app_bar.dart';
 import '../../../core/widgets/custom_skeleton.dart';
 import '../presentation/cubit/hadith_cubit.dart';
 import '../presentation/cubit/hadith_state.dart';
 import 'widgets/hadith_card_item.dart';
 import 'widgets/hadith_filter_bar.dart';
 
+/// Paginated Hadith catalog screen with isolated search/filter header and localized defaults.
 class HadithListScreen extends StatelessWidget {
   final String bookId;
   final String bookTitle;
@@ -22,7 +23,7 @@ class HadithListScreen extends StatelessWidget {
   const HadithListScreen({
     super.key,
     this.bookId = 'nawawi',
-    this.bookTitle = 'الأربعون النووية',
+    this.bookTitle = '',
   });
 
   @override
@@ -73,112 +74,91 @@ class _HadithListViewState extends State<_HadithListView> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final appColors = context.appColors;
-    final showGradeFilter =
-        widget.bookId == 'riyad' ||
+    final cubit = context.read<HadithCubit>();
+    final showGradeFilter = widget.bookId == 'riyad' ||
         widget.bookId == 'riyad_assalihin' ||
         widget.bookId == 'nawawi' ||
         widget.bookId == 'nawawi_forty';
+    final resolvedTitle = widget.bookTitle.trim().isNotEmpty
+        ? widget.bookTitle
+        : 'nawawi_forty'.tr();
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        backgroundColor: theme.scaffoldBackgroundColor,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: theme.colorScheme.onSurface,
-            size: 20.sp,
-          ),
-          onPressed: () {
-            AppHaptics.light();
-            Navigator.of(context).pop();
-          },
-        ),
-        title: Text(
-          widget.bookTitle,
-          style: TextStyle(
-            fontSize: 18.sp,
-            fontWeight: FontWeight.bold,
-            color: theme.colorScheme.onSurface,
-          ),
-        ),
-        centerTitle: true,
+      appBar: CustomAppBar(
+        title: resolvedTitle,
+        showBackButton: true,
+        showSettingsButton: false,
       ),
-      body: BlocBuilder<HadithCubit, HadithState>(
-        builder: (context, state) {
-          final cubit = context.read<HadithCubit>();
-          return Column(
-            children: [
-              HadithFilterBar(
-                controller: _searchController,
-                selectedGrade: state.gradeFilter,
-                totalCount: state.totalCount,
-                showGradeFilter: showGradeFilter,
-                onSearchChanged: cubit.searchHadiths,
-                onGradeSelected: cubit.setGradeFilter,
-              ),
-              Expanded(
-                child: state.isLoading
-                    ? _buildLoadingSkeleton()
-                    : state.hadiths.isEmpty
-                    ? Center(
-                        child: Text(
-                          'no_search_results'.tr(),
-                          style: TextStyle(
-                            fontSize: 14.sp,
-                            color: appColors.textMuted,
-                          ),
-                        ),
-                      )
-                    : ListView.separated(
-                        controller: _scrollController,
-                        physics: const BouncingScrollPhysics(),
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 32.h),
-                        itemCount:
-                            state.hadiths.length +
-                            (state.isLoadingMore ? 1 : 0),
-                        separatorBuilder: (_, _) => Gap(12.h),
-                        itemBuilder: (context, index) {
-                          if (index >= state.hadiths.length) {
-                            return CustomSkeleton(
-                              height: 84.h,
-                              borderRadius: 16.r,
-                            );
-                          }
-                          final hadith = state.hadiths[index];
-                          return HadithCardItem(
-                            hadith: hadith,
-                            onTap: () {
-                              AppRouter.navigateTo(
-                                context,
-                                Routes.hadithDetail,
-                                arguments: {'hadith': hadith},
-                              );
-                            },
-                          );
-                        },
-                      ),
-              ),
-            ],
-          );
-        },
+      body: Column(
+        children: [
+          BlocBuilder<HadithCubit, HadithState>(
+            buildWhen: (p, c) =>
+                p.gradeFilter != c.gradeFilter || p.totalCount != c.totalCount,
+            builder: (_, state) => HadithFilterBar(
+              controller: _searchController,
+              selectedGrade: state.gradeFilter,
+              totalCount: state.totalCount,
+              showGradeFilter: showGradeFilter,
+              onSearchChanged: cubit.searchHadiths,
+              onGradeSelected: cubit.setGradeFilter,
+            ),
+          ),
+          Expanded(
+            child: BlocBuilder<HadithCubit, HadithState>(
+              buildWhen: (p, c) =>
+                  p.isLoading != c.isLoading ||
+                  p.hadiths != c.hadiths ||
+                  p.isLoadingMore != c.isLoadingMore ||
+                  p.errorMessage != c.errorMessage,
+              builder: (_, state) => _buildListBody(state, appColors),
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildLoadingSkeleton() {
-    return Padding(
-      padding: EdgeInsets.all(16.r),
-      child: ListView.separated(
-        itemCount: 5,
-        separatorBuilder: (_, _) => Gap(12.h),
-        itemBuilder: (_, _) => CustomSkeleton(height: 110.h, borderRadius: 16.r),
-      ),
+  Widget _buildListBody(HadithState state, AppThemeColors appColors) {
+    if (state.isLoading) {
+      return Padding(
+        padding: EdgeInsets.all(16.r),
+        child: ListView.separated(
+          itemCount: 5,
+          separatorBuilder: (_, _) => Gap(12.h),
+          itemBuilder: (_, _) => CustomSkeleton(height: 110.h, borderRadius: 16.r),
+        ),
+      );
+    }
+    if (state.hadiths.isEmpty) {
+      return Center(
+        child: Text(
+          'no_search_results'.tr(),
+          style: TextStyle(fontSize: 14.sp, color: appColors.textMuted),
+        ),
+      );
+    }
+    return ListView.separated(
+      controller: _scrollController,
+      physics: const BouncingScrollPhysics(),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 32.h),
+      itemCount: state.hadiths.length + (state.isLoadingMore ? 1 : 0),
+      separatorBuilder: (_, _) => Gap(12.h),
+      itemBuilder: (context, index) {
+        if (index >= state.hadiths.length) {
+          return CustomSkeleton(height: 84.h, borderRadius: 16.r);
+        }
+        final hadith = state.hadiths[index];
+        return HadithCardItem(
+          hadith: hadith,
+          onTap: () => AppRouter.navigateTo(
+            context,
+            Routes.hadithDetail,
+            arguments: {'hadith': hadith},
+          ),
+        );
+      },
     );
   }
 }

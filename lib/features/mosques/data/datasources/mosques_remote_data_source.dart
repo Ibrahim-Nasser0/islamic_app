@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../models/mosque_model.dart';
 
@@ -43,8 +44,8 @@ class MosquesRemoteDataSourceImpl implements MosquesRemoteDataSource {
       if (photonMosques.isNotEmpty) {
         return photonMosques;
       }
-    } catch (_) {
-      // Continue to Overpass fallback
+    } catch (e) {
+      debugPrint('[MosquesRemoteDataSource] Photon failed, falling back to Overpass: $e');
     }
 
     // 2. Fallback to Overpass API with short connect timeout (max 4 seconds)
@@ -145,7 +146,8 @@ out center body;
             if (mosques.isNotEmpty) return mosques;
           }
         }
-      } catch (_) {
+      } catch (e) {
+        debugPrint('[MosquesRemoteDataSource] Overpass ($endpoint) failed: $e');
         continue;
       }
     }

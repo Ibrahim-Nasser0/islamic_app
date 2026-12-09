@@ -62,9 +62,13 @@ object NativeAlarmReplenisher {
     fun replenishAll(context: Context) {
         replenishPrayers(context)
         replenishAzkar(context)
+        SalawatSchedulerHelper.rescheduleIfActive(context)
+        SeasonalSchedulerHelper.rescheduleIfActive(context)
         val prayerActive = hasEnabledPrayers(context)
         val azkarActive = NativeScheduleStore.loadAzkarPayload(context)?.optBoolean("enabled", false) ?: false
-        if (prayerActive || azkarActive) {
+        val salawatActive = NativeScheduleStore.loadSalawatPayload(context)?.optBoolean("enabled", false) ?: false
+        val seasonalActive = NativeScheduleStore.loadSeasonalPayload(context)?.optBoolean("enabled", false) ?: false
+        if (prayerActive || azkarActive || salawatActive || seasonalActive) {
             ensureMaintenanceScheduled(context)
         } else {
             cancelMaintenance(context)

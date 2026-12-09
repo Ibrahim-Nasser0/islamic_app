@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 /// Wraps the root application or screen to dismiss virtual keyboard when tapping anywhere outside
 class AppUnfocus extends StatelessWidget {

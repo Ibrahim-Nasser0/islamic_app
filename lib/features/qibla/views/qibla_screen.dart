@@ -1,11 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../../core/di/injection_container.dart';
-import '../../../core/utils/extensions.dart';
 import '../../../core/widgets/custom_app_bar.dart';
 import '../../../core/widgets/custom_skeleton.dart';
 import '../presentation/cubit/qibla_cubit.dart';
@@ -13,8 +12,9 @@ import '../presentation/cubit/qibla_state.dart';
 import 'widgets/qibla_calibration_hint.dart';
 import 'widgets/qibla_compass_dial.dart';
 import 'widgets/qibla_info_card.dart';
+import 'widgets/qibla_status_views.dart';
 
-/// Full-screen Qibla Compass Finder with live heading tracking and Astrolabe styling
+/// Full-screen Qibla Compass Finder with isolated compass rebuilds and localized UI.
 class QiblaScreen extends StatelessWidget {
   const QiblaScreen({super.key});
 
@@ -32,9 +32,6 @@ class _QiblaContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = context.appColors;
-
     return Scaffold(
       appBar: CustomAppBar(
         title: 'qibla_direction'.tr(),
@@ -43,20 +40,21 @@ class _QiblaContent extends StatelessWidget {
       ),
       body: SafeArea(
         child: BlocBuilder<QiblaCubit, QiblaState>(
+          buildWhen: (prev, curr) => prev.runtimeType != curr.runtimeType,
           builder: (context, state) {
-            if (state is QiblaLoading) {
+            if (state is QiblaLoading || state is QiblaInitial) {
               return Center(
-                child: Padding(
+                child: SingleChildScrollView(
                   padding: EdgeInsets.all(24.r),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       CustomSkeleton(
-                        width: 290.w,
-                        height: 290.w,
-                        borderRadius: 145,
+                        width: 260.w,
+                        height: 260.w,
+                        borderRadius: 130,
                       ),
-                      Gap(28.h),
+                      Gap(24.h),
                       CustomSkeleton(height: 80.h, borderRadius: 20),
                     ],
                   ),
@@ -64,78 +62,49 @@ class _QiblaContent extends StatelessWidget {
               );
             }
 
-            if (state is QiblaLoaded) {
-              final data = state.data;
-              return SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-                child: Column(
-                  children: [
-                    // Location Pill Badge
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 6.h),
-                      decoration: BoxDecoration(
-                        color: appColors.badgeBackground,
-                        borderRadius: BorderRadius.circular(20.r),
-                        border: Border.all(
-                          color: appColors.accentGold.withValues(alpha: 0.3),
-                          width: 0.8,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.location_on_rounded,
-                            size: 14.sp,
-                            color: appColors.accentGold,
-                          ),
-                          SizedBox(width: 6.w),
-                          Text(
-                            data.locationName.isNotEmpty
-                                ? data.locationName
-                                : 'cairo_egypt'.tr(),
-                            style: TextStyle(
-                              fontSize: 12.5.sp,
-                              fontWeight: FontWeight.w600,
-                              color: theme.colorScheme.onSurface,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Gap(18.h),
-
-                    // 1. Compass Dial (Astrolabe GPU Rendered with continuous pulse)
-                    Center(child: QiblaCompassDial(data: data)),
-                    Gap(26.h),
-
-                    // 2. Info & Metrics Card with steering instructions
-                    QiblaInfoCard(data: data),
-                    Gap(14.h),
-
-                    // 3. Sensor Calibration Tip
-                    QiblaCalibrationHint(hasCompass: data.hasCompass),
-                    Gap(16.h),
-                  ],
-                ),
-              );
-            }
-
             if (state is QiblaError) {
-              return Center(
-                child: Padding(
-                  padding: EdgeInsets.all(24.r),
-                  child: Text(
-                    state.message,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 14.sp),
-                  ),
-                ),
-              );
+              return QiblaErrorView(messageKey: state.message);
             }
 
-            return const SizedBox.shrink();
+            return SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+              child: Column(
+                children: [
+                  const QiblaLocationBadge(),
+                  Gap(18.h),
+                  BlocBuilder<QiblaCubit, QiblaState>(
+                    buildWhen: (prev, curr) =>
+                        curr is QiblaLoaded &&
+                        (prev is! QiblaLoaded || prev.data != curr.data),
+                    builder: (context, liveState) {
+                      if (liveState is! QiblaLoaded) {
+                        return const SizedBox.shrink();
+                      }
+                      return Column(
+                        children: [
+                          Center(child: QiblaCompassDial(data: liveState.data)),
+                          Gap(26.h),
+                          QiblaInfoCard(data: liveState.data),
+                        ],
+                      );
+                    },
+                  ),
+                  Gap(14.h),
+                  BlocBuilder<QiblaCubit, QiblaState>(
+                    buildWhen: (prev, curr) =>
+                        curr is QiblaLoaded &&
+                        (prev is! QiblaLoaded ||
+                            prev.data.hasCompass != curr.data.hasCompass),
+                    builder: (context, s) {
+                      if (s is! QiblaLoaded) return const SizedBox.shrink();
+                      return QiblaCalibrationHint(hasCompass: s.data.hasCompass);
+                    },
+                  ),
+                  Gap(16.h),
+                ],
+              ),
+            );
           },
         ),
       ),

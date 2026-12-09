@@ -7,24 +7,36 @@ import '../../data/datasources/tasbeeh_local_data_source.dart';
 import '../../domain/entities/tasbeeh_feedback_mode.dart';
 import '../../domain/entities/tasbeeh_item.dart';
 import '../../domain/entities/wird_item.dart';
+import '../../domain/repositories/tasbeeh_repository.dart';
 import 'tasbeeh_state.dart';
 import 'tasbeeh_wird_helpers.dart';
 
 /// Cubit managing Free Tasbeeh, Daily Wird, feedback modes, and persistence.
 class TasbeehCubit extends Cubit<TasbeehState> {
-  final TasbeehLocalDataSource? _localDs;
+  final TasbeehRepository? _repository;
   Future<void> _pendingSave = Future.value();
 
-  TasbeehCubit({TasbeehLocalDataSource? localDs})
-      : _localDs = localDs,
-        super(TasbeehWirdHelpers.buildInitialState(localDs));
+  TasbeehCubit({TasbeehRepository? repository, TasbeehLocalDataSource? localDs})
+      : _repository = TasbeehWirdHelpers.resolveRepository(
+          repository: repository,
+          localDs: localDs,
+        ),
+        super(
+          TasbeehWirdHelpers.buildInitialState(
+            TasbeehWirdHelpers.resolveRepository(
+              repository: repository,
+              localDs: localDs,
+            ),
+          ),
+        );
 
   void _emitAndSave(TasbeehState next) {
     emit(next);
-    final ds = _localDs;
-    if (ds != null) {
-      final snapshot = TasbeehWirdHelpers.toSnapshot(next);
-      _pendingSave = _pendingSave.then((_) => ds.saveSnapshot(snapshot));
+    final repo = _repository;
+    if (repo != null) {
+      _pendingSave = _pendingSave.then(
+        (_) => TasbeehWirdHelpers.persistSnapshot(repo, next),
+      );
     }
   }
 
@@ -105,44 +117,19 @@ class TasbeehCubit extends Cubit<TasbeehState> {
   }
 
   void incrementWird() {
-    final active = state.activeWirdItem;
-    if (active == null) return;
-    final activeIdx = state.wirdItems.indexOf(active);
-    if (activeIdx < 0) return;
-
-    final newCount = active.currentCount + 1;
-    final itemDone = newCount >= active.targetCount;
-    _playFeedback(milestone: itemDone);
-
-    final updated = List<WirdItem>.from(state.wirdItems);
-    updated[activeIdx] = active.copyWith(currentCount: newCount);
-    final allDone = TasbeehWirdHelpers.areAllEnabledDone(updated);
-    final nextIndex = itemDone && !allDone
-        ? TasbeehWirdHelpers.resolveNextWirdIndex(updated, activeIdx)
-        : activeIdx;
-    _emitAndSave(state.copyWith(
-      wirdItems: updated,
-      activeWirdIndex: nextIndex,
-      isWirdCompleted: allDone,
-      sessionTotal: state.sessionTotal + 1,
-      lifetimeTotal: state.lifetimeTotal + 1,
-    ));
+    final next = TasbeehWirdHelpers.buildIncrementedWirdState(
+      state,
+      onFeedback: (milestone) => _playFeedback(milestone: milestone),
+    );
+    if (next != null) _emitAndSave(next);
   }
 
   void decrementWird() {
-    final active = state.activeWirdItem;
-    if (active == null || active.currentCount <= 0) return;
-    final activeIdx = state.wirdItems.indexOf(active);
-    if (activeIdx < 0) return;
-    _playFeedback();
-    final updated = List<WirdItem>.from(state.wirdItems);
-    updated[activeIdx] = active.copyWith(currentCount: active.currentCount - 1);
-    _emitAndSave(state.copyWith(
-      wirdItems: updated,
-      isWirdCompleted: false,
-      sessionTotal: (state.sessionTotal - 1).clamp(0, 1 << 30),
-      lifetimeTotal: (state.lifetimeTotal - 1).clamp(0, 1 << 30),
-    ));
+    final next = TasbeehWirdHelpers.buildDecrementedWirdState(
+      state,
+      onFeedback: _playFeedback,
+    );
+    if (next != null) _emitAndSave(next);
   }
 
   void selectWirdItem(int index) {

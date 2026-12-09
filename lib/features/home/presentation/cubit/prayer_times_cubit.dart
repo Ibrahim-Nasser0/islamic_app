@@ -1,18 +1,21 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:flutter/foundation.dart';
+
 import '../../../../core/services/location_preference_service.dart';
 import '../../../../core/services/notification/prayer_alarm_scheduler.dart';
 import '../../../settings/data/datasources/settings_local_data_source.dart';
 import '../../data/datasources/location_service.dart';
 import '../../domain/repositories/prayer_repository.dart';
+import 'prayer_alarm_sync_helper.dart';
 import 'prayer_times_state.dart';
 
 /// Cubit managing prayer times calculation, instant cached startup, and GPS refresh.
 class PrayerTimesCubit extends Cubit<PrayerTimesState> {
   final PrayerRepository _repository;
-  final PrayerAlarmScheduler? _alarmScheduler;
-  final SettingsLocalDataSource? _settingsDs;
+  final PrayerAlarmScheduler? alarmScheduler;
+  final SettingsLocalDataSource? settingsDs;
+  final PrayerAlarmSyncHelper _alarmSync = PrayerAlarmSyncHelper();
   Timer? _timer;
   double? _currentLat;
   double? _currentLng;
@@ -20,51 +23,78 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
   String? _currentNameEn;
   bool _isManual = false;
   bool _hasAttemptedBgLocation = false;
-  String? _lastScheduledCoords;
 
   PrayerTimesCubit(
     this._repository, {
-    PrayerAlarmScheduler? alarmScheduler,
-    SettingsLocalDataSource? settingsDs,
-  })  : _alarmScheduler = alarmScheduler,
-        _settingsDs = settingsDs,
-        super(PrayerTimesInitial());
+    this.alarmScheduler,
+    this.settingsDs,
+  }) : super(PrayerTimesInitial());
 
   Future<void> loadPrayerTimes() async {
     if (state is! PrayerTimesLoaded) emit(PrayerTimesLoading());
     try {
       _isManual = await LocationPreferenceService.isManual();
-      final schedule = await _repository.getDailyPrayerSchedule(
+      final result = await _repository.getDailyPrayerSchedule(
         latitude: _currentLat,
         longitude: _currentLng,
         nameAr: _currentNameAr,
         nameEn: _currentNameEn,
+        hijriDayOffset: settingsDs?.getHijriDayOffset() ?? 0,
       );
+      if (isClosed) return;
 
-      _currentLat = schedule.latitude;
-      _currentLng = schedule.longitude;
-      _currentNameAr = schedule.locationNameAr;
-      _currentNameEn = schedule.locationNameEn;
+      result.fold(
+        (failure) {
+          debugPrint('[PrayerTimesCubit] loadPrayerTimes failed: ${failure.message}');
+          emit(PrayerTimesError(failure.message));
+        },
+        (schedule) {
+          _currentLat = schedule.latitude;
+          _currentLng = schedule.longitude;
+          _currentNameAr = schedule.locationNameAr;
+          _currentNameEn = schedule.locationNameEn;
 
-      final remaining = schedule.timeToNextPrayer;
-      emit(PrayerTimesLoaded(
-        schedule: schedule,
-        remainingDuration: remaining,
-        formattedRemainingTime: formatCountdown(remaining),
-        tick: 0,
-        isManualLocation: _isManual,
-      ));
+          final remaining = schedule.timeToNextPrayer;
+          emit(PrayerTimesLoaded(
+            schedule: schedule,
+            remainingDuration: remaining,
+            formattedRemainingTime: formatCountdown(remaining),
+            tick: 0,
+            isManualLocation: _isManual,
+          ));
 
-      _startTimer();
-      _syncAlarmsIfLocationChanged(schedule.latitude, schedule.longitude);
+          _startTimer();
+          _alarmSync.syncIfChanged(
+            scheduler: alarmScheduler,
+            settingsDs: settingsDs,
+            lat: schedule.latitude,
+            lng: schedule.longitude,
+            cityAr: _currentNameAr,
+            cityEn: _currentNameEn,
+          );
 
-      if (!_hasAttemptedBgLocation && !_isManual) {
-        _hasAttemptedBgLocation = true;
-        _fetchRealLocationInBackground();
-      }
-    } catch (e) {
-      emit(PrayerTimesError(e.toString()));
+          if (!_hasAttemptedBgLocation && !_isManual) {
+            _hasAttemptedBgLocation = true;
+            _fetchRealLocationInBackground();
+          }
+        },
+      );
+    } catch (e, stackTrace) {
+      debugPrint('[PrayerTimesCubit] loadPrayerTimes error: $e\n$stackTrace');
+      if (!isClosed) emit(PrayerTimesError(e.toString()));
     }
+  }
+
+  bool _hasLocationChanged(LocationAcquireResult loc) =>
+      loc.latitude != _currentLat ||
+      loc.longitude != _currentLng ||
+      loc.nameAr != _currentNameAr;
+
+  void _applyLocationCoords(LocationAcquireResult loc) {
+    _currentLat = loc.latitude;
+    _currentLng = loc.longitude;
+    _currentNameAr = loc.nameAr;
+    _currentNameEn = loc.nameEn;
   }
 
   /// Explicitly refreshes GPS (prompts if needed) and returns outcome status.
@@ -79,55 +109,57 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
         await loadPrayerTimes();
         return LocationAcquireStatus.cachedFallback;
       }
-      final loc = await _repository.detectCurrentLocation(
-        requestPermission: true,
+      final result = await _repository.detectCurrentLocation(requestPermission: true);
+      if (isClosed) return LocationAcquireStatus.cachedFallback;
+
+      return await result.fold(
+        (failure) async {
+          debugPrint('[PrayerTimesCubit] refreshLocation failed: ${failure.message}');
+          _clearRefreshingFlag();
+          return LocationAcquireStatus.timeout;
+        },
+        (loc) async {
+          final changed = _hasLocationChanged(loc);
+          _applyLocationCoords(loc);
+          if (changed) {
+            await loadPrayerTimes();
+          } else if (state is PrayerTimesLoaded) {
+            emit((state as PrayerTimesLoaded).copyWith(
+              isRefreshingLocation: false,
+              lastLocationStatus: loc.status,
+            ));
+          }
+          return loc.status;
+        },
       );
-      if (isClosed) return loc.status;
-
-      final changed = loc.latitude != _currentLat ||
-          loc.longitude != _currentLng ||
-          loc.nameAr != _currentNameAr;
-      _currentLat = loc.latitude;
-      _currentLng = loc.longitude;
-      _currentNameAr = loc.nameAr;
-      _currentNameEn = loc.nameEn;
-
-      if (changed) {
-        await loadPrayerTimes();
-      } else if (state is PrayerTimesLoaded) {
-        emit((state as PrayerTimesLoaded).copyWith(
-          isRefreshingLocation: false,
-          lastLocationStatus: loc.status,
-        ));
-      }
-      return loc.status;
     } catch (e, stackTrace) {
-      debugPrint('[PrayerTimesCubit] refreshLocation failed: $e\n$stackTrace');
-      if (!isClosed && state is PrayerTimesLoaded) {
-        emit((state as PrayerTimesLoaded).copyWith(isRefreshingLocation: false));
-      }
+      debugPrint('[PrayerTimesCubit] refreshLocation error: $e\n$stackTrace');
+      _clearRefreshingFlag();
       return LocationAcquireStatus.timeout;
     }
   }
 
+  void _clearRefreshingFlag() {
+    if (!isClosed && state is PrayerTimesLoaded) {
+      emit((state as PrayerTimesLoaded).copyWith(isRefreshingLocation: false));
+    }
+  }
+
   void _fetchRealLocationInBackground() {
-    _repository.detectCurrentLocation(requestPermission: false).then((loc) {
+    _repository.detectCurrentLocation(requestPermission: false).then((result) {
       if (isClosed) return;
-      final changed = loc.latitude != _currentLat ||
-          loc.longitude != _currentLng ||
-          loc.nameAr != _currentNameAr;
-      if (changed &&
-          (loc.status == LocationAcquireStatus.gpsSuccess ||
-              loc.status == LocationAcquireStatus.lastKnownFallback)) {
-        _currentLat = loc.latitude;
-        _currentLng = loc.longitude;
-        _currentNameAr = loc.nameAr;
-        _currentNameEn = loc.nameEn;
-        loadPrayerTimes();
-      }
-    }).catchError((Object e) {
-      debugPrint('[PrayerTimesCubit] bg location failed: $e');
-    });
+      result.fold(
+        (f) => debugPrint('[PrayerTimesCubit] bg location failed: ${f.message}'),
+        (loc) {
+          if (_hasLocationChanged(loc) &&
+              (loc.status == LocationAcquireStatus.gpsSuccess ||
+                  loc.status == LocationAcquireStatus.lastKnownFallback)) {
+            _applyLocationCoords(loc);
+            loadPrayerTimes();
+          }
+        },
+      );
+    }).catchError((Object e) => debugPrint('[PrayerTimesCubit] bg location error: $e'));
   }
 
   void _startTimer() {
@@ -139,9 +171,7 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
       }
       final currentState = state;
       if (currentState is! PrayerTimesLoaded) return;
-
-      final newDuration =
-          currentState.remainingDuration - const Duration(seconds: 1);
+      final newDuration = currentState.remainingDuration - const Duration(seconds: 1);
       if (newDuration.inSeconds <= 0) {
         loadPrayerTimes();
       } else {
@@ -160,27 +190,6 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
     final minutes = (duration.inMinutes % 60).toString().padLeft(2, '0');
     final seconds = (duration.inSeconds % 60).toString().padLeft(2, '0');
     return '$hours:$minutes:$seconds';
-  }
-
-  void _syncAlarmsIfLocationChanged(double lat, double lng) {
-    final scheduler = _alarmScheduler;
-    final ds = _settingsDs;
-    if (scheduler == null || ds == null) return;
-    final key = '${lat.toStringAsFixed(3)},${lng.toStringAsFixed(3)}';
-    if (_lastScheduledCoords == key) return;
-    _lastScheduledCoords = key;
-    unawaited(
-      scheduler.schedulePrayerAlarms(
-        latitude: lat,
-        longitude: lng,
-        adhanEnabled: ds.getPrayerNotification() && ds.getAthanSound(),
-        preAlertEnabled: ds.getPrayerNotification() && ds.getPrePrayerNotification(),
-        cityAr: _currentNameAr,
-        cityEn: _currentNameEn,
-      ).catchError((Object e) {
-        debugPrint('[PrayerTimesCubit] Alarm reschedule failed: $e');
-      }),
-    );
   }
 
   @override

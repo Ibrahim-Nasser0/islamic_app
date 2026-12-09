@@ -1,6 +1,6 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../core/utils/haptics.dart';
 import '../../presentation/models/time_of_day_atmosphere.dart';
@@ -14,6 +14,7 @@ class HeroCardMetaBar extends StatelessWidget {
   final bool isManualLocation;
   final bool isRefreshingLocation;
   final VoidCallback? onLocationTap;
+  final VoidCallback? onDateTap;
 
   const HeroCardMetaBar({
     super.key,
@@ -24,6 +25,7 @@ class HeroCardMetaBar extends StatelessWidget {
     this.isManualLocation = false,
     this.isRefreshingLocation = false,
     this.onLocationTap,
+    this.onDateTap,
   });
 
   @override
@@ -53,13 +55,10 @@ class HeroCardMetaBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (isRefreshingLocation)
-                SizedBox(
-                  width: 12.sp,
-                  height: 12.sp,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 1.6,
-                    color: atmosphere.accentColor,
-                  ),
+                Icon(
+                  Icons.hourglass_top_rounded,
+                  size: 13.sp,
+                  color: atmosphere.accentColor,
                 )
               else
                 Icon(
@@ -69,7 +68,7 @@ class HeroCardMetaBar extends StatelessWidget {
                   size: 13.5.sp,
                   color: atmosphere.accentColor,
                 ),
-              SizedBox(width: 5.w),
+              Gap(5.w),
               Flexible(
                 child: Text(
                   location,
@@ -83,7 +82,7 @@ class HeroCardMetaBar extends StatelessWidget {
                 ),
               ),
               if (!isRefreshingLocation) ...[
-                SizedBox(width: 4.w),
+                Gap(4.w),
                 Icon(
                   Icons.sync_rounded,
                   size: 11.5.sp,
@@ -96,32 +95,60 @@ class HeroCardMetaBar extends StatelessWidget {
       ),
     );
 
-    final dateColumn = Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Text(
-          hijriDate,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 13.sp,
-            fontWeight: FontWeight.bold,
-            color: atmosphere.accentColor,
-            letterSpacing: 0.2,
+    final dateColumn = Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onDateTap == null
+            ? null
+            : () {
+                AppHaptics.light();
+                onDateTap!();
+              },
+        borderRadius: BorderRadius.circular(12.r),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 3.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    hijriDate,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.bold,
+                      color: atmosphere.accentColor,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                  if (onDateTap != null) ...[
+                    Gap(5.w),
+                    Icon(
+                      Icons.calendar_month_outlined,
+                      size: 13.sp,
+                      color: atmosphere.accentColor.withValues(alpha: 0.85),
+                    ),
+                  ],
+                ],
+              ),
+              Gap(2.h),
+              Text(
+                gregorianDate,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white.withValues(alpha: 0.78),
+                ),
+              ),
+            ],
           ),
         ),
-        Gap(2.h),
-        Text(
-          gregorianDate,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 11.sp,
-            fontWeight: FontWeight.w500,
-            color: Colors.white.withValues(alpha: 0.78),
-          ),
-        ),
-      ],
+      ),
     );
 
     return Row(

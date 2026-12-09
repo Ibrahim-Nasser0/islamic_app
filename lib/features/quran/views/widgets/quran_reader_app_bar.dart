@@ -1,12 +1,13 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/typography.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/utils/haptics.dart';
 
-/// App Bar for Quran Reader with title and font size scaling controls
+/// App Bar for Quran Reader with localized tooltips, reading mode switch, and accessible font scaling.
 class QuranReaderAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final double fontSize;
@@ -50,11 +51,14 @@ class QuranReaderAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
       actions: [
-        // Reading Mode Toggle
         IconButton(
-          tooltip: isContinuousMode ? 'عرض الآيات' : 'عرض المصحف',
+          tooltip: isContinuousMode
+              ? 'quran_mode_verses_tooltip'.tr()
+              : 'quran_mode_mushaf_tooltip'.tr(),
           icon: Icon(
-            isContinuousMode ? Icons.view_headline_rounded : Icons.auto_stories_rounded,
+            isContinuousMode
+                ? Icons.view_headline_rounded
+                : Icons.auto_stories_rounded,
             size: 21.sp,
             color: appColors.accentGold,
           ),
@@ -63,10 +67,8 @@ class QuranReaderAppBar extends StatelessWidget implements PreferredSizeWidget {
             onToggleMode();
           },
         ),
-
-        // Font Size Adjuster Pill
         Container(
-          margin: EdgeInsets.symmetric(vertical: 12.h, horizontal: 8.w),
+          margin: EdgeInsets.symmetric(vertical: 10.h, horizontal: 8.w),
           padding: EdgeInsets.symmetric(horizontal: 4.w),
           decoration: BoxDecoration(
             color: appColors.surfaceSubtle,
@@ -76,47 +78,70 @@ class QuranReaderAppBar extends StatelessWidget implements PreferredSizeWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              InkWell(
-                onTap: () {
-                  AppHaptics.selection();
-                  onDecreaseFont();
-                },
-                borderRadius: BorderRadius.circular(6.r),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-                  child: Text(
-                    'A-',
-                    style: TextStyle(
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.bold,
-                      color: appColors.textMuted,
-                    ),
-                  ),
-                ),
+              _FontButton(
+                label: 'A-',
+                semanticsLabel: 'decrease_font_tooltip'.tr(),
+                color: appColors.textMuted,
+                fontSize: 11.sp,
+                onTap: onDecreaseFont,
               ),
               Gap(2.w),
-              InkWell(
-                onTap: () {
-                  AppHaptics.selection();
-                  onIncreaseFont();
-                },
-                borderRadius: BorderRadius.circular(6.r),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-                  child: Text(
-                    'A+',
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.bold,
-                      color: appColors.accentGold,
-                    ),
-                  ),
-                ),
+              _FontButton(
+                label: 'A+',
+                semanticsLabel: 'increase_font_tooltip'.tr(),
+                color: appColors.accentGold,
+                fontSize: 12.sp,
+                onTap: onIncreaseFont,
               ),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+class _FontButton extends StatelessWidget {
+  final String label;
+  final String semanticsLabel;
+  final Color color;
+  final double fontSize;
+  final VoidCallback onTap;
+
+  const _FontButton({
+    required this.label,
+    required this.semanticsLabel,
+    required this.color,
+    required this.fontSize,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      child: Tooltip(
+        message: semanticsLabel,
+        child: InkWell(
+          onTap: () {
+            AppHaptics.selection();
+            onTap();
+          },
+          borderRadius: BorderRadius.circular(6.r),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: fontSize,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

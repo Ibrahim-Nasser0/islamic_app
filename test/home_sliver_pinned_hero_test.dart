@@ -16,7 +16,8 @@ import 'package:islamic_app/features/quran/domain/repositories/quran_repository.
 import 'package:islamic_app/features/quran/presentation/cubit/daily_wird_cubit.dart';
 import 'package:islamic_app/features/quran/presentation/cubit/quran_cubit.dart';
 import 'package:islamic_app/features/settings/data/datasources/settings_local_data_source.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/home_layout_fakes.dart';

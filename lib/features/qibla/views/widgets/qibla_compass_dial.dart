@@ -1,13 +1,16 @@
 import 'dart:math' as math;
-import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:material_ui/material_ui.dart';
 
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../domain/entities/qibla_data.dart';
 import 'qibla_astrolabe_painter.dart';
+import 'qibla_compass_needle.dart';
 
-/// Luxury Islamic Astrolabe Qibla Compass with smooth angular damping and breathing pulse
+/// Astrolabe Qibla compass with shortest-arc angle unwrapping and cached dial paint.
 class QiblaCompassDial extends StatefulWidget {
   final QiblaData data;
 
@@ -19,8 +22,10 @@ class QiblaCompassDial extends StatefulWidget {
 
 class _QiblaCompassDialState extends State<QiblaCompassDial>
     with SingleTickerProviderStateMixin {
-  late AnimationController _pulseController;
-  late Animation<double> _pulseAnimation;
+  late final AnimationController _pulseController;
+  late final Animation<double> _pulseAnimation;
+  late double _continuousDialRad;
+  late double _continuousNeedleRad;
 
   @override
   void initState() {
@@ -29,21 +34,44 @@ class _QiblaCompassDialState extends State<QiblaCompassDial>
       vsync: this,
       duration: const Duration(milliseconds: 1400),
     );
-    _pulseAnimation = Tween<double>(begin: 1.0, end: 1.08).animate(
+    _pulseAnimation = Tween<double>(begin: 1.0, end: 1.06).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
+    _continuousDialRad = -widget.data.deviceHeading * (math.pi / 180.0);
+    _continuousNeedleRad = widget.data.offset * (math.pi / 180.0);
+  }
 
-    if (widget.data.isAligned) {
-      _pulseController.repeat(reverse: true);
-    }
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncPulseAnimation();
   }
 
   @override
   void didUpdateWidget(covariant QiblaCompassDial oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.data.isAligned && !_pulseController.isAnimating) {
-      _pulseController.repeat(reverse: true);
-    } else if (!widget.data.isAligned && _pulseController.isAnimating) {
+    final newDialTarget = -widget.data.deviceHeading * (math.pi / 180.0);
+    final newNeedleTarget = widget.data.offset * (math.pi / 180.0);
+    _continuousDialRad = _unwrapTarget(_continuousDialRad, newDialTarget);
+    _continuousNeedleRad = _unwrapTarget(_continuousNeedleRad, newNeedleTarget);
+    _syncPulseAnimation();
+  }
+
+  static double _unwrapTarget(double current, double target) {
+    final diff = math.atan2(
+      math.sin(target - current),
+      math.cos(target - current),
+    );
+    return current + diff;
+  }
+
+  void _syncPulseAnimation() {
+    final disabled = MediaQuery.disableAnimationsOf(context);
+    if (widget.data.isAligned && !disabled) {
+      if (!_pulseController.isAnimating) {
+        _pulseController.repeat(reverse: true);
+      }
+    } else if (_pulseController.isAnimating) {
       _pulseController.stop();
       _pulseController.reset();
     }
@@ -60,181 +88,109 @@ class _QiblaCompassDialState extends State<QiblaCompassDial>
     final theme = Theme.of(context);
     final appColors = context.appColors;
     final isAligned = widget.data.isAligned;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final animDuration = disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 220);
 
-    final targetDialAngle = -widget.data.deviceHeading * (math.pi / 180.0);
-    final targetNeedleAngle = widget.data.offset * (math.pi / 180.0);
+    final semanticsLabel = 'qibla_compass_semantics'.tr(namedArgs: {
+      'offset': widget.data.offset.abs().toStringAsFixed(0),
+      'qibla': widget.data.qiblaDirection.toStringAsFixed(0),
+    });
 
-    return SizedBox(
-      width: 300.w,
-      height: 300.w,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // 1. Ambient Breathing Halo when aligned
-          AnimatedBuilder(
-            animation: _pulseAnimation,
-            builder: (context, child) {
-              return Container(
-                width: 295.w * (isAligned ? _pulseAnimation.value : 1.0),
-                height: 295.w * (isAligned ? _pulseAnimation.value : 1.0),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isAligned
-                      ? appColors.statusSuccess.withValues(alpha: 0.07)
-                      : Colors.transparent,
-                  border: Border.all(
-                    color: isAligned
-                        ? appColors.statusSuccess.withValues(alpha: 0.4)
-                        : Colors.transparent,
-                    width: 1.2,
-                  ),
-                ),
-              );
-            },
-          ),
-
-          // 2. Astrolabe Rim Background
-          Container(
-            width: 290.w,
-            height: 290.w,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: theme.colorScheme.surface,
-              boxShadow: isAligned
-                  ? [
-                      BoxShadow(
-                        color: appColors.statusSuccess.withValues(alpha: 0.22),
-                        blurRadius: 28,
-                        spreadRadius: 2,
-                      ),
-                    ]
-                  : appColors.cardShadow,
-            ),
-          ),
-
-          // 3. Rotating GPU-Rendered Astrolabe Dial (Cardinal Marks & Degree Ticks)
-          TweenAnimationBuilder<double>(
-            tween: Tween<double>(begin: 0, end: targetDialAngle),
-            duration: const Duration(milliseconds: 260),
-            curve: Curves.easeOutCubic,
-            builder: (context, angle, child) {
-              return Transform.rotate(
-                angle: angle,
-                child: CustomPaint(
-                  size: Size(290.w, 290.w),
-                  painter: QiblaAstrolabePainter(
-                    primaryColor: theme.colorScheme.primary,
-                    accentGold: appColors.accentGold,
-                    tickColor: appColors.textMuted,
-                    cardinalColor: theme.colorScheme.onSurface,
-                    isAligned: isAligned,
-                  ),
-                ),
-              );
-            },
-          ),
-
-          // 4. Smooth Kaaba Direction Needle
-          TweenAnimationBuilder<double>(
-            tween: Tween<double>(begin: 0, end: targetNeedleAngle),
-            duration: const Duration(milliseconds: 260),
-            curve: Curves.easeOutCubic,
-            builder: (context, angle, child) {
-              return Transform.rotate(
-                angle: angle,
-                child: _buildPrecisionNeedle(appColors, isAligned),
-              );
-            },
-          ),
-
-          // 5. Center Sacred Kaaba Jewel
-          _buildCenterKaabaJewel(theme, appColors, isAligned),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPrecisionNeedle(dynamic appColors, bool isAligned) {
-    final activeColor = isAligned ? appColors.statusSuccess : appColors.accentGold;
-
-    return SizedBox(
-      width: 290.w,
-      height: 290.w,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // Top Arrowhead pointing to Kaaba
-          Positioned(
-            top: 22.h,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.navigation_rounded,
-                  size: 26.sp,
-                  color: activeColor,
-                ),
-                Container(
-                  width: 3.5.w,
-                  height: 44.h,
-                  decoration: BoxDecoration(
-                    color: activeColor,
-                    borderRadius: BorderRadius.circular(2.r),
-                    boxShadow: [
-                      BoxShadow(
-                        color: activeColor.withValues(alpha: 0.35),
-                        blurRadius: 6,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // Bottom Counter-weight indicator
-          Positioned(
-            bottom: 30.h,
-            child: Container(
-              width: 8.w,
-              height: 22.h,
-              decoration: BoxDecoration(
-                color: appColors.textMuted.withValues(alpha: 0.4),
-                borderRadius: BorderRadius.circular(4.r),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCenterKaabaJewel(ThemeData theme, dynamic appColors, bool isAligned) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      width: 72.w,
-      height: 72.w,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: theme.colorScheme.surface,
-        border: Border.all(
-          color: isAligned ? appColors.statusSuccess : appColors.accentGold,
-          width: isAligned ? 2.0 : 1.5,
+    final cachedDial = RepaintBoundary(
+      child: CustomPaint(
+        size: Size(290.w, 290.w),
+        painter: QiblaAstrolabePainter(
+          primaryColor: theme.colorScheme.primary,
+          accentGold: appColors.accentGold,
+          tickColor: appColors.textMuted,
+          cardinalColor: theme.colorScheme.onSurface,
+          isAligned: isAligned,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: (isAligned ? appColors.statusSuccess : appColors.accentGold)
-                .withValues(alpha: isAligned ? 0.35 : 0.15),
-            blurRadius: 14,
-          ),
-        ],
       ),
-      child: Center(
-        child: Icon(
-          FlutterIslamicIcons.solidKaaba,
-          size: 30.sp,
-          color: isAligned ? appColors.statusSuccess : appColors.accentGold,
+    );
+    final cachedNeedle = RepaintBoundary(
+      child: QiblaCompassNeedle(appColors: appColors, isAligned: isAligned),
+    );
+
+    return Semantics(
+      label: semanticsLabel,
+      child: SizedBox(
+        width: 300.w,
+        height: 300.w,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            _buildAlignmentHalo(appColors, isAligned, disableAnimations),
+            _buildAstrolabeRim(theme, appColors, isAligned),
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(end: _continuousDialRad),
+              duration: animDuration,
+              curve: Curves.easeOutCubic,
+              child: cachedDial,
+              builder: (_, a, c) => Transform.rotate(angle: a, child: c),
+            ),
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(end: _continuousNeedleRad),
+              duration: animDuration,
+              curve: Curves.easeOutCubic,
+              child: cachedNeedle,
+              builder: (_, a, c) => Transform.rotate(angle: a, child: c),
+            ),
+            QiblaKaabaJewel(
+              appColors: appColors,
+              isAligned: isAligned,
+              disableAnimations: disableAnimations,
+            ),
+          ],
         ),
       ),
     );
   }
+
+  Widget _buildAlignmentHalo(
+    AppThemeColors appColors,
+    bool isAligned,
+    bool disableAnimations,
+  ) {
+    if (disableAnimations || !isAligned) return const SizedBox.shrink();
+    return AnimatedBuilder(
+      animation: _pulseAnimation,
+      builder: (_, _) => Container(
+        width: 294.w * _pulseAnimation.value,
+        height: 294.w * _pulseAnimation.value,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: appColors.statusSuccess.withValues(alpha: 0.05),
+          border: Border.all(
+            color: appColors.statusSuccess.withValues(alpha: 0.32),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAstrolabeRim(
+    ThemeData theme,
+    AppThemeColors appColors,
+    bool isAligned,
+  ) =>
+      Container(
+        width: 290.w,
+        height: 290.w,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: theme.colorScheme.surface,
+          boxShadow: isAligned
+              ? [
+                  BoxShadow(
+                    color: appColors.statusSuccess.withValues(alpha: 0.14),
+                    blurRadius: 16,
+                    spreadRadius: 1,
+                  ),
+                ]
+              : appColors.cardShadow,
+        ),
+      );
 }

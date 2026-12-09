@@ -5,29 +5,11 @@ import '../../../../core/database/daos/tasbeeh_dao.dart';
 import '../../domain/entities/tasbeeh_defaults.dart';
 import '../../domain/entities/tasbeeh_feedback_mode.dart';
 import '../../domain/entities/tasbeeh_item.dart';
+import '../../domain/entities/tasbeeh_snapshot.dart';
 import '../../domain/entities/wird_item.dart';
 import 'tasbeeh_persistence_mapper.dart';
 
-/// Persisted snapshot of Tasbeeh counters, preferences, and Daily Wird progress.
-class TasbeehSnapshot {
-  final int selectedIndex;
-  final int target;
-  final int lifetimeTotal;
-  final TasbeehFeedbackMode feedbackMode;
-  final List<TasbeehItem> items;
-  final List<WirdItem> wirdItems;
-  final int activeWirdIndex;
-
-  const TasbeehSnapshot({
-    required this.selectedIndex,
-    required this.target,
-    required this.lifetimeTotal,
-    required this.feedbackMode,
-    required this.items,
-    required this.wirdItems,
-    required this.activeWirdIndex,
-  });
-}
+export '../../domain/entities/tasbeeh_snapshot.dart';
 
 /// Contract for local persistence of Smart Tasbeeh and Daily Wird state.
 abstract class TasbeehLocalDataSource {

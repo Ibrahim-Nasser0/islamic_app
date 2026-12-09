@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../core/theme/typography.dart';
 import '../../../../core/utils/dialogs.dart';
@@ -158,7 +158,9 @@ class WirdProgressHeader extends StatelessWidget {
           // Animated Smooth Linear Progress Bar
           TweenAnimationBuilder<double>(
             tween: Tween<double>(begin: 0.0, end: progress.clamp(0.0, 1.0)),
-            duration: const Duration(milliseconds: 350),
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 350),
             curve: Curves.easeInOutCubic,
             builder: (context, value, _) {
               return ClipRRect(

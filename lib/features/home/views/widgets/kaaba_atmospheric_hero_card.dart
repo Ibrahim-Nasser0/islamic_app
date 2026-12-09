@@ -1,6 +1,6 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/widgets.dart';
 import '../../presentation/models/time_of_day_atmosphere.dart';
@@ -23,6 +23,7 @@ class KaabaAtmosphericHeroCard extends StatelessWidget {
   final bool isManualLocation;
   final bool isRefreshingLocation;
   final VoidCallback? onLocationTap;
+  final VoidCallback? onDateTap;
 
   const KaabaAtmosphericHeroCard({
     super.key,
@@ -37,6 +38,7 @@ class KaabaAtmosphericHeroCard extends StatelessWidget {
     this.isManualLocation = false,
     this.isRefreshingLocation = false,
     this.onLocationTap,
+    this.onDateTap,
   });
 
   @override
@@ -116,6 +118,7 @@ class KaabaAtmosphericHeroCard extends StatelessWidget {
                     isManualLocation: isManualLocation,
                     isRefreshingLocation: isRefreshingLocation,
                     onLocationTap: onLocationTap,
+                    onDateTap: onDateTap,
                   ),
                   Gap(16.h),
                   HeroCardNextPrayerRow(

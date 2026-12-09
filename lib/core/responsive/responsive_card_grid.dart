@@ -1,5 +1,5 @@
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 /// Arranges [children] into a single column below [twoColumnBreakpoint]
 /// and paired columns at or above [twoColumnBreakpoint].

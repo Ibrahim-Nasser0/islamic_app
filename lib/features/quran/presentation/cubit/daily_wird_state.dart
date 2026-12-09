@@ -6,12 +6,14 @@ class DailyWirdState extends Equatable {
   final int dailyCount;
   final bool isCompletedForCurrentBatch;
   final bool isLoading;
+  final String? errorMessage;
 
   const DailyWirdState({
     this.slice,
     this.dailyCount = 5,
     this.isCompletedForCurrentBatch = false,
     this.isLoading = true,
+    this.errorMessage,
   });
 
   DailyWirdState copyWith({
@@ -19,6 +21,8 @@ class DailyWirdState extends Equatable {
     int? dailyCount,
     bool? isCompletedForCurrentBatch,
     bool? isLoading,
+    String? errorMessage,
+    bool clearError = false,
   }) {
     return DailyWirdState(
       slice: slice ?? this.slice,
@@ -26,6 +30,7 @@ class DailyWirdState extends Equatable {
       isCompletedForCurrentBatch:
           isCompletedForCurrentBatch ?? this.isCompletedForCurrentBatch,
       isLoading: isLoading ?? this.isLoading,
+      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
 
@@ -35,5 +40,6 @@ class DailyWirdState extends Equatable {
         dailyCount,
         isCompletedForCurrentBatch,
         isLoading,
+        errorMessage,
       ];
 }

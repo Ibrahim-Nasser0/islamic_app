@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:gap/gap.dart';
 
 import '../../../../core/theme/typography.dart';
 import '../../presentation/models/time_of_day_atmosphere.dart';
@@ -40,7 +41,7 @@ class HeroCardCountdownBadge extends StatelessWidget {
             ),
           ),
         ),
-        SizedBox(width: 10.w),
+        Gap(10.w),
         Container(
           padding: EdgeInsets.symmetric(horizontal: 13.w, vertical: 7.5.h),
           decoration: BoxDecoration(
@@ -62,7 +63,7 @@ class HeroCardCountdownBadge extends StatelessWidget {
                 size: 13.sp,
                 color: const Color(0xFF141A16),
               ),
-              SizedBox(width: 5.w),
+              Gap(5.w),
               Text(
                 'countdown_remaining'.tr(),
                 style: TextStyle(
@@ -71,7 +72,7 @@ class HeroCardCountdownBadge extends StatelessWidget {
                   color: const Color(0xFF141A16).withValues(alpha: 0.78),
                 ),
               ),
-              SizedBox(width: 5.w),
+              Gap(5.w),
               Text(
                 remainingTime,
                 style: TextStyle(

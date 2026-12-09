@@ -3,7 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:islamic_app/core/theme/colors.dart';
 import 'package:islamic_app/core/utils/extensions.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:islamic_app/core/widgets/custom_skeleton.dart';
+import 'package:flutter/material.dart';
 
 
 
@@ -51,13 +52,7 @@ class LocationGpsTile extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: isLoading
-                    ? Padding(
-                        padding: EdgeInsets.all(10.r),
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: appColors.accentGold,
-                        ),
-                      )
+                    ? const Center(child: CustomSkeleton.circular(size: 20))
                     : Icon(
                         Icons.my_location_rounded,
                         size: 18.sp,

@@ -16,6 +16,7 @@ class QuranState extends Equatable {
   final double fontSize;
   final QuranTab currentTab;
   final bool isLoading;
+  final String? errorMessage;
 
   const QuranState({
     this.surahs = const [],
@@ -27,6 +28,7 @@ class QuranState extends Equatable {
     this.fontSize = 22.0,
     this.currentTab = QuranTab.surahs,
     this.isLoading = false,
+    this.errorMessage,
   });
 
   QuranState copyWith({
@@ -39,6 +41,8 @@ class QuranState extends Equatable {
     double? fontSize,
     QuranTab? currentTab,
     bool? isLoading,
+    String? errorMessage,
+    bool clearError = false,
   }) {
     return QuranState(
       surahs: surahs ?? this.surahs,
@@ -50,6 +54,7 @@ class QuranState extends Equatable {
       fontSize: fontSize ?? this.fontSize,
       currentTab: currentTab ?? this.currentTab,
       isLoading: isLoading ?? this.isLoading,
+      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
 
@@ -64,5 +69,6 @@ class QuranState extends Equatable {
         fontSize,
         currentTab,
         isLoading,
+        errorMessage,
       ];
 }

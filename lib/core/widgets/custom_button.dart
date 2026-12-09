@@ -1,5 +1,5 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 /// Shared primary/secondary button supporting default Material and Celestial Sanctuary styles.
 class CustomButton extends StatelessWidget {

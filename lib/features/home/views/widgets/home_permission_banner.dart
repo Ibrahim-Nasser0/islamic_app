@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../core/services/native/permission_readiness_cubit.dart';
 import '../../../../core/services/native/permission_readiness_state.dart';
@@ -48,6 +48,11 @@ class _HomePermissionBannerState extends State<HomePermissionBanner> {
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
 
     return BlocBuilder<PermissionReadinessCubit, PermissionReadinessState>(
+      buildWhen: (prev, curr) =>
+          prev.isAllReady != curr.isAllReady ||
+          prev.isCoreReady != curr.isCoreReady ||
+          prev.isBusy != curr.isBusy ||
+          prev.missingCount != curr.missingCount,
       builder: (context, state) {
         if (state.isAllReady) return const SizedBox.shrink();
         final cubit = context.read<PermissionReadinessCubit>();

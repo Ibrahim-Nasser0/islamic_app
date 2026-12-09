@@ -1,10 +1,12 @@
+import 'package:flutter/foundation.dart';
+
 /// Application Configuration
 class AppConfig {
   AppConfig._();
 
   static const String appName = 'زاد المسلم';
-  static const String appVersion = '1.0.5';
-  static const String buildNumber = '5';
+  static const String appVersion = '1.0.9';
+  static const String buildNumber = '9';
   static const String webSite = 'https://zad-almuslim-lac.vercel.app/';
 
   // Developer Info
@@ -20,8 +22,14 @@ class AppConfig {
   static const String adhanAudioSourceUrl = 'https://www.islamweb.net';
 
   // Environment
-  static const bool isProduction = false;
-  static const bool enableLogging = true;
+  static const bool isProduction = bool.fromEnvironment(
+    'IS_PRODUCTION',
+    defaultValue: kReleaseMode,
+  );
+  static const bool enableLogging = bool.fromEnvironment(
+    'ENABLE_LOGGING',
+    defaultValue: !kReleaseMode,
+  );
 
   // API Configuration
   static String get baseUrl {

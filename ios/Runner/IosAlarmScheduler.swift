@@ -30,7 +30,8 @@ enum IosAlarmScheduler {
         guard adhanOn || preOn else { completion?(true); return }
         let slots = buildPrayerSlots(payload: payload, adhanOn: adhanOn, preOn: preOn)
         let center = UNUserNotificationCenter.current()
-        for slot in slots.sorted(by: { $0.date < $1.date }).prefix(maxPrayerNotifications) {
+        let prayerBudget = dynamicPrayerLimit()
+        for slot in slots.sorted(by: { $0.date < $1.date }).prefix(prayerBudget) {
           let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: slot.date)
           let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
           center.add(UNNotificationRequest(identifier: slot.id, content: slot.content, trigger: trigger))
@@ -71,11 +72,19 @@ enum IosAlarmScheduler {
   }
 
   static func replenishIfActive(completion: ((Bool) -> Void)? = nil) {
+    IosPeriodicRemindersScheduler.replenishIfActive()
     guard let payload = loadPayload(key: "prayer_payload_json"), isPrayerEnabled(payload) else {
       completion?(true)
       return
     }
     syncPrayerSchedule(payload, savePayload: false, completion: completion)
+  }
+
+  private static func dynamicPrayerLimit() -> Int {
+    let azkarOn = (loadPayload(key: "azkar_payload_json")?["enabled"] as? Bool ?? false) ? 2 : 0
+    let salawatOn = (loadPayload(key: "salawat_payload_json")?["enabled"] as? Bool ?? false) ? 8 : 0
+    let seasonalCount = (loadPayload(key: "seasonal_payload_json")?["events"] as? [[String: Any]])?.prefix(6).count ?? 0
+    return max(36, maxPrayerNotifications - azkarOn - salawatOn - seasonalCount)
   }
 
   static func scheduleBackgroundRefresh() {
@@ -131,6 +140,7 @@ enum IosAlarmScheduler {
     let now = Date(), cutoff = now.addingTimeInterval(bufferSeconds), lang = payload["languageCode"] as? String ?? "ar", isAr = lang == "ar"
     let mAr = payload["muezzinNameAr"] as? String ?? "", mEn = payload["muezzinNameEn"] as? String ?? ""
     let preOffsetMin = max(1, payload["preAlertOffsetMinutes"] as? Int ?? 5)
+    let preTone = payload["preAlertTone"] as? String ?? "prayer_voice"
     let regRaw = payload["regularRawSound"] as? String ?? "al_harram_regular", fajrRaw = payload["fajrRawSound"] as? String ?? "al_harram_fajr"
     var slots: [PendingSlot] = []
 
@@ -141,7 +151,8 @@ enum IosAlarmScheduler {
               let day = IosPrayerCalculator.calculateDay(latitude: lat, longitude: lng, method: method, madhab: madhab, date: target) else { continue }
         for (idx, item) in day.times.enumerated() {
           let preDate = item.date.addingTimeInterval(-Double(preOffsetMin * 60))
-          if preOn && preDate > cutoff { slots.append(PendingSlot(id: "zad_pre_\(1000 + dayOffset * 10 + idx)", date: preDate, content: makePreContent(item.titleAr, item.titleEn, preOffsetMin, isAr))) }
+          let preRaw = preTone == "silent" ? "" : (preTone == "chime" ? "pre_adhan_chime" : "pre_adhan_\(item.key)")
+          if preOn && preDate > cutoff { slots.append(PendingSlot(id: "zad_pre_\(1000 + dayOffset * 10 + idx)", date: preDate, content: makePreContent(item.titleAr, item.titleEn, preOffsetMin, isAr, preTone, preRaw))) }
           if adhanOn && item.date > cutoff { slots.append(PendingSlot(id: "zad_adhan_\(2000 + dayOffset * 10 + idx)", date: item.date, content: makeAdhanContent(item.key, item.titleAr, item.titleEn, item.date, mAr, mEn, item.key == "fajr" ? fajrRaw : regRaw, lang, isAr))) }
         }
       }
@@ -150,9 +161,10 @@ enum IosAlarmScheduler {
 
     for e in (payload["entries"] as? [[String: Any]]) ?? [] {
       let key = e["prayerKey"] as? String ?? "fajr", tAr = e["titleAr"] as? String ?? "الفجر", tEn = e["titleEn"] as? String ?? "Fajr"
+      let preRaw = e["preRawSound"] as? String ?? "pre_adhan_chime"
       if preOn, let ms = e["preAtMillis"] as? Double {
         let d = Date(timeIntervalSince1970: ms / 1000.0)
-        if d > cutoff { slots.append(PendingSlot(id: "zad_pre_\(e["preId"] as? Int ?? 1000)", date: d, content: makePreContent(tAr, tEn, preOffsetMin, isAr))) }
+        if d > cutoff { slots.append(PendingSlot(id: "zad_pre_\(e["preId"] as? Int ?? 1000)", date: d, content: makePreContent(tAr, tEn, preOffsetMin, isAr, preTone, preRaw))) }
       }
       if adhanOn, let ms = e["adhanAtMillis"] as? Double {
         let d = Date(timeIntervalSince1970: ms / 1000.0)
@@ -162,11 +174,11 @@ enum IosAlarmScheduler {
     return slots
   }
 
-  private static func makePreContent(_ titleAr: String, _ titleEn: String, _ offset: Int, _ isAr: Bool) -> UNMutableNotificationContent {
+  private static func makePreContent(_ titleAr: String, _ titleEn: String, _ offset: Int, _ isAr: Bool, _ tone: String, _ rawSound: String) -> UNMutableNotificationContent {
     let c = UNMutableNotificationContent()
-    c.title = isAr ? "اقترب موعد صلاة \(titleAr)" : "\(titleEn) Prayer in \(offset)m"
+    c.title = isAr ? "اقتربت صلاة \(titleAr)" : "\(titleEn) Prayer in \(offset)m"
     c.body = isAr ? "بقي \(offset) دقائق لدخول وقت الصلاة • استعد للوضوء" : "\(offset) minutes until prayer • Prepare for Wudu"
-    c.sound = .default
+    c.sound = IosPeriodicRemindersScheduler.resolveNotificationSound(raw: rawSound, silent: tone == "silent")
     if #available(iOS 15.0, *) { c.interruptionLevel = .timeSensitive }
     return c
   }

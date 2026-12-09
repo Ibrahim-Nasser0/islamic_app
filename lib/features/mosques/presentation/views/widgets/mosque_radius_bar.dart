@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:islamic_app/core/utils/extensions.dart';
 import 'package:islamic_app/core/utils/haptics.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 
 class MosqueRadiusBar extends StatelessWidget {
@@ -28,11 +28,14 @@ class MosqueRadiusBar extends StatelessWidget {
     final appColors = context.appColors;
 
     return Container(
-      height: 48.h,
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: _radiusOptions.map((opt) {
+      constraints: BoxConstraints(minHeight: 48.h),
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+      alignment: Alignment.center,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: _radiusOptions.map((opt) {
           final meters = opt['meters'] as double;
           final labelKey = opt['labelKey'] as String;
           final isSelected = (selectedRadius - meters).abs() < 1.0;
@@ -50,7 +53,9 @@ class MosqueRadiusBar extends StatelessWidget {
                 },
                 borderRadius: BorderRadius.circular(10.r),
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 200),
                   padding: EdgeInsets.symmetric(
                     horizontal: 14.w,
                     vertical: 6.h,
@@ -83,6 +88,7 @@ class MosqueRadiusBar extends StatelessWidget {
             ),
           );
         }).toList(),
+        ),
       ),
     );
   }

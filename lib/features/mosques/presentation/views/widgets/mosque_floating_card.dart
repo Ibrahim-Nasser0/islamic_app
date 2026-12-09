@@ -7,7 +7,7 @@ import 'package:islamic_app/core/utils/haptics.dart';
 import 'package:islamic_app/core/widgets/animations/button_animation.dart';
 import 'package:islamic_app/core/widgets/custom_button.dart';
 import 'package:islamic_app/features/mosques/domain/entities/mosque.dart' show Mosque;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 
 
@@ -66,7 +66,9 @@ class MosqueFloatingCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      mosque.name,
+                      mosque.name.isNotEmpty
+                          ? mosque.name
+                          : 'mosque_default_name'.tr(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium?.copyWith(
@@ -112,7 +114,13 @@ class MosqueFloatingCard extends StatelessWidget {
               _buildBadge(
                 context,
                 icon: Icons.place_outlined,
-                label: mosque.formattedDistance,
+                label: mosque.distanceBreakdown.isMeters
+                    ? 'distance_meters'.tr(
+                        namedArgs: {'meters': mosque.distanceBreakdown.value},
+                      )
+                    : 'distance_kilometers'.tr(
+                        namedArgs: {'km': mosque.distanceBreakdown.value},
+                      ),
                 color: theme.colorScheme.primary,
               ),
               _buildBadge(

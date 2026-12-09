@@ -32,7 +32,6 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  material_ui: ^1.1.0
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -93,9 +92,12 @@ flutter:
     - assets/images/
     - assets/lang/
     - assets/hadith/
+    - assets/duas/
     - assets/audio/abdulbasit/
     - assets/audio/harram/
     - assets/audio/alafasy/
+    - assets/audio/tones/
+    - assets/audio/seasonal/
 
   fonts:
     - family: Cairo

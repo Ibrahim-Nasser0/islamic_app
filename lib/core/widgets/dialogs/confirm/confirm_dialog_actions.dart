@@ -6,7 +6,7 @@ import 'package:islamic_app/core/utils/extensions.dart';
 import 'package:islamic_app/core/utils/haptics.dart';
 import 'package:islamic_app/core/widgets/animations/button_animation.dart';
 import 'package:islamic_app/core/widgets/custom_button.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 /// Celestial Sanctuary dual action buttons for confirmation dialogs.
 class ConfirmDialogActions extends StatelessWidget {

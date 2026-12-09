@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../../presentation/models/time_of_day_atmosphere.dart';
 import 'mecca_skyline_painter.dart';
 
@@ -19,11 +19,13 @@ class KaabaSilhouetteArt extends StatelessWidget {
     final artWidth = (screenW * 0.42).clamp(110.0, 175.0);
     final artHeight = artWidth * 0.82;
 
-    return SizedBox(
-      width: artWidth,
-      height: artHeight,
-      child: CustomPaint(
-        painter: MeccaSkylinePainter(goldColor: goldColor, phase: phase),
+    return RepaintBoundary(
+      child: SizedBox(
+        width: artWidth,
+        height: artHeight,
+        child: CustomPaint(
+          painter: MeccaSkylinePainter(goldColor: goldColor, phase: phase),
+        ),
       ),
     );
   }

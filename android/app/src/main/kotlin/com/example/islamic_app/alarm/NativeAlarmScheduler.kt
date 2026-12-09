@@ -56,7 +56,9 @@ object NativeAlarmScheduler {
         val lang = payload.optString("languageCode", "ar")
         val regularSound = payload.optString("regularRawSound", "al_harram_regular")
         val fajrSound = payload.optString("fajrRawSound", "al_harram_fajr")
-        val preOffsetMs = payload.optInt("preAlertOffsetMinutes", 5).coerceAtLeast(1) * 60_000L
+        val preOffsetMin = payload.optInt("preAlertOffsetMinutes", 5).coerceAtLeast(1)
+        val preTone = payload.optString("preAlertTone", "prayer_voice")
+        val preOffsetMs = preOffsetMin * 60_000L
         var maxScheduled = 0L
 
         days.forEachIndexed { dayIndex, day ->
@@ -64,8 +66,10 @@ object NativeAlarmScheduler {
                 val (key, titleAr, titleEn) = NativeCalendarCache.PRAYER_META[pIdx]
                 val preAt = adhanAt - preOffsetMs
                 if (preEnabled && preAt > now + TRIGGER_BUFFER_MS) {
+                    val preRaw = NotificationChannelRegistry.resolvePreRawSound(preTone, key)
                     NativeAlarmDispatcher.schedulePre(
                         context, alarmManager, 1000 + dayIndex * 10 + pIdx, preAt, key, titleAr, titleEn, lang,
+                        preOffsetMin = preOffsetMin, preTone = preTone, rawSound = preRaw,
                     )
                     if (preAt > maxScheduled) maxScheduled = preAt
                 }
@@ -93,6 +97,8 @@ object NativeAlarmScheduler {
         val entries = payload.optJSONArray("entries") ?: return 0L
         val lockscreen = payload.optBoolean("lockscreenEnabled", true)
         val lang = payload.optString("languageCode", "ar")
+        val preOffsetMin = payload.optInt("preAlertOffsetMinutes", 5).coerceAtLeast(1)
+        val preTone = payload.optString("preAlertTone", "prayer_voice")
         var maxScheduled = 0L
         for (i in 0 until entries.length()) {
             val item = entries.optJSONObject(i) ?: continue
@@ -102,7 +108,14 @@ object NativeAlarmScheduler {
             val preAt = item.optLong("preAtMillis")
             val adhanAt = item.optLong("adhanAtMillis")
             if (preEnabled && preAt > now + TRIGGER_BUFFER_MS) {
-                NativeAlarmDispatcher.schedulePre(context, alarmManager, item.optInt("preId"), preAt, key, titleAr, titleEn, lang)
+                val preRaw = item.optString(
+                    "preRawSound",
+                    NotificationChannelRegistry.resolvePreRawSound(preTone, key),
+                )
+                NativeAlarmDispatcher.schedulePre(
+                    context, alarmManager, item.optInt("preId"), preAt, key, titleAr, titleEn, lang,
+                    preOffsetMin = preOffsetMin, preTone = preTone, rawSound = preRaw,
+                )
                 if (preAt > maxScheduled) maxScheduled = preAt
             }
             if (adhanEnabled && adhanAt > now + TRIGGER_BUFFER_MS) {

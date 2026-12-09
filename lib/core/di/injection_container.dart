@@ -5,8 +5,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api/api_interceptors.dart';
 import '../config/app_config.dart';
+import 'injection_wave1_module.dart';
+import 'injection_wave4_module.dart';
+import 'injection_worship_module.dart';
 import '../database/app_database.dart';
 import '../database/daos/azkar_dao.dart';
+import '../database/daos/duas_dao.dart';
 import '../database/daos/hadith_dao.dart';
 import '../database/daos/quran_dao.dart';
 import '../database/daos/tasbeeh_dao.dart';
@@ -14,7 +18,6 @@ import '../database/hadith_catalog_database.dart';
 import '../database/shared_prefs_migrator.dart';
 import '../theme/theme_cubit.dart';
 import '../services/native/native_alarm_bridge_service.dart';
-import '../services/native/native_sync_coordinator.dart';
 import '../services/native/permission_readiness_cubit.dart';
 import '../services/notification/notification_service.dart';
 import '../services/notification/prayer_alarm_scheduler.dart';
@@ -24,12 +27,6 @@ import '../../features/home/data/datasources/prayer_calculation_service.dart';
 import '../../features/home/data/repositories/prayer_repository_impl.dart';
 import '../../features/home/domain/repositories/prayer_repository.dart';
 import '../../features/home/presentation/cubit/prayer_times_cubit.dart';
-import '../../features/qibla/presentation/cubit/qibla_cubit.dart';
-import '../../features/quran/data/datasources/quran_local_data_source.dart';
-import '../../features/quran/data/repositories/quran_repository_impl.dart';
-import '../../features/quran/domain/repositories/quran_repository.dart';
-import '../../features/quran/presentation/cubit/daily_wird_cubit.dart';
-import '../../features/quran/presentation/cubit/quran_cubit.dart';
 import '../../features/azkar/data/datasources/azkar_local_data_source.dart';
 import '../../features/azkar/data/repositories/azkar_repository_impl.dart';
 import '../../features/azkar/domain/repositories/azkar_repository.dart';
@@ -41,13 +38,22 @@ import '../../features/hadith/domain/repositories/hadith_repository.dart';
 import '../../features/hadith/presentation/cubit/daily_hadith_cubit.dart';
 import '../../features/hadith/presentation/cubit/hadith_cubit.dart';
 import '../../features/settings/data/datasources/settings_local_data_source.dart';
-import '../../features/settings/presentation/cubit/settings_cubit.dart';
 import '../../features/tasbeeh/data/datasources/tasbeeh_local_data_source.dart';
+import '../../features/tasbeeh/data/repositories/tasbeeh_repository_impl.dart';
+import '../../features/tasbeeh/domain/repositories/tasbeeh_repository.dart';
 import '../../features/tasbeeh/presentation/cubit/tasbeeh_cubit.dart';
 import '../../features/mosques/data/datasources/mosques_remote_data_source.dart';
 import '../../features/mosques/data/repositories/mosques_repository_impl.dart';
 import '../../features/mosques/domain/repositories/mosques_repository.dart';
 import '../../features/mosques/presentation/cubit/mosques_cubit.dart';
+import '../../features/hijri_calendar/data/repositories/hijri_calendar_repository_impl.dart';
+import '../../features/hijri_calendar/domain/repositories/hijri_calendar_repository.dart';
+import '../../features/hijri_calendar/domain/usecases/build_hijri_month_use_case.dart';
+import '../../features/hijri_calendar/presentation/cubit/hijri_calendar_cubit.dart';
+import '../../features/duas/data/datasources/duas_local_data_source.dart';
+import '../../features/duas/data/repositories/duas_repository_impl.dart';
+import '../../features/duas/domain/repositories/duas_repository.dart';
+import '../../features/duas/presentation/cubit/duas_cubit.dart';
 
 final sl = GetIt.instance;
 
@@ -63,6 +69,7 @@ Future<void> init() async {
   sl.registerLazySingleton<TasbeehDao>(() => appDb.tasbeehDao);
   sl.registerLazySingleton<QuranDao>(() => appDb.quranDao);
   sl.registerLazySingleton<AzkarDao>(() => appDb.azkarDao);
+  sl.registerLazySingleton<DuasDao>(() => appDb.duasDao);
   await SharedPrefsToDriftMigrator.migrateIfNeeded(appDb, sharedPreferences);
 
   final hadithCatalogDb = HadithCatalogDatabase();
@@ -111,18 +118,11 @@ Future<void> init() async {
   sl.registerFactory(
     () => PrayerTimesCubit(sl(), alarmScheduler: sl(), settingsDs: sl()),
   );
-  sl.registerFactory(() => QiblaCubit(sl()));
-
-  // Quran Feature
-  sl.registerLazySingleton<QuranLocalDataSource>(
-      () => QuranLocalDataSourceImpl(quranDao: sl()));
-  sl.registerLazySingleton<QuranRepository>(() => QuranRepositoryImpl(localDataSource: sl()));
-  sl.registerFactory(() => QuranCubit(repository: sl()));
-  sl.registerLazySingleton(() => DailyWirdCubit(settingsDs: sl()));
+  registerWave1Module(sl);
 
   // Azkar Feature
   sl.registerLazySingleton<AzkarLocalDataSource>(
-      () => AzkarLocalDataSourceImpl(azkarDao: sl()));
+      () => AzkarLocalDataSourceImpl(azkarDao: sl(), worshipStatsDao: sl()));
   sl.registerLazySingleton<AzkarRepository>(() => AzkarRepositoryImpl(localDataSource: sl()));
   sl.registerFactory(() => AzkarCubit(repository: sl(), syncCoordinator: sl()));
   sl.registerLazySingleton(() => TimedAzkarCubit(sl()));
@@ -139,19 +139,11 @@ Future<void> init() async {
       () => SettingsLocalDataSourceImpl(sl(), quranDao: sl(), tasbeehDao: sl()));
   sl.registerLazySingleton<NativeAlarmBridgeService>(
       () => NativeAlarmBridgeService());
-  sl.registerLazySingleton<NativeSyncCoordinator>(
-      () => NativeSyncCoordinator(bridge: sl(), azkarLocalDataSource: sl()));
   sl.registerLazySingleton<NotificationService>(() => NotificationService());
   sl.registerLazySingleton<PrayerAlarmScheduler>(
       () => PrayerAlarmScheduler(calculationService: sl(), nativeBridge: sl()));
   sl.registerLazySingleton<AzkarAlarmScheduler>(
       () => AzkarAlarmScheduler(nativeBridge: sl()));
-  sl.registerFactory(() => SettingsCubit(
-        sl(),
-        alarmScheduler: sl(),
-        azkarScheduler: sl(),
-        nativeBridge: sl(),
-      ));
   sl.registerFactory(() => PermissionReadinessCubit(
         bridge: sl(),
         notificationService: sl(),
@@ -171,5 +163,27 @@ Future<void> init() async {
   final tasbeehDs = TasbeehLocalDataSourceImpl(sl(), tasbeehDao: sl());
   await tasbeehDs.warmUp();
   sl.registerLazySingleton<TasbeehLocalDataSource>(() => tasbeehDs);
-  sl.registerFactory(() => TasbeehCubit(localDs: sl()));
+  sl.registerLazySingleton<TasbeehRepository>(
+    () => TasbeehRepositoryImpl(localDataSource: sl()),
+  );
+  sl.registerFactory(() => TasbeehCubit(repository: sl()));
+
+  // Hijri Calendar & Duas Library
+  sl.registerLazySingleton(
+      () => BuildHijriMonthUseCase(calculationService: sl()));
+  sl.registerLazySingleton<HijriCalendarRepository>(
+      () => HijriCalendarRepositoryImpl(settingsDs: sl()));
+  sl.registerFactory(() => HijriCalendarCubit(
+        buildMonthUseCase: sl(),
+        repository: sl(),
+      ));
+  sl.registerLazySingleton<DuasLocalDataSource>(
+      () => DuasLocalDataSourceImpl(duasDao: sl()));
+  sl.registerLazySingleton<DuasRepository>(
+      () => DuasRepositoryImpl(localDataSource: sl()));
+  sl.registerFactory(() => DuasCubit(repository: sl()));
+
+  registerPlan4Dependencies(sl);
+  registerPlan5Dependencies(sl);
+  registerWave4Module(sl);
 }

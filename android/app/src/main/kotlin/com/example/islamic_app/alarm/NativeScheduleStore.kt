@@ -13,6 +13,9 @@ object NativeScheduleStore {
     private const val KEY_PENDING_ARGS = "pending_launch_args_json"
     private const val KEY_SCHEDULED_UNTIL = "scheduled_until_millis"
     private const val KEY_CACHED_UNTIL = "cached_until_millis"
+    private const val KEY_SALAWAT_PAYLOAD = "salawat_payload_json"
+    private const val KEY_SEASONAL_PAYLOAD = "seasonal_payload_json"
+    private const val KEY_SALAWAT_COUNT = "pending_salawat_count"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -131,4 +134,32 @@ object NativeScheduleStore {
 
     fun getCachedUntilMillis(context: Context): Long =
         prefs(context).getLong(KEY_CACHED_UNTIL, 0L)
+
+    fun saveSalawatPayload(context: Context, json: String) =
+        prefs(context).edit().putString(KEY_SALAWAT_PAYLOAD, json).apply()
+
+    fun loadSalawatPayload(context: Context): JSONObject? {
+        val raw = prefs(context).getString(KEY_SALAWAT_PAYLOAD, null) ?: return null
+        return runCatching { JSONObject(raw) }.getOrNull()
+    }
+
+    fun saveSeasonalPayload(context: Context, json: String) =
+        prefs(context).edit().putString(KEY_SEASONAL_PAYLOAD, json).apply()
+
+    fun loadSeasonalPayload(context: Context): JSONObject? {
+        val raw = prefs(context).getString(KEY_SEASONAL_PAYLOAD, null) ?: return null
+        return runCatching { JSONObject(raw) }.getOrNull()
+    }
+
+    fun incrementSalawatCount(context: Context) {
+        val p = prefs(context)
+        p.edit().putInt(KEY_SALAWAT_COUNT, p.getInt(KEY_SALAWAT_COUNT, 0) + 1).apply()
+    }
+
+    fun consumeSalawatCount(context: Context): Int {
+        val p = prefs(context)
+        val count = p.getInt(KEY_SALAWAT_COUNT, 0)
+        if (count > 0) p.edit().remove(KEY_SALAWAT_COUNT).apply()
+        return count
+    }
 }

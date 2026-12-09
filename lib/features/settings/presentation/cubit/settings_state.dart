@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../domain/entities/audio_reminder_prefs.dart';
 import '../models/muadhin_option.dart';
 
 class SettingsState extends Equatable {
@@ -14,6 +15,8 @@ class SettingsState extends Equatable {
   final double longitude;
   final bool isManualLocation;
   final String languageCode;
+  final String seasonalModePreference;
+  final AudioReminderPrefs audioPrefs;
   final Map<String, bool> reliability;
 
   const SettingsState({
@@ -29,6 +32,8 @@ class SettingsState extends Equatable {
     required this.longitude,
     required this.isManualLocation,
     required this.languageCode,
+    this.seasonalModePreference = 'auto',
+    this.audioPrefs = const AudioReminderPrefs(),
     this.reliability = const {
       'notifications': true,
       'exactAlarms': true,
@@ -55,6 +60,8 @@ class SettingsState extends Equatable {
     double? longitude,
     bool? isManualLocation,
     String? languageCode,
+    String? seasonalModePreference,
+    AudioReminderPrefs? audioPrefs,
     Map<String, bool>? reliability,
   }) {
     return SettingsState(
@@ -71,6 +78,9 @@ class SettingsState extends Equatable {
       longitude: longitude ?? this.longitude,
       isManualLocation: isManualLocation ?? this.isManualLocation,
       languageCode: languageCode ?? this.languageCode,
+      seasonalModePreference:
+          seasonalModePreference ?? this.seasonalModePreference,
+      audioPrefs: audioPrefs ?? this.audioPrefs,
       reliability: reliability ?? this.reliability,
     );
   }
@@ -89,6 +99,8 @@ class SettingsState extends Equatable {
         longitude,
         isManualLocation,
         languageCode,
+        seasonalModePreference,
+        audioPrefs,
         reliability,
       ];
 }

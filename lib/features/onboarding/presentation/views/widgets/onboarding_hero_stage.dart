@@ -2,7 +2,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:islamic_app/core/utils/extensions.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 
 import '../../models/page_view_item_model.dart';
@@ -17,53 +17,43 @@ class OnboardingHeroStage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final appColors = context.appColors;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
-    return Column(
-      children: [
-        IslamicMihrabFrame(
-          size: 200,
-          child: Container(
-            width: 120.w,
-            height: 120.w,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: [
-                  appColors.accentGold.withValues(alpha: 0.25),
-                  theme.colorScheme.primary.withValues(alpha: 0.12),
-                  theme.colorScheme.surface,
-                ],
-              ),
-              border: Border.all(
-                color: appColors.accentGold.withValues(alpha: 0.5),
-                width: 1.5,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: appColors.accentGold.withValues(alpha: 0.15),
-                  blurRadius: 20,
-                  spreadRadius: 2,
-                ),
-              ],
-            ),
-            alignment: Alignment.center,
-            child: Icon(
-              model.icon,
-              size: 56.sp,
-              color: appColors.accentGold,
-            ),
-          )
-              .animate(onPlay: (c) => c.repeat(reverse: true))
-              .moveY(begin: 0, end: -6, duration: 2200.ms, curve: Curves.easeInOutSine),
+    final badge = Container(
+      width: 120.w,
+      height: 120.w,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          colors: [
+            appColors.accentGold.withValues(alpha: 0.25),
+            theme.colorScheme.primary.withValues(alpha: 0.12),
+            theme.colorScheme.surface,
+          ],
         ),
-        Gap(18.h),
-        // Floating feature pill badges
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8.w,
-          runSpacing: 6.h,
-          children: model.featureTags.map((tag) {
-            return Container(
+        border: Border.all(
+          color: appColors.accentGold.withValues(alpha: 0.5),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: appColors.accentGold.withValues(alpha: 0.15),
+            blurRadius: 20,
+            spreadRadius: 2,
+          ),
+        ],
+      ),
+      alignment: Alignment.center,
+      child: Icon(model.icon, size: 56.sp, color: appColors.accentGold),
+    );
+
+    final pills = Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 8.w,
+      runSpacing: 6.h,
+      children: model.featureTags
+          .map(
+            (tag) => Container(
               padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
               decoration: BoxDecoration(
                 color: appColors.badgeBackground,
@@ -81,12 +71,28 @@ class OnboardingHeroStage extends StatelessWidget {
                   color: appColors.accentGold,
                 ),
               ),
-            );
-          }).toList(),
-        )
-            .animate()
-            .fade(duration: 400.ms, delay: 200.ms)
-            .slideY(begin: 0.15, curve: Curves.easeOutQuart),
+            ),
+          )
+          .toList(),
+    );
+
+    return Column(
+      children: [
+        IslamicMihrabFrame(
+          size: 200,
+          child: reduceMotion
+              ? badge
+              : badge
+                  .animate(onPlay: (c) => c.repeat(reverse: true))
+                  .moveY(begin: 0, end: -6, duration: 2200.ms, curve: Curves.easeInOutSine),
+        ),
+        Gap(18.h),
+        reduceMotion
+            ? pills
+            : pills
+                .animate()
+                .fade(duration: 400.ms, delay: 200.ms)
+                .slideY(begin: 0.15, curve: Curves.easeOutQuart),
       ],
     );
   }

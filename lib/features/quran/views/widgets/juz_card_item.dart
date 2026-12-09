@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/typography.dart';
 import '../../../../core/utils/extensions.dart';
@@ -80,7 +80,13 @@ class JuzCardItem extends StatelessWidget {
                     ),
                     Gap(3.h),
                     Text(
-                      '${"starts_from".tr()}: ${juz.startSurahName} (آية ${juz.startVerseNumber})',
+                      'juz_starts_from_ayah'.tr(
+                        namedArgs: {
+                          'label': 'starts_from'.tr(),
+                          'surah': juz.startSurahName,
+                          'ayah': '${juz.startVerseNumber}',
+                        },
+                      ),
                       style: TextStyle(fontSize: 11.5.sp, color: appColors.textMuted),
                     ),
                   ],
@@ -95,7 +101,7 @@ class JuzCardItem extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8.r),
                 ),
                 child: Text(
-                  'ص ${juz.pageNumber}',
+                  'page_short'.tr(namedArgs: {'page': '${juz.pageNumber}'}),
                   style: TextStyle(
                     fontSize: 11.sp,
                     fontWeight: FontWeight.bold,

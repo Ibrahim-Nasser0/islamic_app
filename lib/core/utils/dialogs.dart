@@ -5,7 +5,7 @@ import 'package:islamic_app/core/widgets/dialogs/error/custom_failure_dialog.dar
 import 'package:islamic_app/core/widgets/dialogs/error/failure_type.dart';
 import 'package:islamic_app/core/widgets/dialogs/loading/custom_loading_dialog.dart';
 import 'package:islamic_app/core/widgets/dialogs/success/custom_success_dialog.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 
 /// Central Celestial Sanctuary Dialogs dispatcher for Zad Al-Muslim.
