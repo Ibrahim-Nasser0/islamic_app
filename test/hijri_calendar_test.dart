@@ -3,6 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_app/core/di/injection_container.dart' as di;
 import 'package:islamic_app/core/theme/app_theme.dart';
+import 'package:islamic_app/features/hijri_calendar/data/repositories/hijri_calendar_repository_impl.dart';
+import 'package:islamic_app/features/hijri_calendar/domain/repositories/hijri_calendar_repository.dart';
 import 'package:islamic_app/features/hijri_calendar/domain/usecases/build_hijri_month_use_case.dart';
 import 'package:islamic_app/features/hijri_calendar/presentation/cubit/hijri_calendar_cubit.dart';
 import 'package:islamic_app/features/hijri_calendar/views/hijri_calendar_screen.dart';
@@ -29,7 +31,7 @@ void main() {
   });
 
   test('HijriDateHelper round-trips 36 consecutive Hijri months accurately', () {
-    for (final offset in [-1, 0, 1]) {
+    for (final offset in [-4, -1, 0, 1, 4]) {
       for (int hYear = 1446; hYear <= 1448; hYear++) {
         for (int hMonth = 1; hMonth <= 12; hMonth++) {
           final len = HijriDateHelper.getHijriMonthLength(
@@ -85,11 +87,12 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final settingsDs = SettingsLocalDataSourceImpl(prefs);
+    final repo = HijriCalendarRepositoryImpl(settingsDs: settingsDs);
     final cubit = HijriCalendarCubit(
       buildMonthUseCase: BuildHijriMonthUseCase(
         calculationService: PrayerCalculationService(),
       ),
-      settingsDs: settingsDs,
+      repository: repo,
     );
 
     await cubit.loadInitial(nowOverride: DateTime(2026, 12, 7, 10, 0));
@@ -102,9 +105,13 @@ void main() {
     expect(cubit.state.displayedMonth, 7);
     expect(cubit.state.isViewingToday, false);
 
-    await cubit.updateDayOffset(1);
-    expect(settingsDs.getHijriDayOffset(), 1);
-    expect(cubit.state.hijriDayOffset, 1);
+    await cubit.updateDayOffset(4);
+    expect(settingsDs.getHijriDayOffset(), 4);
+    expect(cubit.state.hijriDayOffset, 4);
+
+    await cubit.updateDayOffset(-4);
+    expect(settingsDs.getHijriDayOffset(), -4);
+    expect(cubit.state.hijriDayOffset, -4);
 
     await cubit.close();
   });
@@ -128,10 +135,13 @@ void main() {
           calculationService: PrayerCalculationService(),
         ),
       );
+      di.sl.registerLazySingleton<HijriCalendarRepository>(
+        () => HijriCalendarRepositoryImpl(settingsDs: di.sl()),
+      );
       di.sl.registerFactory(
         () => HijriCalendarCubit(
           buildMonthUseCase: di.sl(),
-          settingsDs: di.sl(),
+          repository: di.sl(),
         ),
       );
 
@@ -154,7 +164,12 @@ void main() {
                   EasyLocalization.of(context)!.delegate,
                   ...GlobalMaterialLocalizations.delegates,
                 ],
-                home: const HijriCalendarScreen(),
+                home: MediaQuery(
+                  data: MediaQuery.of(context).copyWith(
+                    textScaler: const TextScaler.linear(1.25),
+                  ),
+                  child: const HijriCalendarScreen(),
+                ),
               ),
             ),
           ),

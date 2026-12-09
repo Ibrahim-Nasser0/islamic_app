@@ -19,6 +19,11 @@ class HomeSeasonalBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<SeasonalCubit, SeasonalState>(
+      buildWhen: (p, c) =>
+          p.isSeasonalActive != c.isSeasonalActive ||
+          p.mode != c.mode ||
+          p.resolution != c.resolution ||
+          p.todayRamadanDay != c.todayRamadanDay,
       builder: (context, state) {
         if (!state.isSeasonalActive) return const SizedBox.shrink();
         final isRamadan = state.mode == SeasonalMode.ramadan;

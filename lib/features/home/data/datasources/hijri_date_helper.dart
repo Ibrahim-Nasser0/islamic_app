@@ -68,7 +68,7 @@ class HijriDateHelper {
   static String monthNameEn(int hMonth) =>
       _hijriMonthsEn[(hMonth - 1).clamp(0, 11)];
 
-  /// Calculates Hijri date from Gregorian date applying [dayOffset] (-2..+2).
+  /// Calculates Hijri date from Gregorian date applying [dayOffset] (-4..+4).
   static ({int day, int month, int year, String formattedAr, String formattedEn})
       getHijriDate(DateTime gregorian, {int dayOffset = 0}) {
     final adjusted = DateTime(

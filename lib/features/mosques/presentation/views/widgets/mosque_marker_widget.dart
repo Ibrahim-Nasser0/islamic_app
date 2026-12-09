@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:islamic_app/core/utils/extensions.dart';
@@ -24,13 +25,20 @@ class MosqueMarkerWidget extends StatelessWidget {
 
     final primaryColor = theme.colorScheme.primary;
     final goldColor = appColors.accentGold;
+    final displayName =
+        mosque.name.isNotEmpty ? mosque.name : 'mosque_default_name'.tr();
 
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedScale(
-        scale: isSelected ? 1.18 : 1.0,
-        duration: const Duration(milliseconds: 250),
+    return Semantics(
+      button: true,
+      label: displayName,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: AnimatedScale(
+          scale: isSelected ? 1.18 : 1.0,
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 250),
         curve: Curves.easeOutBack,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -61,15 +69,18 @@ class MosqueMarkerWidget extends StatelessWidget {
                 color: isSelected ? Colors.white : primaryColor,
               ),
             ),
-            CustomPaint(
-              size: Size(8.w, 5.h),
-              painter: _MarkerArrowPainter(
-                color: isSelected ? primaryColor : theme.colorScheme.surface,
+            RepaintBoundary(
+              child: CustomPaint(
+                size: Size(8.w, 5.h),
+                painter: _MarkerArrowPainter(
+                  color: isSelected ? primaryColor : theme.colorScheme.surface,
+                ),
               ),
             ),
           ],
         ),
       ),
+    ),
     );
   }
 }

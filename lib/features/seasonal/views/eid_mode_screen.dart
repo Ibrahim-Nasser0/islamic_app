@@ -79,6 +79,7 @@ class _EidModeView extends StatelessWidget {
         showSettingsButton: false,
       ),
       body: BlocBuilder<SeasonalCubit, SeasonalState>(
+        buildWhen: (p, c) => p.mode != c.mode || p.eidTakbeerCount != c.eidTakbeerCount || p.checkedEidIds != c.checkedEidIds,
         builder: (context, state) {
           final isFitr = state.mode != SeasonalMode.eidAlAdha;
           final sunnahs = EidAndQadrCatalog.eidSunnahs(isAlFitr: isFitr);
@@ -169,12 +170,8 @@ class _EidModeView extends StatelessWidget {
                             cubit.toggleEidItem(item.id);
                           },
                           leading: Icon(
-                            checked
-                                ? Icons.check_circle_rounded
-                                : Icons.circle_outlined,
-                            color: checked
-                                ? theme.colorScheme.primary
-                                : appColors.textMuted,
+                            checked ? Icons.check_circle_rounded : Icons.circle_outlined,
+                            color: checked ? theme.colorScheme.primary : appColors.textMuted,
                           ),
                           title: Text(
                             item.titleFor(lang),

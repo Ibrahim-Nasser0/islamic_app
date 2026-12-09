@@ -5,6 +5,7 @@ import 'package:islamic_app/core/di/injection_container.dart' as di;
 import 'package:islamic_app/core/theme/app_theme.dart';
 import 'package:islamic_app/features/home/data/datasources/hijri_date_helper.dart';
 import 'package:islamic_app/features/seasonal/data/datasources/eid_and_qadr_catalog.dart';
+import 'package:islamic_app/features/seasonal/data/repositories/seasonal_repository_impl.dart';
 import 'package:islamic_app/features/seasonal/domain/entities/seasonal_entities.dart';
 import 'package:islamic_app/features/seasonal/domain/services/ramadan_imsakiyah_service.dart';
 import 'package:islamic_app/features/seasonal/domain/services/seasonal_mode_service.dart';
@@ -83,7 +84,9 @@ void main() {
     await settingsDs.setSeasonalModePreference('ramadan');
 
     await di.sl.reset();
-    di.sl.registerFactory(() => SeasonalCubit(settingsDs: settingsDs));
+    di.sl.registerFactory(
+      () => SeasonalCubit(repository: SeasonalRepositoryImpl(settingsDs: settingsDs)),
+    );
 
     await tester.pumpWidget(
       EasyLocalization(

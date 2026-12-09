@@ -160,6 +160,7 @@ void main() {
 
       await tester.pumpWidget(
         EasyLocalization(
+          key: ValueKey(cfg.locale),
           supportedLocales: const [Locale('ar'), Locale('en')],
           path: 'assets/lang',
           startLocale: cfg.locale,
@@ -187,6 +188,10 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));
       expect(find.byType(WorshipDashboardScreen), findsOneWidget);
+      if (cfg.locale.languageCode == 'en') {
+        expect(find.text('Fajr'), findsAtLeastNWidgets(1));
+        expect(find.bySemanticsLabel(RegExp(r"Today's worship balance")), findsOneWidget);
+      }
       expect(tester.takeException(), isNull);
     }
     tester.view.resetPhysicalSize();

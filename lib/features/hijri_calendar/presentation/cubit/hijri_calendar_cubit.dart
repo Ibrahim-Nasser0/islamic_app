@@ -2,25 +2,31 @@ import 'package:bloc/bloc.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../home/data/datasources/hijri_date_helper.dart';
-import '../../../settings/data/datasources/settings_local_data_source.dart';
 import '../../domain/entities/hijri_calendar_day.dart';
+import '../../domain/repositories/hijri_calendar_repository.dart';
 import '../../domain/usecases/build_hijri_month_use_case.dart';
 import 'hijri_calendar_state.dart';
 
 class HijriCalendarCubit extends Cubit<HijriCalendarState> {
   final BuildHijriMonthUseCase _buildMonthUseCase;
-  final SettingsLocalDataSource _settingsDs;
+  final HijriCalendarRepository _repository;
 
   HijriCalendarCubit({
     required BuildHijriMonthUseCase buildMonthUseCase,
-    required SettingsLocalDataSource settingsDs,
+    required HijriCalendarRepository repository,
   })  : _buildMonthUseCase = buildMonthUseCase,
-        _settingsDs = settingsDs,
+        _repository = repository,
         super(const HijriCalendarState());
 
   Future<void> loadInitial({DateTime? nowOverride}) async {
     try {
-      final offset = _settingsDs.getHijriDayOffset();
+      final offset = _repository.getHijriDayOffset().fold(
+        (failure) {
+          debugPrint('[HijriCalendarCubit] Offset read failed: ${failure.message}');
+          return 0;
+        },
+        (v) => v,
+      );
       final now = nowOverride ?? DateTime.now();
       final todayHijri = HijriDateHelper.getHijriDate(now, dayOffset: offset);
 
@@ -93,7 +99,14 @@ class HijriCalendarCubit extends Cubit<HijriCalendarState> {
   Future<void> jumpToToday() => loadInitial();
 
   Future<void> updateDayOffset(int offset) async {
-    await _settingsDs.setHijriDayOffset(offset);
+    final result = await _repository.setHijriDayOffset(offset);
+    result.fold(
+      (failure) {
+        debugPrint('[HijriCalendarCubit] updateDayOffset failed: ${failure.message}');
+        if (!isClosed) emit(state.copyWith(errorMessage: failure.message));
+      },
+      (_) {},
+    );
     await loadInitial();
   }
 

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:flutter/material.dart';
@@ -19,27 +20,32 @@ class WorshipBalanceRing extends StatelessWidget {
     final pct = (progress * 100).round();
     final ringSize = 82.w.clamp(68.0, 92.0);
 
-    return SizedBox(
-      width: ringSize,
-      height: ringSize,
-      child: CustomPaint(
-        painter: _BalanceRingPainter(
-          progress: progress,
-          trackColor: appColors.surfaceSubtle,
-          progressColor: theme.colorScheme.primary,
-          accentColor: appColors.accentGold,
-        ),
-        child: Center(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Padding(
-              padding: EdgeInsets.all(8.r),
-              child: Text(
-                '$pct%',
-                style: TextStyle(
-                  fontSize: 18.sp.clamp(15.0, 22.0),
-                  fontWeight: FontWeight.w800,
-                  color: appColors.textPrimary,
+    return Semantics(
+      label: 'worship_balance_ring_semantics'.tr(namedArgs: {'pct': '$pct'}),
+      child: SizedBox(
+        width: ringSize,
+        height: ringSize,
+        child: RepaintBoundary(
+          child: CustomPaint(
+            painter: _BalanceRingPainter(
+              progress: progress,
+              trackColor: appColors.surfaceSubtle,
+              progressColor: theme.colorScheme.primary,
+              accentColor: appColors.accentGold,
+            ),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: EdgeInsets.all(8.r),
+                  child: Text(
+                    '$pct%',
+                    style: TextStyle(
+                      fontSize: 18.sp.clamp(15.0, 22.0),
+                      fontWeight: FontWeight.w800,
+                      color: appColors.textPrimary,
+                    ),
+                  ),
                 ),
               ),
             ),

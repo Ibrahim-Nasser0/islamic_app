@@ -55,6 +55,12 @@ class _HijriCalendarView extends StatelessWidget {
         ],
       ),
       body: BlocBuilder<HijriCalendarCubit, HijriCalendarState>(
+        buildWhen: (p, c) =>
+            p.isLoading != c.isLoading ||
+            p.month != c.month ||
+            p.selectedDay != c.selectedDay ||
+            p.selectedSchedule != c.selectedSchedule ||
+            p.isViewingToday != c.isViewingToday,
         builder: (context, state) {
           if (state.isLoading || state.month == null || state.selectedDay == null) {
             return Padding(
@@ -148,52 +154,43 @@ class _CalendarGridCard extends StatelessWidget {
 class _CalendarLegendRow extends StatelessWidget {
   final AppThemeColors appColors;
   final Color primaryColor;
-
   const _CalendarLegendRow({required this.appColors, required this.primaryColor});
 
   @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      alignment: WrapAlignment.center,
-      spacing: 16.w,
-      runSpacing: 6.h,
-      children: [
-        _LegendDot(color: appColors.accentGold, label: 'hijri_legend_sacred'.tr()),
-        _LegendDot(color: primaryColor, label: 'hijri_legend_fasting'.tr()),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 16.w,
+        runSpacing: 6.h,
+        children: [
+          _LegendDot(color: appColors.accentGold, label: 'hijri_legend_sacred'.tr()),
+          _LegendDot(color: primaryColor, label: 'hijri_legend_fasting'.tr()),
+        ],
+      );
 }
 
 class _LegendDot extends StatelessWidget {
   final Color color;
   final String label;
-
   const _LegendDot({required this.color, required this.label});
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 7.r,
-          height: 7.r,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        Gap(5.w),
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 10.5.sp,
-              color: context.appColors.textSecondary,
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 7.r,
+            height: 7.r,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          Gap(5.w),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 10.5.sp, color: context.appColors.textSecondary),
             ),
           ),
-        ),
-      ],
-    );
-  }
+        ],
+      );
 }

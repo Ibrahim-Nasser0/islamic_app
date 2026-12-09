@@ -135,63 +135,63 @@ class _HijriDayCell extends StatelessWidget {
       secondaryTextColor = appColors.textMuted;
     }
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12.r),
-        child: Container(
-          constraints: BoxConstraints(minHeight: 48.h),
-          padding: EdgeInsets.symmetric(vertical: 5.h, horizontal: 2.w),
-          decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(
-              color: borderColor,
-              width: isSelected || day.isToday ? 1.1 : 0.6,
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: '${day.hijriDay} / ${day.gregorianDate.day}',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12.r),
+          child: Container(
+            constraints: BoxConstraints(minHeight: 48.h),
+            padding: EdgeInsets.symmetric(vertical: 5.h, horizontal: 2.w),
+            decoration: BoxDecoration(
+              color: bgColor,
+              borderRadius: BorderRadius.circular(12.r),
+              border: Border.all(
+                color: borderColor,
+                width: isSelected || day.isToday ? 1.1 : 0.6,
+              ),
             ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SizedBox(
-                height: 6.r,
-                child: day.hasOccasion
-                    ? Container(
-                        width: 5.r,
-                        height: 5.r,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: isSelected
-                              ? appColors.accentGold
-                              : (day.hasMajorOrSacred
-                                  ? appColors.accentGold
-                                  : theme.colorScheme.primary),
-                        ),
-                      )
-                    : null,
-              ),
-              Text(
-                '${day.hijriDay}',
-                style: TextStyle(
-                  fontSize: 13.5.sp,
-                  fontWeight:
-                      isSelected || day.isToday ? FontWeight.bold : FontWeight.w600,
-                  color: primaryTextColor,
-                  height: 1.15,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (day.hasOccasion)
+                  Container(
+                    width: 5.r,
+                    height: 5.r,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: isSelected || day.hasMajorOrSacred
+                          ? appColors.accentGold
+                          : theme.colorScheme.primary,
+                    ),
+                  )
+                else
+                  Gap(5.r),
+                Text(
+                  '${day.hijriDay}',
+                  style: TextStyle(
+                    fontSize: 13.5.sp,
+                    fontWeight: isSelected || day.isToday ? FontWeight.bold : FontWeight.w600,
+                    color: primaryTextColor,
+                    height: 1.15,
+                  ),
                 ),
-              ),
-              Gap(1.h),
-              Text(
-                '${day.gregorianDate.day}',
-                style: TextStyle(
-                  fontSize: 9.5.sp,
-                  fontWeight: FontWeight.w500,
-                  color: secondaryTextColor,
-                  height: 1.1,
+                Gap(1.h),
+                Text(
+                  '${day.gregorianDate.day}',
+                  style: TextStyle(
+                    fontSize: 9.5.sp,
+                    fontWeight: FontWeight.w500,
+                    color: secondaryTextColor,
+                    height: 1.1,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

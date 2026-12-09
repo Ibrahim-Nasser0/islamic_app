@@ -22,19 +22,18 @@ class WorshipPrayerBreakdownCard extends StatelessWidget {
     required this.onToggleFasting,
   });
 
-  static const List<(PrayerType, String, String)> _fardList = [
-    (PrayerType.fajr, 'الفجر', 'Fajr'),
-    (PrayerType.dhuhr, 'الظهر', 'Dhuhr'),
-    (PrayerType.asr, 'العصر', 'Asr'),
-    (PrayerType.maghrib, 'المغرب', 'Maghrib'),
-    (PrayerType.isha, 'العشاء', 'Isha'),
+  static const List<(PrayerType, String)> _fardList = [
+    (PrayerType.fajr, 'fajr'),
+    (PrayerType.dhuhr, 'dhuhr'),
+    (PrayerType.asr, 'asr'),
+    (PrayerType.maghrib, 'maghrib'),
+    (PrayerType.isha, 'isha'),
   ];
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final appColors = context.appColors;
-    final isAr = context.locale.languageCode == 'ar';
     final expected = summary.windowDays.clamp(1, 30);
 
     return Container(
@@ -120,7 +119,7 @@ class WorshipPrayerBreakdownCard extends StatelessWidget {
             runSpacing: 8.h,
             children: _fardList.map((entry) {
               final type = entry.$1;
-              final name = isAr ? entry.$2 : entry.$3;
+              final name = entry.$2.tr();
               final done = summary.todayCompletedPrayers.contains(type);
               return InkWell(
                 onTap: () {
@@ -129,7 +128,7 @@ class WorshipPrayerBreakdownCard extends StatelessWidget {
                 },
                 borderRadius: BorderRadius.circular(12.r),
                 child: Container(
-                  constraints: BoxConstraints(minHeight: 40.h),
+                  constraints: BoxConstraints(minHeight: 48.h),
                   padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
                   decoration: BoxDecoration(
                     color: done
@@ -184,7 +183,6 @@ class WorshipPrayerBreakdownCard extends StatelessWidget {
             fardList: _fardList,
             perPrayerCounts: summary.perPrayerCounts,
             expectedDays: expected,
-            isArabic: isAr,
           ),
         ],
       ),

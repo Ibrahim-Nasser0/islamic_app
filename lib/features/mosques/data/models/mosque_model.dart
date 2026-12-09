@@ -43,7 +43,7 @@ class MosqueModel extends Mosque {
             ? defaultName.trim()
             : (englishName != null && englishName.trim().isNotEmpty)
                 ? englishName.trim()
-                : 'مسجد';
+                : '';
 
     final distance = Geolocator.distanceBetween(userLat, userLng, lat, lon);
 
@@ -88,7 +88,7 @@ class MosqueModel extends Mosque {
 
     return MosqueModel(
       id: id,
-      name: rawName.trim().isNotEmpty ? rawName.trim() : 'مسجد',
+      name: rawName.trim().isNotEmpty ? rawName.trim() : '',
       latitude: lat,
       longitude: lon,
       distanceInMeters: distance,

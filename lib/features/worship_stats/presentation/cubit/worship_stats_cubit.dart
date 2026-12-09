@@ -1,4 +1,5 @@
 import 'package:bloc/bloc.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../home/domain/entities/prayer_time_entry.dart';
 import '../../domain/repositories/worship_stats_repository.dart';
@@ -45,14 +46,26 @@ class WorshipStatsCubit extends Cubit<WorshipStatsState> {
   Future<void> toggleTodayPrayer(PrayerType type) async {
     final key = state.summary.todayDateKey;
     if (key.isEmpty || type == PrayerType.sunrise) return;
-    await _repository.togglePrayer(key, type);
-    await loadDashboard();
+    final res = await _repository.togglePrayer(key, type);
+    await res.fold(
+      (failure) async {
+        debugPrint('[WorshipStatsCubit] togglePrayer($type) failed: ${failure.message}');
+        if (!isClosed) emit(state.copyWith(errorMessage: failure.message));
+      },
+      (_) => loadDashboard(),
+    );
   }
 
   Future<void> toggleTodayFasting() async {
     final key = state.summary.todayDateKey;
     if (key.isEmpty) return;
-    await _repository.toggleFasting(key);
-    await loadDashboard();
+    final res = await _repository.toggleFasting(key);
+    await res.fold(
+      (failure) async {
+        debugPrint('[WorshipStatsCubit] toggleFasting failed: ${failure.message}');
+        if (!isClosed) emit(state.copyWith(errorMessage: failure.message));
+      },
+      (_) => loadDashboard(),
+    );
   }
 }

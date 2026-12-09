@@ -561,5 +561,17 @@
   "search_hadith_hint": "ابحث برقم الحديث أو الكلمة...",
   "tasbeeh_dial_semantics": "مسبحة التسبيح: {count}، {target}",
   "duas_favorite_tooltip": "حفظ في المفضلة",
-  "duas_counter_semantics": "عدّاد التكرار: المتبقي {remaining} من {total}"
+  "duas_counter_semantics": "عدّاد التكرار: المتبقي {remaining} من {total}",
+  "mosque_default_name": "مسجد",
+  "distance_meters": "{meters} م",
+  "distance_kilometers": "{km} كم",
+  "map_my_location_tooltip": "موقعي الحالي",
+  "map_zoom_in_tooltip": "تكبير الخريطة",
+  "map_zoom_out_tooltip": "تصغير الخريطة",
+  "hijri_prev_month_tooltip": "الشهر السابق",
+  "hijri_next_month_tooltip": "الشهر التالي",
+  "hijri_year_suffix": "هـ",
+  "worship_balance_ring_semantics": "نسبة توازن العبادة اليوم: {pct}%",
+  "eid_takbeer_play_tooltip": "تشغيل التكبيرات",
+  "eid_takbeer_pause_tooltip": "إيقاف التكبيرات مؤقتاً"
 }

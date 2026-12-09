@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/custom_filter_dropdown.dart';
 
-/// Moon-sighting day adjustment selector (-2..+2 days) using unified CustomFilterDropdown.
+/// Moon-sighting day adjustment selector (-4..+4 days) using unified CustomFilterDropdown.
 class HijriOffsetPicker extends StatelessWidget {
   final int currentOffset;
   final ValueChanged<int> onChanged;
@@ -20,7 +20,7 @@ class HijriOffsetPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appColors = context.appColors;
-    const offsets = [-2, -1, 0, 1, 2];
+    const offsets = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
 
     final items = offsets
         .map(

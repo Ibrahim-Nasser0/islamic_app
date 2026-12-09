@@ -29,9 +29,10 @@ class HijriMonthHeader extends StatelessWidget {
     final appColors = context.appColors;
     final theme = Theme.of(context);
     final isAr = context.locale.languageCode == 'ar';
+    final suffix = 'hijri_year_suffix'.tr();
     final hijriTitle = isAr
-        ? '${month.monthNameAr} ${month.hijriYear} هـ'
-        : '${month.monthNameEn} ${month.hijriYear} AH';
+        ? '${month.monthNameAr} ${month.hijriYear} $suffix'
+        : '${month.monthNameEn} ${month.hijriYear} $suffix';
     final gregorianSpan =
         isAr ? month.gregorianSpanAr : month.gregorianSpanEn;
 
@@ -39,6 +40,7 @@ class HijriMonthHeader extends StatelessWidget {
       children: [
         _NavChevronButton(
           icon: Icons.arrow_back_ios_new_rounded,
+          tooltip: 'hijri_prev_month_tooltip'.tr(),
           onTap: () {
             AppHaptics.selection();
             onPrevious();
@@ -105,6 +107,7 @@ class HijriMonthHeader extends StatelessWidget {
         Gap(10.w),
         _NavChevronButton(
           icon: Icons.arrow_forward_ios_rounded,
+          tooltip: 'hijri_next_month_tooltip'.tr(),
           onTap: () {
             AppHaptics.selection();
             onNext();
@@ -117,27 +120,38 @@ class HijriMonthHeader extends StatelessWidget {
 
 class _NavChevronButton extends StatelessWidget {
   final IconData icon;
+  final String tooltip;
   final VoidCallback onTap;
 
-  const _NavChevronButton({required this.icon, required this.onTap});
+  const _NavChevronButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     final appColors = context.appColors;
-    return Material(
-      color: appColors.surfaceSubtle,
-      borderRadius: BorderRadius.circular(12.r),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12.r),
-        child: Container(
-          width: 36.w,
-          height: 36.w,
-          decoration: BoxDecoration(
+    return Semantics(
+      button: true,
+      label: tooltip,
+      child: Tooltip(
+        message: tooltip,
+        child: Material(
+          color: appColors.surfaceSubtle,
+          borderRadius: BorderRadius.circular(12.r),
+          child: InkWell(
+            onTap: onTap,
             borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: appColors.cardBorder, width: 0.8),
+            child: Container(
+              constraints: BoxConstraints(minWidth: 48.w, minHeight: 48.w),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(color: appColors.cardBorder, width: 0.8),
+              ),
+              child: Icon(icon, size: 20.sp, color: appColors.textPrimary),
+            ),
           ),
-          child: Icon(icon, size: 20.sp, color: appColors.textPrimary),
         ),
       ),
     );

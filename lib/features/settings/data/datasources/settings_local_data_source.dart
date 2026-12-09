@@ -179,9 +179,9 @@ class SettingsLocalDataSourceImpl implements SettingsLocalDataSource {
   @override
   Future<void> resetToGps() => SettingsLocationStore.resetToGps(_prefs);
   @override
-  int getHijriDayOffset() => (_prefs.getInt(AppConstants.hijriDayOffsetKey) ?? 0).clamp(-2, 2);
+  int getHijriDayOffset() => (_prefs.getInt(AppConstants.hijriDayOffsetKey) ?? 0).clamp(-4, 4);
   @override
-  Future<void> setHijriDayOffset(int offset) => _prefs.setInt(AppConstants.hijriDayOffsetKey, offset.clamp(-2, 2));
+  Future<void> setHijriDayOffset(int offset) => _prefs.setInt(AppConstants.hijriDayOffsetKey, offset.clamp(-4, 4));
   @override
   String getSeasonalModePreference() => _prefs.getString(AppConstants.seasonalModePrefKey) ?? 'auto';
   @override

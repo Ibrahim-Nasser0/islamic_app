@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:gap/gap.dart';
 import 'package:islamic_app/core/utils/extensions.dart';
 import 'package:islamic_app/core/utils/haptics.dart';
 import 'package:islamic_app/features/mosques/domain/entities/mosque.dart';
@@ -124,14 +126,16 @@ class _MosquesMapViewState extends State<MosquesMapView> {
             children: [
               _buildMapControlBtn(
                 icon: Icons.my_location_rounded,
+                tooltip: 'map_my_location_tooltip'.tr(),
                 onTap: () {
                   AppHaptics.light();
                   _mapController.move(userPos, 15.0);
                 },
               ),
-              SizedBox(height: 8.h),
+              Gap(8.h),
               _buildMapControlBtn(
                 icon: Icons.add_rounded,
+                tooltip: 'map_zoom_in_tooltip'.tr(),
                 onTap: () {
                   AppHaptics.light();
                   _mapController.move(
@@ -140,9 +144,10 @@ class _MosquesMapViewState extends State<MosquesMapView> {
                   );
                 },
               ),
-              SizedBox(height: 8.h),
+              Gap(8.h),
               _buildMapControlBtn(
                 icon: Icons.remove_rounded,
+                tooltip: 'map_zoom_out_tooltip'.tr(),
                 onTap: () {
                   AppHaptics.light();
                   _mapController.move(
@@ -160,26 +165,34 @@ class _MosquesMapViewState extends State<MosquesMapView> {
 
   Widget _buildMapControlBtn({
     required IconData icon,
+    required String tooltip,
     required VoidCallback onTap,
   }) {
     final theme = Theme.of(context);
     final appColors = context.appColors;
 
-    return Container(
-      width: 40.r,
-      height: 40.r,
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        shape: BoxShape.circle,
-        border: Border.all(color: appColors.cardBorder, width: 0.8),
-        boxShadow: appColors.cardShadow,
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          customBorder: const CircleBorder(),
-          child: Icon(icon, size: 20.sp, color: theme.colorScheme.primary),
+    return Semantics(
+      button: true,
+      label: tooltip,
+      child: Tooltip(
+        message: tooltip,
+        child: Container(
+          width: 48.r,
+          height: 48.r,
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            shape: BoxShape.circle,
+            border: Border.all(color: appColors.cardBorder, width: 0.8),
+            boxShadow: appColors.cardShadow,
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onTap,
+              customBorder: const CircleBorder(),
+              child: Icon(icon, size: 22.sp, color: theme.colorScheme.primary),
+            ),
+          ),
         ),
       ),
     );

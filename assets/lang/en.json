@@ -561,5 +561,17 @@
   "search_hadith_hint": "Search by Hadith number or keyword...",
   "tasbeeh_dial_semantics": "Tasbeeh counter: {count}, {target}",
   "duas_favorite_tooltip": "Toggle favorite",
-  "duas_counter_semantics": "Repetition counter: {remaining} of {total} remaining"
+  "duas_counter_semantics": "Repetition counter: {remaining} of {total} remaining",
+  "mosque_default_name": "Mosque",
+  "distance_meters": "{meters} m",
+  "distance_kilometers": "{km} km",
+  "map_my_location_tooltip": "My current location",
+  "map_zoom_in_tooltip": "Zoom in",
+  "map_zoom_out_tooltip": "Zoom out",
+  "hijri_prev_month_tooltip": "Previous month",
+  "hijri_next_month_tooltip": "Next month",
+  "hijri_year_suffix": "AH",
+  "worship_balance_ring_semantics": "Today's worship balance: {pct}%",
+  "eid_takbeer_play_tooltip": "Play Takbeerat",
+  "eid_takbeer_pause_tooltip": "Pause Takbeerat"
 }

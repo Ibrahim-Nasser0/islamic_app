@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/di/injection_container.dart';
 import '../../../core/responsive/responsive_content_frame.dart';
-import '../../../core/services/notification/audio_reminders_scheduler.dart';
 import '../../../core/utils/extensions.dart';
 import '../../../core/utils/haptics.dart';
 import '../../../core/widgets/custom_app_bar.dart';
@@ -14,8 +13,6 @@ import '../../../core/widgets/custom_bottom_sheet.dart';
 import '../../../core/widgets/custom_filter_dropdown.dart';
 import '../../../core/widgets/custom_segmented_control.dart';
 import '../../../core/widgets/custom_skeleton.dart';
-import '../../settings/data/datasources/settings_audio_store.dart';
-import '../../settings/domain/entities/audio_reminder_prefs.dart';
 import '../presentation/cubit/seasonal_cubit.dart';
 import '../presentation/cubit/seasonal_state.dart';
 import 'widgets/ramadan_audio_sheet.dart';
@@ -91,21 +88,12 @@ class _RamadanModeView extends StatelessWidget {
             tooltip: 'ramadan_audio_sheet_title'.tr(),
             onPressed: () {
               AppHaptics.light();
-              final store = sl.isRegistered<SettingsAudioStore>()
-                  ? sl<SettingsAudioStore>()
-                  : null;
+              final cubit = context.read<SeasonalCubit>();
               showCustomBottomSheet(
                 context: context,
                 child: RamadanAudioSheet(
-                  initialPrefs: store?.load() ?? const AudioReminderPrefs(),
-                  onChanged: (next) async {
-                    await store?.save(next);
-                    if (sl.isRegistered<AudioRemindersScheduler>()) {
-                      await sl<AudioRemindersScheduler>().syncSeasonalAudio(
-                        prefs: next,
-                      );
-                    }
-                  },
+                  initialPrefs: cubit.loadAudioPrefs(),
+                  onChanged: cubit.updateAudioPrefs,
                 ),
               );
             },
@@ -114,6 +102,13 @@ class _RamadanModeView extends StatelessWidget {
         ],
       ),
       body: BlocBuilder<SeasonalCubit, SeasonalState>(
+        buildWhen: (p, c) =>
+            p.isLoading != c.isLoading ||
+            p.imsakiyah != c.imsakiyah ||
+            p.todayRamadanDay != c.todayRamadanDay ||
+            p.ramadanTabIndex != c.ramadanTabIndex ||
+            p.checkedQadrIds != c.checkedQadrIds ||
+            p.resolution != c.resolution,
         builder: (context, state) {
           if (state.isLoading || state.imsakiyah.isEmpty) {
             return Padding(

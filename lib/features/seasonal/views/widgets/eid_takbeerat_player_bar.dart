@@ -25,6 +25,11 @@ class EidTakbeeratPlayerBar extends StatelessWidget {
     final appColors = context.appColors;
 
     return BlocBuilder<EidAudioCubit, EidAudioState>(
+      buildWhen: (p, c) =>
+          p.isPlaying != c.isPlaying ||
+          p.isLooping != c.isLooping ||
+          p.position != c.position ||
+          p.duration != c.duration,
       builder: (context, state) {
         final cubit = context.read<EidAudioCubit>();
         return Container(
@@ -42,28 +47,41 @@ class EidTakbeeratPlayerBar extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  InkWell(
-                    onTap: () {
-                      AppHaptics.medium();
-                      cubit.togglePlayPause();
-                    },
-                    borderRadius: BorderRadius.circular(999.r),
-                    child: Container(
-                      width: 38.w,
-                      height: 38.w,
-                      decoration: BoxDecoration(
-                        color: appColors.accentGold.withValues(alpha: 0.16),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: appColors.accentGold.withValues(alpha: 0.6),
+                  Semantics(
+                    button: true,
+                    label: (state.isPlaying
+                            ? 'eid_takbeer_pause_tooltip'
+                            : 'eid_takbeer_play_tooltip')
+                        .tr(),
+                    child: Tooltip(
+                      message: (state.isPlaying
+                              ? 'eid_takbeer_pause_tooltip'
+                              : 'eid_takbeer_play_tooltip')
+                          .tr(),
+                      child: InkWell(
+                        onTap: () {
+                          AppHaptics.medium();
+                          cubit.togglePlayPause();
+                        },
+                        borderRadius: BorderRadius.circular(999.r),
+                        child: Container(
+                          width: 48.w,
+                          height: 48.w,
+                          decoration: BoxDecoration(
+                            color: appColors.accentGold.withValues(alpha: 0.16),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: appColors.accentGold.withValues(alpha: 0.6),
+                            ),
+                          ),
+                          child: Icon(
+                            state.isPlaying
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded,
+                            color: appColors.accentGold,
+                            size: 24.sp,
+                          ),
                         ),
-                      ),
-                      child: Icon(
-                        state.isPlaying
-                            ? Icons.pause_rounded
-                            : Icons.play_arrow_rounded,
-                        color: appColors.accentGold,
-                        size: 22.sp,
                       ),
                     ),
                   ),
@@ -131,11 +149,19 @@ class EidTakbeeratPlayerBar extends StatelessWidget {
                 children: [
                   Text(
                     _fmt(state.position),
-                    style: TextStyle(fontSize: 10.sp, color: appColors.textMuted),
+                    style: TextStyle(
+                      fontSize: 10.sp,
+                      color: appColors.textMuted,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                   Text(
                     _fmt(state.duration),
-                    style: TextStyle(fontSize: 10.sp, color: appColors.textMuted),
+                    style: TextStyle(
+                      fontSize: 10.sp,
+                      color: appColors.textMuted,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ],
               ),

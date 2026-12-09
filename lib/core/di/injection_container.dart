@@ -45,6 +45,8 @@ import '../../features/mosques/data/datasources/mosques_remote_data_source.dart'
 import '../../features/mosques/data/repositories/mosques_repository_impl.dart';
 import '../../features/mosques/domain/repositories/mosques_repository.dart';
 import '../../features/mosques/presentation/cubit/mosques_cubit.dart';
+import '../../features/hijri_calendar/data/repositories/hijri_calendar_repository_impl.dart';
+import '../../features/hijri_calendar/domain/repositories/hijri_calendar_repository.dart';
 import '../../features/hijri_calendar/domain/usecases/build_hijri_month_use_case.dart';
 import '../../features/hijri_calendar/presentation/cubit/hijri_calendar_cubit.dart';
 import '../../features/duas/data/datasources/duas_local_data_source.dart';
@@ -168,9 +170,11 @@ Future<void> init() async {
   // Hijri Calendar & Duas Library
   sl.registerLazySingleton(
       () => BuildHijriMonthUseCase(calculationService: sl()));
+  sl.registerLazySingleton<HijriCalendarRepository>(
+      () => HijriCalendarRepositoryImpl(settingsDs: sl()));
   sl.registerFactory(() => HijriCalendarCubit(
         buildMonthUseCase: sl(),
-        settingsDs: sl(),
+        repository: sl(),
       ));
   sl.registerLazySingleton<DuasLocalDataSource>(
       () => DuasLocalDataSourceImpl(duasDao: sl()));

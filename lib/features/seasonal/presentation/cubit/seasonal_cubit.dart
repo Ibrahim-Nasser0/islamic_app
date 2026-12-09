@@ -2,33 +2,39 @@ import 'package:bloc/bloc.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/services/location_preference_service.dart';
-import '../../../settings/data/datasources/settings_local_data_source.dart';
+import '../../../settings/domain/entities/audio_reminder_prefs.dart';
 import '../../domain/entities/seasonal_entities.dart';
+import '../../domain/repositories/seasonal_repository.dart';
 import '../../domain/services/ramadan_imsakiyah_service.dart';
 import '../../domain/services/seasonal_mode_service.dart';
 import 'seasonal_state.dart';
 
 class SeasonalCubit extends Cubit<SeasonalState> {
-  final SettingsLocalDataSource? _settingsDs;
+  final SeasonalRepository? _repository;
   final SeasonalModeService _modeService;
   final RamadanImsakiyahService _imsakiyahService;
 
   SeasonalCubit({
-    SettingsLocalDataSource? settingsDs,
+    SeasonalRepository? repository,
     SeasonalModeService modeService = const SeasonalModeService(),
     RamadanImsakiyahService? imsakiyahService,
-  })  : _settingsDs = settingsDs,
+  })  : _repository = repository,
         _modeService = modeService,
         _imsakiyahService = imsakiyahService ?? RamadanImsakiyahService(),
         super(const SeasonalState());
 
   Future<void> refresh({DateTime? now}) async {
     try {
-      final offset = _settingsDs?.getHijriDayOffset() ?? 0;
-      final pref = SeasonalModePreference.fromKey(
-        _settingsDs?.getSeasonalModePreference() ?? 'auto',
+      final prefs = _repository?.loadPreferences().fold(
+        (failure) {
+          debugPrint('[SeasonalCubit] Prefs read failed: ${failure.message}');
+          return null;
+        },
+        (snap) => snap,
       );
-      final imsakMin = _settingsDs?.getImsakOffsetMinutes() ?? 10;
+      final offset = prefs?.hijriDayOffset ?? 0;
+      final pref = prefs?.preference ?? SeasonalModePreference.auto;
+      final imsakMin = prefs?.imsakOffsetMinutes ?? 10;
       final ref = now ?? DateTime.now();
       final res = _modeService.resolve(
         now: ref,
@@ -73,13 +79,39 @@ class SeasonalCubit extends Cubit<SeasonalState> {
   }
 
   Future<void> setPreference(SeasonalModePreference pref) async {
-    await _settingsDs?.setSeasonalModePreference(pref.key);
+    final res = await _repository?.setPreference(pref);
+    res?.fold(
+      (f) => debugPrint('[SeasonalCubit] setPreference failed: ${f.message}'),
+      (_) {},
+    );
     await refresh();
   }
 
   Future<void> setImsakOffsetMinutes(int minutes) async {
-    await _settingsDs?.setImsakOffsetMinutes(minutes);
+    final res = await _repository?.setImsakOffsetMinutes(minutes);
+    res?.fold(
+      (f) => debugPrint('[SeasonalCubit] setImsakOffset failed: ${f.message}'),
+      (_) {},
+    );
     await refresh();
+  }
+
+  AudioReminderPrefs loadAudioPrefs() =>
+      _repository?.loadAudioPrefs().fold(
+        (f) {
+          debugPrint('[SeasonalCubit] loadAudioPrefs failed: ${f.message}');
+          return const AudioReminderPrefs();
+        },
+        (p) => p,
+      ) ??
+      const AudioReminderPrefs();
+
+  Future<void> updateAudioPrefs(AudioReminderPrefs next) async {
+    final res = await _repository?.saveAndSyncAudioPrefs(next);
+    res?.fold(
+      (f) => debugPrint('[SeasonalCubit] updateAudioPrefs failed: ${f.message}'),
+      (_) {},
+    );
   }
 
   void selectRamadanTab(int index) {

@@ -7,6 +7,7 @@ import 'package:islamic_app/core/di/injection_container.dart' as di;
 import 'package:islamic_app/core/services/notification/salawat_schedule_calculator.dart';
 import 'package:islamic_app/core/theme/app_theme.dart';
 import 'package:islamic_app/features/seasonal/domain/entities/seasonal_entities.dart';
+import 'package:islamic_app/features/seasonal/data/repositories/seasonal_repository_impl.dart';
 import 'package:islamic_app/features/seasonal/domain/services/ramadan_imsakiyah_service.dart';
 import 'package:islamic_app/features/seasonal/domain/services/seasonal_mode_service.dart';
 import 'package:islamic_app/features/seasonal/presentation/cubit/eid_audio_cubit.dart';
@@ -110,7 +111,7 @@ void main() {
       final settingsDs = SettingsLocalDataSourceImpl(prefs);
       di.sl.registerLazySingleton<SettingsLocalDataSource>(() => settingsDs);
       di.sl.registerFactory(() => SeasonalCubit(
-            settingsDs: settingsDs,
+            repository: SeasonalRepositoryImpl(settingsDs: settingsDs),
             modeService: const SeasonalModeService(),
             imsakiyahService: RamadanImsakiyahService(),
           ));

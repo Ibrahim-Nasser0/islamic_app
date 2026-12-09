@@ -1,5 +1,7 @@
 import 'package:get_it/get_it.dart';
 
+import '../../features/seasonal/data/repositories/seasonal_repository_impl.dart';
+import '../../features/seasonal/domain/repositories/seasonal_repository.dart';
 import '../../features/seasonal/domain/services/ramadan_imsakiyah_service.dart';
 import '../../features/seasonal/domain/services/seasonal_mode_service.dart';
 import '../../features/seasonal/presentation/cubit/eid_audio_cubit.dart';
@@ -28,9 +30,16 @@ void registerPlan4Dependencies(GetIt sl) {
   sl.registerLazySingleton(
     () => RamadanImsakiyahService(calculationService: sl()),
   );
+  sl.registerLazySingleton<SeasonalRepository>(
+    () => SeasonalRepositoryImpl(
+      settingsDs: sl(),
+      audioStore: sl(),
+      audioScheduler: sl(),
+    ),
+  );
   sl.registerLazySingleton(
     () => SeasonalCubit(
-      settingsDs: sl(),
+      repository: sl(),
       modeService: sl(),
       imsakiyahService: sl(),
     ),

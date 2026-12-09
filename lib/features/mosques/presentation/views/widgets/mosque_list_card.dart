@@ -78,7 +78,9 @@ class MosqueListCard extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              mosque.name,
+                              mosque.name.isNotEmpty
+                                  ? mosque.name
+                                  : 'mosque_default_name'.tr(),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.titleSmall?.copyWith(
@@ -119,15 +121,23 @@ class MosqueListCard extends StatelessWidget {
                         ),
                       ),
                       Gap(6.h),
-                      Row(
+                      Wrap(
+                        spacing: 8.w,
+                        runSpacing: 4.h,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           _buildSubPill(
                             context,
                             icon: Icons.place_outlined,
-                            text: mosque.formattedDistance,
+                            text: mosque.distanceBreakdown.isMeters
+                                ? 'distance_meters'.tr(
+                                    namedArgs: {'meters': mosque.distanceBreakdown.value},
+                                  )
+                                : 'distance_kilometers'.tr(
+                                    namedArgs: {'km': mosque.distanceBreakdown.value},
+                                  ),
                             color: theme.colorScheme.primary,
                           ),
-                          Gap(8.w),
                           _buildSubPill(
                             context,
                             icon: Icons.directions_walk_rounded,
@@ -166,22 +176,24 @@ class MosqueListCard extends StatelessWidget {
     required IconData icon,
     required String text,
     required Color color,
-  }) {
-    final theme = Theme.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 12.sp, color: color),
-        Gap(3.w),
-        Text(
-          text,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: theme.colorScheme.onSurface,
-            fontSize: 10.sp,
-            fontWeight: FontWeight.w500,
+  }) =>
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12.sp, color: color),
+          Gap(3.w),
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurface,
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w500,
+                  ),
+            ),
           ),
-        ),
-      ],
-    );
-  }
+        ],
+      );
 }

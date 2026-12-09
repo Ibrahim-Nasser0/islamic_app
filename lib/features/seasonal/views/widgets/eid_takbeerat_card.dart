@@ -111,6 +111,7 @@ class EidTakbeeratCard extends StatelessWidget {
               if (count > 0) ...[
                 Gap(8.w),
                 IconButton(
+                  tooltip: 'reset_tooltip'.tr(),
                   onPressed: () {
                     AppHaptics.light();
                     onReset();

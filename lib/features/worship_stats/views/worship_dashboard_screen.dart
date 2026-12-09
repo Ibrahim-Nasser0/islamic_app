@@ -40,6 +40,10 @@ class _WorshipDashboardView extends StatelessWidget {
         showSettingsButton: false,
       ),
       body: BlocBuilder<WorshipStatsCubit, WorshipStatsState>(
+        buildWhen: (p, c) =>
+            p.isLoading != c.isLoading ||
+            p.windowDays != c.windowDays ||
+            p.summary != c.summary,
         builder: (context, state) {
           if (state.isLoading) {
             return Padding(
@@ -49,8 +53,6 @@ class _WorshipDashboardView extends StatelessWidget {
           }
 
           final cubit = context.read<WorshipStatsCubit>();
-          final selectedSegment = state.windowDays == 7 ? 0 : 1;
-
           final balanceCard = WorshipTodayBalanceCard(summary: state.summary);
           final breakdownCard = WorshipPrayerBreakdownCard(
             summary: state.summary,
@@ -70,13 +72,16 @@ class _WorshipDashboardView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      CustomSegmentedControl(
-                        options: [
-                          'worship_window_weekly'.tr(),
-                          'worship_window_monthly'.tr(),
-                        ],
-                        selectedIndex: selectedSegment,
-                        onValueChanged: cubit.switchWindow,
+                      BlocSelector<WorshipStatsCubit, WorshipStatsState, int>(
+                        selector: (s) => s.windowDays == 7 ? 0 : 1,
+                        builder: (_, selectedSegment) => CustomSegmentedControl(
+                          options: [
+                            'worship_window_weekly'.tr(),
+                            'worship_window_monthly'.tr(),
+                          ],
+                          selectedIndex: selectedSegment,
+                          onValueChanged: cubit.switchWindow,
+                        ),
                       ),
                       Gap(14.h),
                       if (isWide)
