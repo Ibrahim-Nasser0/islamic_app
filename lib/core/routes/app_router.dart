@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'routes.dart';
 import '../../features/splash/splash_screen.dart';
 import '../../features/home/views/home_screen.dart';

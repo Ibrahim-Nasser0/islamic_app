@@ -1,5 +1,5 @@
 import 'package:adhan/adhan.dart' as adhan;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../domain/entities/daily_prayer_schedule.dart';
 import '../../domain/entities/prayer_time_entry.dart';
@@ -88,9 +88,7 @@ class PrayerCalculationService {
           : (isPast ? PrayerEntryStatus.past : PrayerEntryStatus.upcoming);
 
       final diff = p.$4.difference(now);
-      final remText = isNext
-          ? 'باقي ${_formatDuration(diff)}'
-          : (isPast ? 'أُقيمت' : 'قادمة');
+      final remText = isNext && !diff.isNegative ? _formatDuration(diff) : '';
 
       entries.add(PrayerTimeEntry(
         type: p.$1,

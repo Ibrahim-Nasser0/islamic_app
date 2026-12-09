@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 /// Application Typography
 /// Centralized text style definitions using locally bundled Cairo and Amiri fonts.

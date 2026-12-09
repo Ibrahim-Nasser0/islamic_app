@@ -5,7 +5,7 @@ import 'package:islamic_app/core/utils/extensions.dart';
 import 'package:islamic_app/core/utils/haptics.dart';
 import 'package:islamic_app/core/widgets/custom_bottom_sheet.dart';
 import 'package:islamic_app/core/widgets/custom_switcher_tile.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 
 import '../../../domain/entities/audio_reminder_prefs.dart';

@@ -8,7 +8,7 @@ import 'package:islamic_app/core/utils/extensions.dart';
 import 'package:islamic_app/core/utils/haptics.dart';
 import 'package:islamic_app/core/widgets/animations/button_animation.dart';
 import 'package:islamic_app/features/settings/data/datasources/settings_local_data_source.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import 'segmented_circular_progress_painter.dart';
 

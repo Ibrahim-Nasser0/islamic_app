@@ -16,7 +16,8 @@ import 'package:islamic_app/features/worship_stats/domain/repositories/worship_s
 import 'package:islamic_app/features/worship_stats/presentation/cubit/worship_checkin_cubit.dart';
 import 'package:islamic_app/features/worship_stats/presentation/cubit/worship_stats_cubit.dart';
 import 'package:islamic_app/features/worship_stats/views/worship_dashboard_screen.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/home_layout_fakes.dart';

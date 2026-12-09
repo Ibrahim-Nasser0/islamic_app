@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -178,17 +179,15 @@ class MyApp extends StatelessWidget {
                 supportedLocales: context.supportedLocales,
                 locale: context.locale,
                 builder: (context, child) {
-                  // Clamp textScaler to [0.90, 1.25] for layout safety
                   final mediaData = MediaQuery.of(context);
-                  final clampedScaler = mediaData.textScaler.clamp(
-                    minScaleFactor: 0.90,
-                    maxScaleFactor: 1.25,
-                  );
                   return MediaQuery(
-                    data: mediaData.copyWith(textScaler: clampedScaler),
-                    child: AppUnfocus(
-                      child: child ?? const SizedBox.shrink(),
+                    data: mediaData.copyWith(
+                      textScaler: mediaData.textScaler.clamp(
+                        minScaleFactor: 0.90,
+                        maxScaleFactor: 1.25,
+                      ),
                     ),
+                    child: AppUnfocus(child: child ?? const SizedBox.shrink()),
                   );
                 },
               );

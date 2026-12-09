@@ -1,6 +1,6 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../core/utils/haptics.dart';
 import '../../presentation/models/time_of_day_atmosphere.dart';
@@ -55,13 +55,10 @@ class HeroCardMetaBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (isRefreshingLocation)
-                SizedBox(
-                  width: 12.sp,
-                  height: 12.sp,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 1.6,
-                    color: atmosphere.accentColor,
-                  ),
+                Icon(
+                  Icons.hourglass_top_rounded,
+                  size: 13.sp,
+                  color: atmosphere.accentColor,
                 )
               else
                 Icon(
@@ -71,7 +68,7 @@ class HeroCardMetaBar extends StatelessWidget {
                   size: 13.5.sp,
                   color: atmosphere.accentColor,
                 ),
-              SizedBox(width: 5.w),
+              Gap(5.w),
               Flexible(
                 child: Text(
                   location,
@@ -85,7 +82,7 @@ class HeroCardMetaBar extends StatelessWidget {
                 ),
               ),
               if (!isRefreshingLocation) ...[
-                SizedBox(width: 4.w),
+                Gap(4.w),
                 Icon(
                   Icons.sync_rounded,
                   size: 11.5.sp,

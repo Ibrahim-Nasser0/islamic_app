@@ -16,7 +16,8 @@ import 'package:islamic_app/features/hadith/domain/repositories/hadith_repositor
 import 'package:islamic_app/features/hadith/presentation/cubit/daily_hadith_cubit.dart';
 import 'package:islamic_app/features/hadith/views/widgets/hadith_strength_meter_card.dart';
 import 'package:islamic_app/features/home/views/widgets/daily_hadith_highlight_card.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/home_layout_fakes.dart';

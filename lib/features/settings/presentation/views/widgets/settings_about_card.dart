@@ -9,7 +9,7 @@ import 'package:islamic_app/core/utils/haptics.dart';
 import 'package:islamic_app/core/widgets/custom_bottom_sheet.dart';
 import 'package:islamic_app/features/settings/presentation/views/widgets/audio_credits_sheet.dart';
 import 'package:islamic_app/features/settings/presentation/views/widgets/settings_icon_badge.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 
 

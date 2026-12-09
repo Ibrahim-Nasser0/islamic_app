@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../../presentation/models/time_of_day_atmosphere.dart';
 
 /// Vector CustomPainter depicting the Kaaba, Masjid Al-Haram arches & minarets,

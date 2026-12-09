@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:islamic_app/features/onboarding/presentation/views/widgets/on_boarding_body.dart';
 
 class OnBoardingView extends StatelessWidget {

@@ -7,7 +7,8 @@ import 'package:islamic_app/features/tasbeeh/data/datasources/tasbeeh_local_data
 import 'package:islamic_app/features/tasbeeh/domain/entities/tasbeeh_feedback_mode.dart';
 import 'package:islamic_app/features/tasbeeh/presentation/cubit/tasbeeh_cubit.dart';
 import 'package:islamic_app/features/tasbeeh/views/tasbeeh_screen.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/home_layout_fakes.dart';

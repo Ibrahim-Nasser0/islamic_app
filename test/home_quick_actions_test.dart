@@ -6,7 +6,8 @@ import 'package:islamic_app/core/routes/routes.dart';
 import 'package:islamic_app/core/theme/app_theme.dart';
 import 'package:islamic_app/core/widgets/custom_app_bar.dart';
 import 'package:islamic_app/features/home/views/widgets/home_quick_actions_bar.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/home_layout_fakes.dart';

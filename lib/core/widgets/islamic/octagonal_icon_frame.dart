@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../../utils/extensions.dart';
 
 /// Octagonal double-diamond emblem crest mirroring the Celestial Sanctuary brand.

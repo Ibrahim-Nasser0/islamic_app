@@ -5,7 +5,7 @@ import 'package:gap/gap.dart';
 import 'package:islamic_app/core/utils/extensions.dart';
 import 'package:islamic_app/core/widgets/custom_button.dart';
 import 'package:islamic_app/features/mosques/domain/entities/mosque.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import 'mosque_list_card.dart';
 

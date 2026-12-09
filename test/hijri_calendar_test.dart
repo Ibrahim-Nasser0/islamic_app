@@ -10,7 +10,8 @@ import 'package:islamic_app/features/home/data/datasources/hijri_date_helper.dar
 import 'package:islamic_app/features/home/data/datasources/hijri_occasions_catalog.dart';
 import 'package:islamic_app/features/home/data/datasources/prayer_calculation_service.dart';
 import 'package:islamic_app/features/settings/data/datasources/settings_local_data_source.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/home_layout_fakes.dart';

@@ -7,7 +7,7 @@ import 'package:islamic_app/core/utils/haptics.dart';
 import 'package:islamic_app/core/widgets/animations/button_animation.dart';
 import 'package:islamic_app/core/widgets/custom_button.dart';
 import 'package:islamic_app/features/mosques/domain/entities/mosque.dart' show Mosque;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 
 

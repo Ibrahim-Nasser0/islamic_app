@@ -15,7 +15,8 @@ import 'package:islamic_app/features/duas/domain/entities/dua_item.dart';
 import 'package:islamic_app/features/duas/domain/repositories/duas_repository.dart';
 import 'package:islamic_app/features/duas/presentation/cubit/duas_cubit.dart';
 import 'package:islamic_app/features/duas/views/duas_screen.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/home_layout_fakes.dart';

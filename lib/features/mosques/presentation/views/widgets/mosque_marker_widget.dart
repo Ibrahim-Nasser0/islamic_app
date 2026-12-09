@@ -2,7 +2,7 @@ import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:islamic_app/core/utils/extensions.dart';
 import 'package:islamic_app/features/mosques/domain/entities/mosque.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 
 class MosqueMarkerWidget extends StatelessWidget {

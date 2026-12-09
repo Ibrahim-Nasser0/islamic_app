@@ -4,7 +4,7 @@ import 'package:gap/gap.dart';
 import 'package:islamic_app/core/utils/extensions.dart';
 import 'package:islamic_app/core/utils/haptics.dart';
 import 'package:islamic_app/core/widgets/custom_bottom_sheet.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import 'location_selector_sheet.dart';
 import 'settings_icon_badge.dart';

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api/api_interceptors.dart';
 import '../config/app_config.dart';
+import 'injection_wave1_module.dart';
 import 'injection_worship_module.dart';
 import '../database/app_database.dart';
 import '../database/daos/azkar_dao.dart';
@@ -25,12 +26,6 @@ import '../../features/home/data/datasources/prayer_calculation_service.dart';
 import '../../features/home/data/repositories/prayer_repository_impl.dart';
 import '../../features/home/domain/repositories/prayer_repository.dart';
 import '../../features/home/presentation/cubit/prayer_times_cubit.dart';
-import '../../features/qibla/presentation/cubit/qibla_cubit.dart';
-import '../../features/quran/data/datasources/quran_local_data_source.dart';
-import '../../features/quran/data/repositories/quran_repository_impl.dart';
-import '../../features/quran/domain/repositories/quran_repository.dart';
-import '../../features/quran/presentation/cubit/daily_wird_cubit.dart';
-import '../../features/quran/presentation/cubit/quran_cubit.dart';
 import '../../features/azkar/data/datasources/azkar_local_data_source.dart';
 import '../../features/azkar/data/repositories/azkar_repository_impl.dart';
 import '../../features/azkar/domain/repositories/azkar_repository.dart';
@@ -118,14 +113,7 @@ Future<void> init() async {
   sl.registerFactory(
     () => PrayerTimesCubit(sl(), alarmScheduler: sl(), settingsDs: sl()),
   );
-  sl.registerFactory(() => QiblaCubit(sl()));
-
-  // Quran Feature
-  sl.registerLazySingleton<QuranLocalDataSource>(
-      () => QuranLocalDataSourceImpl(quranDao: sl()));
-  sl.registerLazySingleton<QuranRepository>(() => QuranRepositoryImpl(localDataSource: sl()));
-  sl.registerFactory(() => QuranCubit(repository: sl()));
-  sl.registerLazySingleton(() => DailyWirdCubit(settingsDs: sl()));
+  registerWave1Module(sl);
 
   // Azkar Feature
   sl.registerLazySingleton<AzkarLocalDataSource>(

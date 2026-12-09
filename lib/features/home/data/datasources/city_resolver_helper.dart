@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:flutter/foundation.dart';
 import 'package:geocoding/geocoding.dart';
 
 /// Helper responsible for resolving city names accurately both offline & online.
@@ -87,8 +88,9 @@ class CityResolverHelper {
           return (nameAr: titleAr, nameEn: titleEn);
         }
       }
-    } catch (_) {
-      // Fall back below if offline or geocoder unavailable
+    } catch (e) {
+      // Offline / geocoder unavailable fallback to local major-cities table
+      debugPrint('[CityResolverHelper] Geocoding fallback triggered: $e');
     }
 
     if (nearest.distanceKm <= 220.0) {

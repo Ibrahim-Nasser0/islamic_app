@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 /// Explicit one-shot staggered entrance animation for Home sections.
 /// Respects system reduced-motion preferences and disposes tickers cleanly.
@@ -21,6 +21,7 @@ class _HomeStaggeredEntryState extends State<HomeStaggeredEntry>
   late final AnimationController _controller;
   late final Animation<double> _opacity;
   late final Animation<Offset> _slide;
+  bool _hasStarted = false;
 
   @override
   void initState() {
@@ -40,7 +41,15 @@ class _HomeStaggeredEntryState extends State<HomeStaggeredEntry>
       begin: const Offset(0, 0.04),
       end: Offset.zero,
     ).animate(curve);
-    _controller.forward();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_hasStarted && !MediaQuery.disableAnimationsOf(context)) {
+      _hasStarted = true;
+      _controller.forward();
+    }
   }
 
   @override
@@ -59,7 +68,7 @@ class _HomeStaggeredEntryState extends State<HomeStaggeredEntry>
   }
 }
 
-/// Subtle slow breathing motion for focal medallions.
+/// Subtle slow breathing motion for focal medallions with zero background ticker when disabled.
 class SanctuaryBreathingPulse extends StatefulWidget {
   final Widget child;
   const SanctuaryBreathingPulse({super.key, required this.child});
@@ -80,10 +89,20 @@ class _SanctuaryBreathingPulseState extends State<SanctuaryBreathingPulse>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2800),
-    )..repeat(reverse: true);
+    );
     _scale = Tween<double>(begin: 0.95, end: 1.05).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      if (_controller.isAnimating) _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    }
   }
 
   @override
@@ -115,9 +134,10 @@ class _TactilePressScaleState extends State<TactilePressScale> {
 
   @override
   Widget build(BuildContext context) {
+    final disabled = MediaQuery.disableAnimationsOf(context);
     return AnimatedScale(
-      scale: _pressed ? 0.96 : 1.0,
-      duration: const Duration(milliseconds: 110),
+      scale: (!disabled && _pressed) ? 0.96 : 1.0,
+      duration: disabled ? Duration.zero : const Duration(milliseconds: 110),
       curve: Curves.easeOutCubic,
       child: widget.builder(
         context,

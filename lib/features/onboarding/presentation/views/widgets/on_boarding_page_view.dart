@@ -10,7 +10,7 @@ import 'package:islamic_app/core/utils/constants.dart';
 import 'package:islamic_app/core/utils/extensions.dart';
 import 'package:islamic_app/core/utils/haptics.dart';
 import 'package:islamic_app/features/settings/data/datasources/settings_local_data_source.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../models/page_view_item_model.dart';
 import 'onboarding_nav_bar.dart';

@@ -18,7 +18,8 @@ import 'package:islamic_app/features/settings/data/datasources/settings_local_da
 import 'package:islamic_app/features/settings/domain/entities/audio_reminder_prefs.dart';
 import 'package:islamic_app/features/settings/presentation/views/widgets/pre_prayer_config_row.dart';
 import 'package:islamic_app/features/settings/presentation/views/widgets/settings_salawat_card.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/home_layout_fakes.dart';

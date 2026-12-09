@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:islamic_app/core/theme/theme_cubit.dart';
 import 'package:islamic_app/core/utils/extensions.dart';
 import 'package:islamic_app/core/widgets/custom_switcher_tile.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 
 

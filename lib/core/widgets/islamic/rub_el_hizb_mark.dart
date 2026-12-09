@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 /// Vector painter rendering the classic 8-pointed Rub el-Hizb Islamic star.
 class RubElHizbMark extends StatelessWidget {

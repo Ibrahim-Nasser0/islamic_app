@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/responsive/responsive_content_frame.dart';
@@ -65,9 +65,9 @@ class _HomePrayerContent extends StatefulWidget {
 
 class _HomePrayerContentState extends State<_HomePrayerContent> {
   final ScrollController _scrollController = ScrollController();
+  final ValueNotifier<bool> _showPinnedHero = ValueNotifier<bool>(false);
   final GlobalKey _heroCardKey = GlobalKey();
   final GlobalKey _viewportKey = GlobalKey();
-  bool _showPinnedHero = false;
   double? _heroHideOffset;
 
   @override
@@ -81,6 +81,7 @@ class _HomePrayerContentState extends State<_HomePrayerContent> {
   void dispose() {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    _showPinnedHero.dispose();
     super.dispose();
   }
 
@@ -88,7 +89,10 @@ class _HomePrayerContentState extends State<_HomePrayerContent> {
     if (!mounted) return;
     final heroBox = _heroCardKey.currentContext?.findRenderObject();
     final viewBox = _viewportKey.currentContext?.findRenderObject();
-    if (heroBox is RenderBox && heroBox.attached && viewBox != null && _scrollController.hasClients) {
+    if (heroBox is RenderBox &&
+        heroBox.attached &&
+        viewBox != null &&
+        _scrollController.hasClients) {
       final bottomY = heroBox
           .localToGlobal(Offset(0, heroBox.size.height), ancestor: viewBox)
           .dy;
@@ -104,8 +108,8 @@ class _HomePrayerContentState extends State<_HomePrayerContent> {
     }
     final threshold = _heroHideOffset ?? 210.0;
     final shouldPin = _scrollController.offset >= threshold;
-    if (shouldPin != _showPinnedHero) {
-      setState(() => _showPinnedHero = shouldPin);
+    if (shouldPin != _showPinnedHero.value) {
+      _showPinnedHero.value = shouldPin;
     }
   }
 
@@ -153,28 +157,35 @@ class _HomePrayerContentState extends State<_HomePrayerContent> {
             left: 0,
             right: 0,
             child: ResponsiveContentFrame(
-              child: BlocBuilder<PrayerTimesCubit, PrayerTimesState>(
-                builder: (context, state) {
-                  if (state is! PrayerTimesLoaded) {
-                    return const SizedBox.shrink();
-                  }
-                  final schedule = state.schedule;
-                  final lang = context.locale.languageCode;
-                  final isAr = lang == 'ar';
-                  return CompactPinnedHeroCard(
-                    visible: _showPinnedHero,
-                    location: schedule.getLocalizedLocation(lang),
-                    nextPrayerName:
-                        isAr ? schedule.nextPrayer.nameAr : schedule.nextPrayer.nameEn,
-                    nextPrayerTime:
-                        DateFormat('hh:mm a', lang).format(schedule.nextPrayer.time),
-                    remainingTime: state.formattedRemainingTime,
-                    intervalProgress: state.intervalProgress,
-                    isManualLocation: state.isManualLocation,
-                    onLocationTap: () => handleHomeLocationTap(context),
-                    onTapToTop: _scrollToTop,
-                  );
-                },
+              child: ValueListenableBuilder<bool>(
+                valueListenable: _showPinnedHero,
+                builder: (context, visible, _) =>
+                    BlocBuilder<PrayerTimesCubit, PrayerTimesState>(
+                  buildWhen: (prev, curr) =>
+                      visible || prev.runtimeType != curr.runtimeType,
+                  builder: (context, state) {
+                    if (state is! PrayerTimesLoaded) {
+                      return const SizedBox.shrink();
+                    }
+                    final schedule = state.schedule;
+                    final lang = context.locale.languageCode;
+                    final isAr = lang == 'ar';
+                    return CompactPinnedHeroCard(
+                      visible: visible,
+                      location: schedule.getLocalizedLocation(lang),
+                      nextPrayerName: isAr
+                          ? schedule.nextPrayer.nameAr
+                          : schedule.nextPrayer.nameEn,
+                      nextPrayerTime: DateFormat('hh:mm a', lang)
+                          .format(schedule.nextPrayer.time),
+                      remainingTime: state.formattedRemainingTime,
+                      intervalProgress: state.intervalProgress,
+                      isManualLocation: state.isManualLocation,
+                      onLocationTap: () => handleHomeLocationTap(context),
+                      onTapToTop: _scrollToTop,
+                    );
+                  },
+                ),
               ),
             ),
           ),

@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:quran/quran.dart' as quran;
 
 import '../../../../core/theme/typography.dart';
@@ -56,13 +56,18 @@ class SurahHeaderBanner extends StatelessWidget {
                     children: [
                       RubElHizbMark(size: 14.w, color: appColors.accentGold),
                       Gap(10.w),
-                      Text(
-                        'سُورَةُ $surahName',
-                        textAlign: TextAlign.center,
-                        style: AppTypography.quranAyah.copyWith(
-                          fontSize: 22.sp,
-                          fontWeight: FontWeight.bold,
-                          color: appColors.accentGold,
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'surah_header_title'.tr(namedArgs: {'name': surahName}),
+                            textAlign: TextAlign.center,
+                            style: AppTypography.quranAyah.copyWith(
+                              fontSize: 22.sp,
+                              fontWeight: FontWeight.bold,
+                              color: appColors.accentGold,
+                            ),
+                          ),
                         ),
                       ),
                       Gap(10.w),

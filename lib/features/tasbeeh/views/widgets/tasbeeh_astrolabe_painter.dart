@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 /// Custom GPU painter rendering an astrolabe brass track, radial notches,
 /// luminous sweep arc, and an orbiting prayer bead at the active progress head.

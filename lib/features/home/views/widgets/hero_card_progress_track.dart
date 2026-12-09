@@ -1,6 +1,6 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../presentation/models/time_of_day_atmosphere.dart';
 
@@ -62,9 +62,12 @@ class HeroCardProgressTrack extends StatelessWidget {
           builder: (context, constraints) {
             final width = constraints.maxWidth;
             final beadSize = 9.r;
+            final disableAnimations = MediaQuery.disableAnimationsOf(context);
             return TweenAnimationBuilder<double>(
-              tween: Tween<double>(begin: 0, end: clamped),
-              duration: const Duration(milliseconds: 420),
+              tween: Tween<double>(end: clamped),
+              duration: disableAnimations
+                  ? Duration.zero
+                  : const Duration(milliseconds: 420),
               curve: Curves.easeOutCubic,
               builder: (context, animVal, _) {
                 final fillWidth = (width * animVal).clamp(6.0, width);

@@ -2,8 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:bloc/bloc.dart';
+import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:islamic_app/core/errors/failure.dart';
 import 'package:islamic_app/core/services/native/permission_readiness_cubit.dart';
 import 'package:islamic_app/core/services/native/permission_readiness_state.dart';
 import 'package:islamic_app/features/azkar/data/datasources/azkar_local_data_source.dart';
@@ -26,7 +28,7 @@ class FileJsonAssetLoader extends AssetLoader {
 
 class FakePrayerRepository implements PrayerRepository {
   @override
-  Future<DailyPrayerSchedule> getDailyPrayerSchedule({
+  Future<Either<Failure, DailyPrayerSchedule>> getDailyPrayerSchedule({
     double? latitude,
     double? longitude,
     String? nameAr,
@@ -83,7 +85,7 @@ class FakePrayerRepository implements PrayerRepository {
       ),
     ];
 
-    return DailyPrayerSchedule(
+    return Right(DailyPrayerSchedule(
       prayers: prayers,
       currentPrayer: prayers[1],
       nextPrayer: prayers[2],
@@ -95,20 +97,20 @@ class FakePrayerRepository implements PrayerRepository {
       date: DateTime(2026, 11, 25),
       latitude: 30.0444,
       longitude: 31.2357,
-    );
+    ));
   }
 
   @override
-  Future<LocationAcquireResult> detectCurrentLocation({
+  Future<Either<Failure, LocationAcquireResult>> detectCurrentLocation({
     bool requestPermission = true,
   }) async =>
-      (
+      const Right((
         latitude: 30.0444,
         longitude: 31.2357,
         nameAr: 'القاهرة، مصر (موقع طويل للاختبار)',
         nameEn: 'Cairo, Egypt (Long Location Name)',
         status: LocationAcquireStatus.gpsSuccess,
-      );
+      ));
 }
 
 class FakeAzkarLocalDataSource implements AzkarLocalDataSource {

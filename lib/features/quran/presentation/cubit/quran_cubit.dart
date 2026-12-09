@@ -1,59 +1,97 @@
 import 'package:bloc/bloc.dart';
+import 'package:flutter/foundation.dart';
 import 'package:quran/quran.dart' as quran;
 
 import '../../../../core/utils/haptics.dart';
 import '../../domain/entities/quran_bookmark.dart';
+import '../../domain/entities/surah_info.dart';
 import '../../domain/repositories/quran_repository.dart';
 import 'quran_state.dart';
 
-/// Cubit managing Quran index navigation, search, bookmarks, and reader preferences
+/// Cubit managing Quran index navigation, search, bookmarks, and reader preferences.
 class QuranCubit extends Cubit<QuranState> {
   final QuranRepository repository;
 
-  QuranCubit({required this.repository}) : super(const QuranState()) {
-    loadQuranData();
+  QuranCubit({
+    required this.repository,
+    bool autoLoad = true,
+  }) : super(const QuranState()) {
+    if (autoLoad) {
+      loadQuranData();
+    }
   }
 
   Future<void> loadQuranData() async {
-    emit(state.copyWith(isLoading: true));
-    final surahs = repository.getSurahs();
-    final ajzaa = repository.getAjzaa();
-    final lastRead = await repository.getLastRead();
-    final bookmarks = await repository.getBookmarks();
-    final fontSize = await repository.getFontSize();
+    emit(state.copyWith(isLoading: true, clearError: true));
+    try {
+      final surahs = repository.getSurahs();
+      final ajzaa = repository.getAjzaa();
+      final lastReadRes = await repository.getLastRead();
+      final bookmarksRes = await repository.getBookmarks();
+      final fontSizeRes = await repository.getFontSize();
 
-    emit(state.copyWith(
-      surahs: surahs,
-      filteredSurahs: surahs,
-      ajzaa: ajzaa,
-      lastRead: lastRead,
-      bookmarks: bookmarks,
-      fontSize: fontSize,
-      isLoading: false,
-    ));
+      if (isClosed) return;
+
+      String? errorKey;
+      final lastRead = lastReadRes.fold(
+        (f) {
+          errorKey ??= 'quran_load_error';
+          debugPrint('[QuranCubit] getLastRead failed: ${f.message}');
+          return state.lastRead;
+        },
+        (v) => v,
+      );
+      final bookmarks = bookmarksRes.fold(
+        (f) {
+          errorKey ??= 'quran_load_error';
+          debugPrint('[QuranCubit] getBookmarks failed: ${f.message}');
+          return state.bookmarks;
+        },
+        (v) => v,
+      );
+      final fontSize = fontSizeRes.fold(
+        (f) {
+          debugPrint('[QuranCubit] getFontSize failed: ${f.message}');
+          return state.fontSize;
+        },
+        (v) => v,
+      );
+
+      final filtered = _applyFilter(surahs, state.searchQuery);
+      emit(
+        state.copyWith(
+          surahs: surahs,
+          filteredSurahs: filtered,
+          ajzaa: ajzaa,
+          lastRead: lastRead,
+          bookmarks: bookmarks,
+          fontSize: fontSize,
+          isLoading: false,
+          errorMessage: errorKey,
+        ),
+      );
+    } catch (e, stackTrace) {
+      debugPrint('[QuranCubit] loadQuranData unexpected error: $e\n$stackTrace');
+      if (!isClosed) {
+        emit(state.copyWith(isLoading: false, errorMessage: 'quran_load_error'));
+      }
+    }
   }
 
   void search(String query) {
-    final cleanQuery = query.trim().toLowerCase();
-    if (cleanQuery.isEmpty) {
-      emit(state.copyWith(
-        searchQuery: '',
-        filteredSurahs: state.surahs,
-      ));
-      return;
-    }
+    final filtered = _applyFilter(state.surahs, query);
+    emit(state.copyWith(searchQuery: query, filteredSurahs: filtered));
+  }
 
-    final filtered = state.surahs.where((s) {
+  static List<SurahInfo> _applyFilter(List<SurahInfo> items, String query) {
+    final cleanQuery = query.trim().toLowerCase();
+    if (cleanQuery.isEmpty) return items;
+    return items.where((s) {
       final matchNum = s.number.toString() == cleanQuery;
       final matchAr = s.nameArabic.contains(cleanQuery);
       final matchEn = s.nameEnglish.toLowerCase().contains(cleanQuery);
       return matchNum || matchAr || matchEn;
     }).toList();
-
-    emit(state.copyWith(
-      searchQuery: query,
-      filteredSurahs: filtered,
-    ));
   }
 
   void setTab(QuranTab tab) {
@@ -71,8 +109,12 @@ class QuranCubit extends Cubit<QuranState> {
       ayahNumber: ayahNumber,
       timestamp: DateTime.now(),
     );
-    await repository.saveLastRead(bookmark);
-    emit(state.copyWith(lastRead: bookmark));
+    final res = await repository.saveLastRead(bookmark);
+    if (isClosed) return;
+    res.fold(
+      (f) => debugPrint('[QuranCubit] saveLastRead failed: ${f.message}'),
+      (_) => emit(state.copyWith(lastRead: bookmark)),
+    );
   }
 
   Future<void> toggleBookmark({
@@ -86,29 +128,36 @@ class QuranCubit extends Cubit<QuranState> {
       ayahNumber: ayahNumber,
       timestamp: DateTime.now(),
     );
-    await repository.toggleBookmark(bookmark);
-    final updated = await repository.getBookmarks();
-    emit(state.copyWith(bookmarks: updated));
-  }
-
-  bool isBookmarked(int surahNumber, int ayahNumber) {
-    return state.bookmarks.any(
-      (b) => b.surahNumber == surahNumber && b.ayahNumber == ayahNumber,
+    final toggleRes = await repository.toggleBookmark(bookmark);
+    if (isClosed) return;
+    await toggleRes.fold(
+      (f) async => debugPrint('[QuranCubit] toggleBookmark failed: ${f.message}'),
+      (_) async {
+        final listRes = await repository.getBookmarks();
+        if (isClosed) return;
+        listRes.fold(
+          (f) => debugPrint('[QuranCubit] refresh bookmarks failed: ${f.message}'),
+          (updated) => emit(state.copyWith(bookmarks: updated)),
+        );
+      },
     );
   }
+
+  bool isBookmarked(int surahNumber, int ayahNumber) => state.bookmarks.any(
+        (b) => b.surahNumber == surahNumber && b.ayahNumber == ayahNumber,
+      );
 
   Future<void> setFontSize(double size) async {
     final clamped = size.clamp(16.0, 38.0);
     AppHaptics.selection();
-    await repository.saveFontSize(clamped);
-    emit(state.copyWith(fontSize: clamped));
+    final res = await repository.saveFontSize(clamped);
+    if (isClosed) return;
+    res.fold(
+      (f) => debugPrint('[QuranCubit] saveFontSize failed: ${f.message}'),
+      (_) => emit(state.copyWith(fontSize: clamped)),
+    );
   }
 
-  void increaseFontSize() {
-    setFontSize(state.fontSize + 2.0);
-  }
-
-  void decreaseFontSize() {
-    setFontSize(state.fontSize - 2.0);
-  }
+  void increaseFontSize() => setFontSize(state.fontSize + 2.0);
+  void decreaseFontSize() => setFontSize(state.fontSize - 2.0);
 }
