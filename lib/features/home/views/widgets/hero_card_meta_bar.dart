@@ -1,15 +1,17 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:flutter/material.dart';
 
 import '../../../../core/utils/haptics.dart';
+import '../../../../core/widgets/widgets.dart';
 import '../../presentation/models/time_of_day_atmosphere.dart';
 
-/// Top bar in Hero Card showing live GPS/manual location status & Hijri/Gregorian dates.
+/// Compact unified top header pairing frosted Location chip, inline Occasion ribbon, & Dates.
 class HeroCardMetaBar extends StatelessWidget {
   final String location;
   final String hijriDate;
   final String gregorianDate;
+  final String? todayOccasionLabel;
   final DayAtmosphere atmosphere;
   final bool isManualLocation;
   final bool isRefreshingLocation;
@@ -21,6 +23,7 @@ class HeroCardMetaBar extends StatelessWidget {
     required this.location,
     required this.hijriDate,
     required this.gregorianDate,
+    this.todayOccasionLabel,
     required this.atmosphere,
     this.isManualLocation = false,
     this.isRefreshingLocation = false,
@@ -30,64 +33,42 @@ class HeroCardMetaBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final locationPill = Align(
-      alignment: AlignmentDirectional.centerStart,
-      widthFactor: 1.0,
+    final accent = atmosphere.accentColor;
+
+    final locationChip = Material(
+      type: MaterialType.transparency,
       child: InkWell(
-        onTap: isRefreshingLocation
-            ? null
-            : () {
-                AppHaptics.light();
-                onLocationTap?.call();
-              },
-        borderRadius: BorderRadius.circular(20.r),
+        onTap: isRefreshingLocation ? null : () { AppHaptics.light(); onLocationTap?.call(); },
+        borderRadius: BorderRadius.circular(12.r),
         child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+          padding: EdgeInsets.symmetric(horizontal: 10.w.clamp(8.0, 13.0), vertical: 5.5.h),
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.28),
-            borderRadius: BorderRadius.circular(20.r),
-            border: Border.all(
-              color: atmosphere.accentColor.withValues(alpha: 0.30),
-              width: 0.85,
-            ),
+            color: Colors.white.withValues(alpha: 0.11),
+            borderRadius: BorderRadius.circular(12.r),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.20), width: 0.8),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (isRefreshingLocation)
-                Icon(
-                  Icons.hourglass_top_rounded,
-                  size: 13.sp,
-                  color: atmosphere.accentColor,
-                )
-              else
-                Icon(
-                  isManualLocation
-                      ? Icons.location_city_rounded
-                      : Icons.my_location_rounded,
-                  size: 13.5.sp,
-                  color: atmosphere.accentColor,
-                ),
-              Gap(5.w),
+              Icon(
+                isRefreshingLocation
+                    ? Icons.hourglass_top_rounded
+                    : (isManualLocation ? Icons.location_on_rounded : Icons.my_location_rounded),
+                size: 13.5.sp.clamp(12.0, 16.0),
+                color: accent,
+              ),
+              Gap(5.w.clamp(4.0, 7.0)),
               Flexible(
                 child: Text(
                   location,
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12.sp.clamp(11.0, 14.5), fontWeight: FontWeight.w700, color: Colors.white.withValues(alpha: 0.96)),
                 ),
               ),
               if (!isRefreshingLocation) ...[
-                Gap(4.w),
-                Icon(
-                  Icons.sync_rounded,
-                  size: 11.5.sp,
-                  color: Colors.white.withValues(alpha: 0.65),
-                ),
+                Gap(3.w),
+                Icon(Icons.keyboard_arrow_down_rounded, size: 14.sp.clamp(12.5, 17.0), color: Colors.white.withValues(alpha: 0.68)),
               ],
             ],
           ),
@@ -95,20 +76,49 @@ class HeroCardMetaBar extends StatelessWidget {
       ),
     );
 
+    final occasionTag = todayOccasionLabel != null && todayOccasionLabel!.isNotEmpty
+        ? Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: onDateTap == null ? null : () { AppHaptics.light(); onDateTap!(); },
+              borderRadius: BorderRadius.circular(9.r),
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 7.5.w.clamp(6.0, 10.0), vertical: 3.h),
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.11),
+                  borderRadius: BorderRadius.circular(9.r),
+                  border: Border.all(color: accent.withValues(alpha: 0.25), width: 0.7),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    RubElHizbMark(size: 9.w.clamp(8.5, 11.5), color: accent),
+                    Gap(4.5.w.clamp(3.5, 6.0)),
+                    Flexible(
+                      child: Text(
+                        todayOccasionLabel!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 10.5.sp.clamp(10.0, 13.5), fontWeight: FontWeight.w700, color: accent.withValues(alpha: 0.96)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          )
+        : null;
+
     final dateColumn = Material(
-      color: Colors.transparent,
+      type: MaterialType.transparency,
       child: InkWell(
-        onTap: onDateTap == null
-            ? null
-            : () {
-                AppHaptics.light();
-                onDateTap!();
-              },
-        borderRadius: BorderRadius.circular(12.r),
+        onTap: onDateTap == null ? null : () { AppHaptics.light(); onDateTap!(); },
+        borderRadius: BorderRadius.circular(10.r),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 3.h),
+          padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
             children: [
               Row(
                 mainAxisSize: MainAxisSize.min,
@@ -117,33 +127,20 @@ class HeroCardMetaBar extends StatelessWidget {
                     hijriDate,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.bold,
-                      color: atmosphere.accentColor,
-                      letterSpacing: 0.2,
-                    ),
+                    style: TextStyle(fontSize: 12.5.sp.clamp(11.5, 15.5), fontWeight: FontWeight.bold, color: accent),
                   ),
                   if (onDateTap != null) ...[
-                    Gap(5.w),
-                    Icon(
-                      Icons.calendar_month_outlined,
-                      size: 13.sp,
-                      color: atmosphere.accentColor.withValues(alpha: 0.85),
-                    ),
+                    Gap(4.w),
+                    Icon(Icons.calendar_month_outlined, size: 12.5.sp.clamp(11.5, 15.5), color: accent.withValues(alpha: 0.85)),
                   ],
                 ],
               ),
-              Gap(2.h),
+              Gap(3.h),
               Text(
                 gregorianDate,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white.withValues(alpha: 0.78),
-                ),
+                style: TextStyle(fontSize: 10.5.sp.clamp(10.0, 13.5), fontWeight: FontWeight.w500, color: Colors.white.withValues(alpha: 0.76)),
               ),
             ],
           ),
@@ -157,9 +154,13 @@ class HeroCardMetaBar extends StatelessWidget {
       children: [
         Expanded(
           flex: 3,
-          child: Align(
-            alignment: AlignmentDirectional.topStart,
-            child: locationPill,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              locationChip,
+              if (occasionTag != null) ...[Gap(5.5.h), occasionTag],
+            ],
           ),
         ),
         Gap(8.w),

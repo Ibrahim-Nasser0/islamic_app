@@ -11,6 +11,7 @@ class MosquesState extends Equatable {
   final double userLongitude;
   final double radiusInMeters;
   final bool isMapView;
+  final String searchQuery;
   final String? errorMessage;
 
   const MosquesState({
@@ -21,8 +22,19 @@ class MosquesState extends Equatable {
     this.userLongitude = 31.2357,
     this.radiusInMeters = 3000.0,
     this.isMapView = true,
+    this.searchQuery = '',
     this.errorMessage,
   });
+
+  List<Mosque> get filteredMosques {
+    final q = searchQuery.trim().toLowerCase();
+    if (q.isEmpty) return mosques;
+    return mosques.where((m) {
+      final name = m.name.toLowerCase();
+      final street = (m.street ?? '').toLowerCase();
+      return name.contains(q) || street.contains(q);
+    }).toList();
+  }
 
   MosquesState copyWith({
     MosquesStatus? status,
@@ -32,6 +44,7 @@ class MosquesState extends Equatable {
     double? userLongitude,
     double? radiusInMeters,
     bool? isMapView,
+    String? searchQuery,
     String? Function()? errorMessage,
   }) {
     return MosquesState(
@@ -43,6 +56,7 @@ class MosquesState extends Equatable {
       userLongitude: userLongitude ?? this.userLongitude,
       radiusInMeters: radiusInMeters ?? this.radiusInMeters,
       isMapView: isMapView ?? this.isMapView,
+      searchQuery: searchQuery ?? this.searchQuery,
       errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
     );
   }
@@ -56,6 +70,7 @@ class MosquesState extends Equatable {
         userLongitude,
         radiusInMeters,
         isMapView,
+        searchQuery,
         errorMessage,
       ];
 }

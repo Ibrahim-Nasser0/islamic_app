@@ -1,95 +1,122 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:islamic_app/core/utils/extensions.dart';
-import 'package:islamic_app/core/utils/haptics.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../../core/theme/colors.dart';
+import '../../../../../core/utils/extensions.dart';
+import '../../../../../core/utils/haptics.dart';
 
+/// Sanctuary search radius selector supporting floating frosted Map mode & pinned List mode.
 class MosqueRadiusBar extends StatelessWidget {
   final double selectedRadius;
   final ValueChanged<double> onRadiusChanged;
+  final bool floating;
 
   const MosqueRadiusBar({
     super.key,
     required this.selectedRadius,
     required this.onRadiusChanged,
+    this.floating = false,
   });
 
-  static const List<Map<String, dynamic>> _radiusOptions = [
-    {'labelKey': 'radius_500m', 'meters': 500.0},
-    {'labelKey': 'radius_1km', 'meters': 1000.0},
-    {'labelKey': 'radius_3km', 'meters': 3000.0},
-    {'labelKey': 'radius_5km', 'meters': 5000.0},
+  static const List<({String labelKey, double meters})> _radiusOptions = [
+    (labelKey: 'radius_500m', meters: 500.0),
+    (labelKey: 'radius_1km', meters: 1000.0),
+    (labelKey: 'radius_3km', meters: 3000.0),
+    (labelKey: 'radius_5km', meters: 5000.0),
   ];
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final appColors = context.appColors;
+    final disableAnim = MediaQuery.disableAnimationsOf(context);
 
-    return Container(
-      constraints: BoxConstraints(minHeight: 48.h),
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-      alignment: Alignment.center,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: _radiusOptions.map((opt) {
-          final meters = opt['meters'] as double;
-          final labelKey = opt['labelKey'] as String;
-          final isSelected = (selectedRadius - meters).abs() < 1.0;
-
-          return Padding(
-            padding: EdgeInsets.symmetric(horizontal: 4.w),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () {
-                  if (!isSelected) {
-                    AppHaptics.selection();
-                    onRadiusChanged(meters);
-                  }
-                },
-                borderRadius: BorderRadius.circular(10.r),
-                child: AnimatedContainer(
-                  duration: MediaQuery.disableAnimationsOf(context)
-                      ? Duration.zero
-                      : const Duration(milliseconds: 200),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 14.w,
-                    vertical: 6.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? theme.colorScheme.primary.withValues(alpha: 0.12)
-                        : theme.colorScheme.surface,
-                    borderRadius: BorderRadius.circular(10.r),
-                    border: Border.all(
-                      color: isSelected
-                          ? theme.colorScheme.primary
-                          : appColors.cardBorder,
-                      width: isSelected ? 1.2 : 0.8,
+    final pillsRow = Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: _radiusOptions.map((opt) {
+        final isSelected = (selectedRadius - opt.meters).abs() < 1.0;
+        final label = opt.labelKey.tr();
+        return Expanded(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 2.5.w),
+            child: Semantics(
+              button: true,
+              selected: isSelected,
+              label: label,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () {
+                    if (!isSelected) {
+                      AppHaptics.selection();
+                      onRadiusChanged(opt.meters);
+                    }
+                  },
+                  borderRadius: BorderRadius.circular(11.r),
+                  child: AnimatedContainer(
+                    duration: disableAnim ? Duration.zero : const Duration(milliseconds: 200),
+                    constraints: const BoxConstraints(minHeight: 36),
+                    alignment: Alignment.center,
+                    padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 6.h),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(11.r),
+                      gradient: isSelected
+                          ? LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [appColors.emeraldBevelTop, appColors.emeraldBevelBottom],
+                            )
+                          : null,
+                      color: isSelected ? null : Colors.transparent,
+                      border: Border.all(
+                        color: isSelected
+                            ? appColors.accentGold.withValues(alpha: 0.55)
+                            : Colors.transparent,
+                        width: 0.85,
+                      ),
                     ),
-                  ),
-                  child: Text(
-                    labelKey.tr(),
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: isSelected
-                          ? theme.colorScheme.primary
-                          : theme.colorScheme.onSurface,
-                      fontWeight:
-                          isSelected ? FontWeight.bold : FontWeight.w500,
-                      fontSize: 12.sp,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 11.5.sp.clamp(10.5, 14.0),
+                          fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                          color: isSelected ? AppColors.quranPage : theme.colorScheme.onSurface,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          );
-        }).toList(),
+          ),
+        );
+      }).toList(),
+    );
+
+    return Container(
+      margin: floating
+          ? EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h)
+          : EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 6.h),
+      padding: EdgeInsets.all(4.r),
+      decoration: BoxDecoration(
+        color: floating
+            ? theme.colorScheme.surface.withValues(alpha: 0.94)
+            : appColors.surfaceSubtle,
+        borderRadius: BorderRadius.circular(15.r),
+        border: Border.all(
+          color: floating
+              ? appColors.accentGold.withValues(alpha: 0.36)
+              : appColors.cardBorder,
+          width: 0.9,
         ),
+        boxShadow: floating ? appColors.cardShadow : null,
       ),
+      child: pillsRow,
     );
   }
 }

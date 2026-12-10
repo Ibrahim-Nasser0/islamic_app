@@ -10,6 +10,7 @@ import '../../features/settings/data/datasources/settings_audio_store.dart';
 import '../../features/settings/presentation/cubit/settings_cubit.dart';
 import '../../features/worship_stats/data/repositories/worship_stats_repository_impl.dart';
 import '../../features/worship_stats/domain/repositories/worship_stats_repository.dart';
+import '../../features/worship_stats/presentation/cubit/daily_salawat_cubit.dart';
 import '../../features/worship_stats/presentation/cubit/worship_checkin_cubit.dart';
 import '../../features/worship_stats/presentation/cubit/worship_stats_cubit.dart';
 import '../database/app_database.dart';
@@ -25,6 +26,9 @@ void registerPlan4Dependencies(GetIt sl) {
   );
   sl.registerFactory(() => WorshipStatsCubit(repository: sl()));
   sl.registerFactory(() => WorshipCheckinCubit(repository: sl()));
+  sl.registerLazySingleton(
+    () => DailySalawatCubit(prefs: sl(), tasbeehDao: sl()),
+  );
 
   sl.registerLazySingleton(() => const SeasonalModeService());
   sl.registerLazySingleton(
@@ -54,6 +58,7 @@ void registerPlan5Dependencies(GetIt sl) {
       bridge: sl(),
       azkarLocalDataSource: sl(),
       tasbeehDao: sl(),
+      dailySalawatCubit: sl(),
     ),
   );
   sl.registerLazySingleton<AudioRemindersScheduler>(

@@ -27,6 +27,7 @@ import '../../features/home/data/datasources/prayer_calculation_service.dart';
 import '../../features/home/data/repositories/prayer_repository_impl.dart';
 import '../../features/home/domain/repositories/prayer_repository.dart';
 import '../../features/home/presentation/cubit/prayer_times_cubit.dart';
+import '../../features/worship_stats/presentation/cubit/daily_salawat_cubit.dart';
 import '../../features/azkar/data/datasources/azkar_local_data_source.dart';
 import '../../features/azkar/data/repositories/azkar_repository_impl.dart';
 import '../../features/azkar/domain/repositories/azkar_repository.dart';
@@ -166,7 +167,11 @@ Future<void> init() async {
   sl.registerLazySingleton<TasbeehRepository>(
     () => TasbeehRepositoryImpl(localDataSource: sl()),
   );
-  sl.registerFactory(() => TasbeehCubit(repository: sl()));
+  sl.registerFactory(() => TasbeehCubit(
+        repository: sl(),
+        onSalawatIncremented: () =>
+            sl<DailySalawatCubit>().increment(recordToTasbeehLog: false),
+      ));
 
   // Hijri Calendar & Duas Library
   sl.registerLazySingleton(

@@ -16,6 +16,7 @@ import 'package:islamic_app/features/quran/domain/repositories/quran_repository.
 import 'package:islamic_app/features/quran/presentation/cubit/daily_wird_cubit.dart';
 import 'package:islamic_app/features/quran/presentation/cubit/quran_cubit.dart';
 import 'package:islamic_app/features/settings/data/datasources/settings_local_data_source.dart';
+import 'package:islamic_app/features/worship_stats/presentation/cubit/daily_salawat_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -102,6 +103,12 @@ void main() {
     );
     expect(initialCompact.visible, isFalse);
 
+    // Tap instant Salawat +1 inside the compact Home Hero Card dock
+    expect(find.text('+1'), findsOneWidget);
+    await tester.tap(find.text('+1'));
+    await tester.pump();
+    expect(find.text('1'), findsAtLeastNWidgets(1));
+
     await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -500));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
@@ -113,5 +120,21 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
+  });
+
+  test('DailySalawatCubit persists daily count and auto-resets on a new day', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final cubit = DailySalawatCubit(prefs: prefs);
+    final day1 = DateTime(2026, 12, 10, 9);
+    final day2 = DateTime(2026, 12, 11, 8);
+
+    await cubit.increment(now: day1);
+    await cubit.increment(delta: 4, now: day1);
+    expect(cubit.state, 5);
+
+    cubit.loadToday(now: day2);
+    expect(cubit.state, 0);
+    await cubit.close();
   });
 }

@@ -149,6 +149,13 @@ class AzkarLocalDataSourceImpl implements AzkarLocalDataSource {
         items: AzkarPrayerSleepData.sleepItems,
       ),
       const AzkarCategory(
+        id: 'waking_up',
+        titleKey: 'azkar_waking_up',
+        subtitleKey: 'azkar_waking_up_desc',
+        icon: Icons.wb_twilight_rounded,
+        items: AzkarPrayerSleepData.wakingUpItems,
+      ),
+      const AzkarCategory(
         id: 'quranic_duas',
         titleKey: 'azkar_quranic_duas',
         subtitleKey: 'azkar_quranic_duas_desc',

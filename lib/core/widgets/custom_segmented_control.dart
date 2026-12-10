@@ -44,7 +44,9 @@ class CustomSegmentedControl extends StatelessWidget {
                   -1.0 + (2.0 / (options.length - 1)) * selectedIndex,
                   0.0,
                 ),
-                duration: const Duration(milliseconds: 240),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 240),
                 curve: Curves.easeOutCubic,
                 child: Container(
                   width: itemWidth,
@@ -72,26 +74,29 @@ class CustomSegmentedControl extends StatelessWidget {
                 children: List.generate(options.length, (index) {
                   final isSelected = index == selectedIndex;
                   return Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        if (index != selectedIndex) {
-                          AppHaptics.selection();
-                          onValueChanged(index);
-                        }
-                      },
-                      borderRadius: BorderRadius.circular(12.r),
-                      child: Center(
-                        child: Text(
-                          options[index],
-                          style: TextStyle(
-                            fontSize: 13.sp,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                            color: isSelected
-                                ? appColors.accentGold
-                                : appColors.textMuted,
+                    child: Tooltip(
+                      message: options[index],
+                      child: InkWell(
+                        onTap: () {
+                          if (index != selectedIndex) {
+                            AppHaptics.selection();
+                            onValueChanged(index);
+                          }
+                        },
+                        borderRadius: BorderRadius.circular(12.r),
+                        child: Center(
+                          child: Text(
+                            options[index],
+                            style: TextStyle(
+                              fontSize: 13.sp.clamp(11.5, 15.0),
+                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                              color: isSelected
+                                  ? appColors.accentGold
+                                  : appColors.textMuted,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ),

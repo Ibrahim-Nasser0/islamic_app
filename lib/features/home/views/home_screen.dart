@@ -20,13 +20,24 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
+  late final List<Widget> _tabs;
 
-  final List<Widget> _tabs = const [
-    HomePrayerView(),
-    QuranTabView(),
-    AzkarTabView(),
-    AhadithTabView(),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _tabs = [
+      HomePrayerView(onOpenAzkarTab: () => _selectTab(2)),
+      const QuranTabView(),
+      const AzkarTabView(),
+      const AhadithTabView(),
+    ];
+  }
+
+  void _selectTab(int index) {
+    if (_currentIndex != index && mounted) {
+      setState(() => _currentIndex = index);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

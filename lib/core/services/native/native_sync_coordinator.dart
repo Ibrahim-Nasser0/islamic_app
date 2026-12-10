@@ -3,6 +3,7 @@ import '../../database/daos/tasbeeh_dao.dart';
 import '../../routes/app_router.dart';
 import '../../routes/routes.dart';
 import '../../../features/azkar/data/datasources/azkar_local_data_source.dart';
+import '../../../features/worship_stats/presentation/cubit/daily_salawat_cubit.dart';
 import 'native_alarm_bridge_service.dart';
 
 /// Synchronizes native lockscreen Azkar/Salawat updates and deep-link navigation with Flutter.
@@ -10,15 +11,18 @@ class NativeSyncCoordinator {
   final NativeAlarmBridgeService _bridge;
   final AzkarLocalDataSource _azkarLocalDataSource;
   final TasbeehDao? _tasbeehDao;
+  final DailySalawatCubit? _dailySalawatCubit;
   VoidCallback? _onAdhanStarted;
 
   NativeSyncCoordinator({
     required NativeAlarmBridgeService bridge,
     required AzkarLocalDataSource azkarLocalDataSource,
     TasbeehDao? tasbeehDao,
+    DailySalawatCubit? dailySalawatCubit,
   })  : _bridge = bridge,
         _azkarLocalDataSource = azkarLocalDataSource,
-        _tasbeehDao = tasbeehDao;
+        _tasbeehDao = tasbeehDao,
+        _dailySalawatCubit = dailySalawatCubit;
 
   void setAdhanStartedHandler(VoidCallback? callback) => _onAdhanStarted = callback;
 
@@ -54,6 +58,10 @@ class NativeSyncCoordinator {
       await _tasbeehDao?.recordDailyLog(
         dateKey: key,
         tasbeehDelta: salawatDelta,
+      );
+      await _dailySalawatCubit?.increment(
+        delta: salawatDelta,
+        recordToTasbeehLog: false,
       );
     }
   }
