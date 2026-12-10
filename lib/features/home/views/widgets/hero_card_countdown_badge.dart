@@ -32,10 +32,10 @@ class HeroCardCountdownBadge extends StatelessWidget {
             child: Text(
               nextPrayerTime,
               style: AppTypography.h1.copyWith(
-                fontSize: 34.sp,
+                fontSize: 30.sp,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
-                letterSpacing: 0.4,
+                letterSpacing: 0.3,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
@@ -43,7 +43,7 @@ class HeroCardCountdownBadge extends StatelessWidget {
         ),
         Gap(10.w),
         Container(
-          padding: EdgeInsets.symmetric(horizontal: 13.w, vertical: 7.5.h),
+          padding: EdgeInsets.symmetric(horizontal: 11.w, vertical: 6.h),
           decoration: BoxDecoration(
             color: atmosphere.accentColor,
             borderRadius: BorderRadius.circular(24.r),

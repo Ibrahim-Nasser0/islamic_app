@@ -612,5 +612,9 @@
   "worship_khatma_eta_label": "المدة المتوقعة",
   "worship_khatma_days_value": "{days} يوم",
   "worship_khatma_ayahs_value": "{count} آية",
-  "worship_load_error_title": "تعذر تحميل إحصاءات العبادة"
+  "worship_load_error_title": "تعذر تحميل إحصاءات العبادة",
+  "hero_sunrise_label": "الشروق",
+  "hero_last_third_label": "الثلث الأخير",
+  "hero_prayers_today_label": "صلوات اليوم",
+  "hero_friday_occasion": "يوم الجمعة المبارك • سورة الكهف"
 }

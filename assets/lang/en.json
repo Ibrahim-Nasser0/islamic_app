@@ -612,5 +612,9 @@
   "worship_khatma_eta_label": "Est. Finish",
   "worship_khatma_days_value": "{days}d",
   "worship_khatma_ayahs_value": "{count} ayahs",
-  "worship_load_error_title": "Could not load worship stats"
+  "worship_load_error_title": "Could not load worship stats",
+  "hero_sunrise_label": "Sunrise",
+  "hero_last_third_label": "Last ⅓ Night",
+  "hero_prayers_today_label": "Today's Prayers",
+  "hero_friday_occasion": "Blessed Friday • Surah Al-Kahf"
 }

@@ -65,17 +65,17 @@ class HeroCardNextPrayerRow extends StatelessWidget {
                   ),
                 ],
               ),
-              Gap(6.h),
+              Gap(4.h),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(
                   'prayer_name_format'.tr(namedArgs: {'name': nextPrayerName}),
                   style: AppTypography.quranAyah.copyWith(
-                    fontSize: 25.sp,
+                    fontSize: 23.sp,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
-                    height: 1.25,
+                    height: 1.2,
                   ),
                 ),
               ),
@@ -85,8 +85,8 @@ class HeroCardNextPrayerRow extends StatelessWidget {
         Gap(10.w),
         SanctuaryBreathingPulse(
           child: Container(
-            width: 44.w,
-            height: 44.w,
+            width: 40.w,
+            height: 40.w,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: Colors.black.withValues(alpha: 0.22),
@@ -95,7 +95,7 @@ class HeroCardNextPrayerRow extends StatelessWidget {
                 width: 1.0,
               ),
             ),
-            child: Icon(atmosphere.skyIcon, size: 22.sp, color: atmosphere.accentColor),
+            child: Icon(atmosphere.skyIcon, size: 20.sp, color: atmosphere.accentColor),
           ),
         ),
       ],
