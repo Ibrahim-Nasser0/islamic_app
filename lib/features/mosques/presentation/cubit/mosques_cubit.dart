@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../../../core/services/location_preference_service.dart';
 import '../../../../core/utils/haptics.dart';
 import '../../domain/entities/mosque.dart';
@@ -14,13 +15,11 @@ class MosquesCubit extends Cubit<MosquesState> {
   MosquesCubit({
     required this.repository,
     Future<SavedLocationRecord> Function()? loadLocation,
-  }) : _loadLocation = loadLocation ?? LocationPreferenceService.getActiveLocation,
+  })  : _loadLocation = loadLocation ?? LocationPreferenceService.getActiveLocation,
         super(const MosquesState());
 
   void _safeEmit(MosquesState newState) {
-    if (!isClosed) {
-      emit(newState);
-    }
+    if (!isClosed) emit(newState);
   }
 
   Future<void> loadNearbyMosques({double? radius}) async {
@@ -40,23 +39,19 @@ class MosquesCubit extends Cubit<MosquesState> {
       );
 
       result.fold(
-        (failure) {
-          _safeEmit(state.copyWith(
-            status: MosquesStatus.error,
-            userLatitude: loc.latitude,
-            userLongitude: loc.longitude,
-            errorMessage: () => failure.message,
-          ));
-        },
-        (mosques) {
-          _safeEmit(state.copyWith(
-            status: MosquesStatus.loaded,
-            mosques: mosques,
-            selectedMosque: () => mosques.isNotEmpty ? mosques.first : null,
-            userLatitude: loc.latitude,
-            userLongitude: loc.longitude,
-          ));
-        },
+        (failure) => _safeEmit(state.copyWith(
+          status: MosquesStatus.error,
+          userLatitude: loc.latitude,
+          userLongitude: loc.longitude,
+          errorMessage: () => failure.message,
+        )),
+        (mosques) => _safeEmit(state.copyWith(
+          status: MosquesStatus.loaded,
+          mosques: mosques,
+          selectedMosque: () => mosques.isNotEmpty ? mosques.first : null,
+          userLatitude: loc.latitude,
+          userLongitude: loc.longitude,
+        )),
       );
     } catch (e, stackTrace) {
       debugPrint('[MosquesCubit] loadNearbyMosques failed: $e\n$stackTrace');
@@ -72,6 +67,16 @@ class MosquesCubit extends Cubit<MosquesState> {
     _safeEmit(state.copyWith(selectedMosque: () => mosque));
   }
 
+  void clearSelectedMosque() {
+    AppHaptics.light();
+    _safeEmit(state.copyWith(selectedMosque: () => null));
+  }
+
+  void selectMosqueOnMap(Mosque mosque) {
+    AppHaptics.selection();
+    _safeEmit(state.copyWith(selectedMosque: () => mosque, isMapView: true));
+  }
+
   void changeRadius(double radiusInMeters) {
     AppHaptics.selection();
     loadNearbyMosques(radius: radiusInMeters);
@@ -80,6 +85,16 @@ class MosquesCubit extends Cubit<MosquesState> {
   void toggleViewMode() {
     AppHaptics.selection();
     _safeEmit(state.copyWith(isMapView: !state.isMapView));
+  }
+
+  void setViewMode({required bool isMapView}) {
+    if (state.isMapView == isMapView) return;
+    AppHaptics.selection();
+    _safeEmit(state.copyWith(isMapView: isMapView));
+  }
+
+  void updateSearchQuery(String query) {
+    _safeEmit(state.copyWith(searchQuery: query));
   }
 
   Future<bool> launchDirections(Mosque mosque) async {

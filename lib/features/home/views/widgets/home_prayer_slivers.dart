@@ -1,25 +1,19 @@
-import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:flutter/material.dart';
 
 import '../../../../core/responsive/responsive_content_frame.dart';
-import '../../../../core/routes/routes.dart';
-import '../../../../core/widgets/custom_skeleton.dart';
-import '../../../seasonal/presentation/cubit/seasonal_cubit.dart';
 import '../../../seasonal/views/widgets/home_seasonal_banner.dart';
 import '../../presentation/cubit/prayer_times_cubit.dart';
-import '../../presentation/cubit/prayer_times_state.dart';
 import 'daily_hadith_highlight_card.dart';
 import 'home_daily_wird_card.dart';
-import 'home_location_handler.dart';
+import 'home_hero_card_slot.dart';
 import 'home_permission_banner.dart';
 import 'home_prayers_list_slot.dart';
 import 'home_quick_actions_bar.dart';
 import 'home_staggered_entry.dart';
 import 'home_timed_azkar_card.dart';
-import 'kaaba_atmospheric_hero_card.dart';
 
 /// Builds adaptive Slivers for [HomePrayerView]'s [CustomScrollView].
 class HomePrayerSlivers {
@@ -29,6 +23,7 @@ class HomePrayerSlivers {
     BuildContext context, {
     required GlobalKey heroKey,
     required double bottomClearance,
+    VoidCallback? onOpenAzkarTab,
   }) {
     return [
       SliverToBoxAdapter(
@@ -64,7 +59,7 @@ class HomePrayerSlivers {
                         children: [
                           HomeStaggeredEntry(
                             index: 0,
-                            child: KeyedSubtree(key: heroKey, child: const _HeroCardSlot()),
+                            child: KeyedSubtree(key: heroKey, child: const HomeHeroCardSlot()),
                           ),
                           Gap(20.h),
                           const HomeStaggeredEntry(index: 1, child: HomePrayersListSlot()),
@@ -81,7 +76,7 @@ class HomePrayerSlivers {
                         children: [
                           const HomeStaggeredEntry(index: 2, child: HomeQuickActionsBar()),
                           Gap(20.h),
-                          const HomeStaggeredEntry(index: 3, child: HomeTimedAzkarCard()),
+                          HomeStaggeredEntry(index: 3, child: HomeTimedAzkarCard(onOpenAllAzkar: onOpenAzkarTab)),
                           Gap(20.h),
                           const HomeStaggeredEntry(index: 4, child: HomeDailyWirdCard()),
                         ],
@@ -101,14 +96,14 @@ class HomePrayerSlivers {
                   children: [
                     HomeStaggeredEntry(
                       index: 0,
-                      child: KeyedSubtree(key: heroKey, child: const _HeroCardSlot()),
+                      child: KeyedSubtree(key: heroKey, child: const HomeHeroCardSlot()),
                     ),
                     Gap(20.h),
                     const HomeStaggeredEntry(index: 1, child: HomePrayersListSlot()),
                     Gap(24.h),
                     const HomeStaggeredEntry(index: 2, child: HomeQuickActionsBar()),
                     Gap(24.h),
-                    const HomeStaggeredEntry(index: 3, child: HomeTimedAzkarCard()),
+                    HomeStaggeredEntry(index: 3, child: HomeTimedAzkarCard(onOpenAllAzkar: onOpenAzkarTab)),
                     Gap(24.h),
                     const HomeStaggeredEntry(index: 4, child: HomeDailyWirdCard()),
                     Gap(24.h),
@@ -122,48 +117,5 @@ class HomePrayerSlivers {
       ),
       SliverGap(bottomClearance),
     ];
-  }
-}
-
-class _HeroCardSlot extends StatelessWidget {
-  const _HeroCardSlot();
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<PrayerTimesCubit, PrayerTimesState>(
-      builder: (context, state) {
-        if (state is PrayerTimesLoaded) {
-          final schedule = state.schedule;
-          final next = schedule.nextPrayer;
-          final prev = schedule.currentPrayer;
-          final lang = context.locale.languageCode;
-          final isAr = lang == 'ar';
-          final prevLabel = prev == null
-              ? null
-              : '${isAr ? prev.nameAr : prev.nameEn} ${DateFormat('hh:mm a', lang).format(prev.time)}';
-          return KaabaAtmosphericHeroCard(
-            location: schedule.getLocalizedLocation(lang),
-            hijriDate: schedule.getHijriDate(lang),
-            gregorianDate: DateFormat('d MMMM yyyy', lang).format(schedule.date),
-            nextPrayerName: isAr ? next.nameAr : next.nameEn,
-            nextPrayerTime: DateFormat('hh:mm a', lang).format(next.time),
-            remainingTime: state.formattedRemainingTime,
-            prevPrayerLabel: prevLabel,
-            intervalProgress: state.intervalProgress,
-            isManualLocation: state.isManualLocation,
-            isRefreshingLocation: state.isRefreshingLocation,
-            onLocationTap: () => handleHomeLocationTap(context),
-            onDateTap: () async {
-              await Navigator.pushNamed(context, Routes.hijriCalendar);
-              if (context.mounted) {
-                context.read<PrayerTimesCubit>().loadPrayerTimes();
-                context.read<SeasonalCubit>().refresh();
-              }
-            },
-          );
-        }
-        return CustomSkeleton(height: 220.h, borderRadius: 24);
-      },
-    );
   }
 }

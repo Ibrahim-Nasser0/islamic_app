@@ -38,9 +38,9 @@ class HeroCardProgressTrack extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 10.5.sp,
+                    fontSize: 11.sp.clamp(10.0, 13.5),
                     fontWeight: FontWeight.w500,
-                    color: Colors.white.withValues(alpha: 0.72),
+                    color: Colors.white.withValues(alpha: 0.76),
                   ),
                 ),
               )
@@ -49,19 +49,19 @@ class HeroCardProgressTrack extends StatelessWidget {
             Text(
               '$nextPrayerName · $pct%',
               style: TextStyle(
-                fontSize: 10.5.sp,
+                fontSize: 11.sp.clamp(10.0, 13.5),
                 fontWeight: FontWeight.w700,
-                color: atmosphere.accentColor.withValues(alpha: 0.95),
+                color: atmosphere.accentColor.withValues(alpha: 0.96),
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ],
         ),
-        Gap(7.h),
+        Gap(6.h),
         LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
-            final beadSize = 9.r;
+            final beadSize = 9.5.r;
             final disableAnimations = MediaQuery.disableAnimationsOf(context);
             return TweenAnimationBuilder<double>(
               tween: Tween<double>(end: clamped),
@@ -76,12 +76,12 @@ class HeroCardProgressTrack extends StatelessWidget {
                     rawOffset.clamp(0.0, (width - beadSize).clamp(0.0, width));
 
                 return SizedBox(
-                  height: 12.r,
+                  height: 14.r,
                   child: Stack(
                     alignment: AlignmentDirectional.centerStart,
                     children: [
                       Container(
-                        height: 4.h,
+                        height: 4.5.h,
                         width: width,
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.14),
@@ -91,7 +91,7 @@ class HeroCardProgressTrack extends StatelessWidget {
                       Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: Container(
-                          height: 4.h,
+                          height: 4.5.h,
                           width: fillWidth,
                           decoration: BoxDecoration(
                             gradient: LinearGradient(

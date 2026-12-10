@@ -14,13 +14,18 @@ import 'tasbeeh_wird_helpers.dart';
 /// Cubit managing Free Tasbeeh, Daily Wird, feedback modes, and persistence.
 class TasbeehCubit extends Cubit<TasbeehState> {
   final TasbeehRepository? _repository;
+  final VoidCallback? _onSalawatIncremented;
   Future<void> _pendingSave = Future.value();
 
-  TasbeehCubit({TasbeehRepository? repository, TasbeehLocalDataSource? localDs})
-      : _repository = TasbeehWirdHelpers.resolveRepository(
+  TasbeehCubit({
+    TasbeehRepository? repository,
+    TasbeehLocalDataSource? localDs,
+    VoidCallback? onSalawatIncremented,
+  })  : _repository = TasbeehWirdHelpers.resolveRepository(
           repository: repository,
           localDs: localDs,
         ),
+        _onSalawatIncremented = onSalawatIncremented,
         super(
           TasbeehWirdHelpers.buildInitialState(
             TasbeehWirdHelpers.resolveRepository(
@@ -84,6 +89,9 @@ class TasbeehCubit extends Cubit<TasbeehState> {
       lifetimeTotal: state.lifetimeTotal + 1,
       isTargetReached: milestone,
     ));
+    if (current.id == 'salawat' || current.arabicText.contains('صَلِّ')) {
+      _onSalawatIncremented?.call();
+    }
   }
 
   /// Steps back 1 count to correct accidental double-taps.
@@ -117,11 +125,17 @@ class TasbeehCubit extends Cubit<TasbeehState> {
   }
 
   void incrementWird() {
+    final active = state.activeWirdItem;
     final next = TasbeehWirdHelpers.buildIncrementedWirdState(
       state,
       onFeedback: (milestone) => _playFeedback(milestone: milestone),
     );
-    if (next != null) _emitAndSave(next);
+    if (next != null) {
+      _emitAndSave(next);
+      if (active != null && (active.id == 'w_salawat' || active.arabicText.contains('صَلِّ'))) {
+        _onSalawatIncremented?.call();
+      }
+    }
   }
 
   void decrementWird() {

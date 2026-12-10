@@ -2,10 +2,33 @@ import 'package:equatable/equatable.dart';
 
 import '../../../home/domain/entities/prayer_time_entry.dart';
 
+/// Daily activity intensity slice used for 7-day rhythm strips and 30-day heatmaps.
+class WorshipDailyActivity extends Equatable {
+  final DateTime date;
+  final int prayersDone;
+  final bool hasExtraActivity;
+
+  const WorshipDailyActivity({
+    required this.date,
+    required this.prayersDone,
+    this.hasExtraActivity = false,
+  });
+
+  /// Normalized intensity level from 0 (none) to 5 (all five Fard prayers completed).
+  int get intensityLevel {
+    if (prayersDone > 0) return prayersDone.clamp(1, 5);
+    return hasExtraActivity ? 1 : 0;
+  }
+
+  @override
+  List<Object?> get props => [date, prayersDone, hasExtraActivity];
+}
+
 class KhatmaProgressSnapshot extends Equatable {
   final int completedAyahs;
   final int totalAyahs;
   final int currentSurahNumber;
+  final int currentAyahInSurah;
   final String currentSurahNameAr;
   final String currentSurahNameEn;
   final int currentJuz;
@@ -16,6 +39,7 @@ class KhatmaProgressSnapshot extends Equatable {
     required this.completedAyahs,
     this.totalAyahs = 6236,
     this.currentSurahNumber = 1,
+    this.currentAyahInSurah = 1,
     this.currentSurahNameAr = 'الفاتحة',
     this.currentSurahNameEn = 'Al-Fatihah',
     this.currentJuz = 1,
@@ -33,6 +57,7 @@ class KhatmaProgressSnapshot extends Equatable {
         completedAyahs,
         totalAyahs,
         currentSurahNumber,
+        currentAyahInSurah,
         currentSurahNameAr,
         currentSurahNameEn,
         currentJuz,
@@ -54,6 +79,7 @@ class WorshipDashboardSummary extends Equatable {
   final int windowPrayersDone;
   final int windowExpectedPrayers;
   final Map<PrayerType, int> perPrayerCounts;
+  final List<WorshipDailyActivity> dailyActivity;
   final int windowTasbeehTotal;
   final int windowQuranAyahsTotal;
   final int windowAzkarSessions;
@@ -75,6 +101,7 @@ class WorshipDashboardSummary extends Equatable {
     this.windowPrayersDone = 0,
     this.windowExpectedPrayers = 150,
     this.perPrayerCounts = const {},
+    this.dailyActivity = const [],
     this.windowTasbeehTotal = 0,
     this.windowQuranAyahsTotal = 0,
     this.windowAzkarSessions = 0,
@@ -91,6 +118,10 @@ class WorshipDashboardSummary extends Equatable {
         .clamp(0.0, 1.0);
   }
 
+  double get windowPrayerRate => windowExpectedPrayers <= 0
+      ? 0.0
+      : (windowPrayersDone / windowExpectedPrayers).clamp(0.0, 1.0);
+
   @override
   List<Object?> get props => [
         todayDateKey,
@@ -105,6 +136,7 @@ class WorshipDashboardSummary extends Equatable {
         windowPrayersDone,
         windowExpectedPrayers,
         perPrayerCounts,
+        dailyActivity,
         windowTasbeehTotal,
         windowQuranAyahsTotal,
         windowAzkarSessions,

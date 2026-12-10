@@ -1,24 +1,34 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:flutter/material.dart';
 
+import '../../../../core/routes/routes.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/utils/haptics.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../azkar/presentation/cubit/timed_azkar_cubit.dart';
 import '../../../azkar/presentation/cubit/timed_azkar_state.dart';
 import 'timed_azkar_dhikr_box.dart';
-import 'timed_azkar_period_bar.dart';
 
-/// Time-aware interactive Azkar Sanctuary card shared across Home & Azkar Tab.
+/// Current-time Azkar Sanctuary card unified visually with [DailyHadithHighlightCard].
+/// Shows only the active time slot right now and links cleanly to the Azkar tab.
 class HomeTimedAzkarCard extends StatelessWidget {
-  const HomeTimedAzkarCard({super.key});
+  final VoidCallback? onOpenAllAzkar;
+
+  const HomeTimedAzkarCard({super.key, this.onOpenAllAzkar});
+
+  IconData _periodIcon(AzkarTimePeriod period) => switch (period) {
+        AzkarTimePeriod.wakingUp => Icons.wb_twilight_rounded,
+        AzkarTimePeriod.morning => Icons.wb_sunny_rounded,
+        AzkarTimePeriod.evening => FlutterIslamicIcons.solidCrescentMoon,
+        AzkarTimePeriod.sleep => FlutterIslamicIcons.crescentMoon,
+      };
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final appColors = context.appColors;
 
     return BlocBuilder<TimedAzkarCubit, TimedAzkarState>(
@@ -29,155 +39,118 @@ class HomeTimedAzkarCard extends StatelessWidget {
           prev.recommendedPeriod != curr.recommendedPeriod,
       builder: (context, state) {
         if (state.isLoading || state.category == null) {
-          return CustomSkeleton(height: 190.h, borderRadius: 18);
+          return CustomSkeleton(height: 196.h, borderRadius: 20);
         }
 
         final cat = state.category!;
         final active = state.activeDhikr;
+        final isCompleted = active == null;
         final cubit = context.read<TimedAzkarCubit>();
         final ratio = cat.totalItems == 0
             ? 0.0
             : (cat.completedItems / cat.totalItems).clamp(0.0, 1.0);
-        final currentStep = active == null
+        final currentStep = isCompleted
             ? cat.totalItems
             : (cat.items.indexWhere((i) => i.id == active.id) + 1)
                 .clamp(1, cat.totalItems);
+        final accent = isCompleted ? appColors.statusSuccess : appColors.accentGold;
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SanctuarySectionHeader(
-              title: 'timed_azkar_title'.tr(),
-              badgeText: '${cat.completedItems} / ${cat.totalItems}',
-            ),
-            Gap(10.h),
-            Stack(
-              children: [
-                Container(
-                  padding: EdgeInsets.all(14.r),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surface,
-                    borderRadius: BorderRadius.circular(18.r),
-                    border: Border.all(
-                      color: active == null
-                          ? appColors.statusSuccess.withValues(alpha: 0.4)
-                          : appColors.accentGold.withValues(alpha: 0.32),
-                      width: 0.9,
-                    ),
-                    boxShadow: appColors.cardShadow,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(999.r),
-                        child: LinearProgressIndicator(
-                          value: ratio,
-                          minHeight: 3.h,
-                          backgroundColor: appColors.cardBorder.withValues(alpha: 0.35),
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            active == null
-                                ? appColors.statusSuccess
-                                : appColors.accentGold,
-                          ),
-                        ),
-                      ),
-                      Gap(12.h),
-                      TimedAzkarPeriodBar(state: state, cubit: cubit),
-                      Gap(12.h),
-                      if (active != null)
-                        TimedAzkarDhikrBox(
-                          active: active,
-                          currentStep: currentStep,
-                          totalItems: cat.totalItems,
-                          onTap: cubit.decrementActiveDhikr,
-                        )
-                      else
-                        _buildCompletedBox(context, cubit),
-                    ],
-                  ),
+        return SanctuaryEditorialCard(
+          title: state.selectedPeriod.titleKey.tr(),
+          leading: Icon(
+            _periodIcon(state.selectedPeriod),
+            size: 16.sp.clamp(15.0, 20.0),
+            color: accent,
+          ),
+          secondaryBadgeText: 'timed_azkar_now_badge'.tr(),
+          badgeText: '${cat.completedItems} / ${cat.totalItems}',
+          topProgress: ratio,
+          isSuccessAccent: isCompleted,
+          body: isCompleted
+              ? _CompletedNotice(onReset: cubit.resetCurrentPeriod)
+              : TimedAzkarDhikrBox(
+                  active: active,
+                  currentStep: currentStep,
+                  totalItems: cat.totalItems,
+                  onTap: cubit.decrementActiveDhikr,
                 ),
-                const ManuscriptCorners(inset: 7, length: 10),
-              ],
+          footerLeading: Text(
+            'timed_azkar_title'.tr(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11.sp.clamp(10.0, 13.5),
+              fontWeight: FontWeight.w600,
+              color: appColors.textMuted,
             ),
-          ],
+          ),
+          footerCtaLabel: onOpenAllAzkar != null
+              ? 'timed_azkar_all_azkar_cta'.tr()
+              : 'timed_azkar_open_all'.tr(),
+          onFooterCtaTap: () async {
+            AppHaptics.light();
+            if (onOpenAllAzkar != null) {
+              onOpenAllAzkar!();
+              return;
+            }
+            await Navigator.pushNamed(
+              context,
+              Routes.azkarCategory,
+              arguments: {'categoryId': state.selectedPeriod.categoryId},
+            );
+            if (context.mounted) cubit.reloadCurrent();
+          },
         );
       },
     );
   }
+}
 
-  Widget _buildCompletedBox(BuildContext context, TimedAzkarCubit cubit) {
+class _CompletedNotice extends StatelessWidget {
+  final VoidCallback onReset;
+  const _CompletedNotice({required this.onReset});
+
+  @override
+  Widget build(BuildContext context) {
     final appColors = context.appColors;
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
-      decoration: BoxDecoration(
-        color: appColors.statusSuccess.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(
-          color: appColors.statusSuccess.withValues(alpha: 0.35),
-        ),
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final resetBtn = TextButton(
-            onPressed: () {
-              AppHaptics.light();
-              cubit.resetCurrentPeriod();
-            },
-            child: Text(
-              'timed_azkar_reset'.tr(),
-              style: TextStyle(fontSize: 11.5.sp),
-            ),
-          );
-          final infoRow = Row(
+    return Row(
+      children: [
+        Icon(Icons.verified_rounded, color: appColors.statusSuccess, size: 24.sp),
+        Gap(10.w),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                Icons.verified_rounded,
-                color: appColors.statusSuccess,
-                size: 24.sp,
+              Text(
+                'timed_azkar_done_title'.tr(),
+                style: TextStyle(
+                  fontSize: 13.sp.clamp(12.0, 15.5),
+                  fontWeight: FontWeight.bold,
+                  color: appColors.statusSuccess,
+                ),
               ),
-              Gap(10.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'timed_azkar_done_title'.tr(),
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.bold,
-                        color: appColors.statusSuccess,
-                      ),
-                    ),
-                    Text(
-                      'timed_azkar_done_desc'.tr(),
-                      style:
-                          TextStyle(fontSize: 11.sp, color: appColors.textMuted),
-                    ),
-                  ],
+              Gap(2.h),
+              Text(
+                'timed_azkar_done_desc'.tr(),
+                style: TextStyle(
+                  fontSize: 11.sp.clamp(10.0, 13.5),
+                  color: appColors.textMuted,
                 ),
               ),
             ],
-          );
-
-          if (constraints.maxWidth < 280) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                infoRow,
-                Align(alignment: AlignmentDirectional.centerEnd, child: resetBtn),
-              ],
-            );
-          }
-
-          return Row(
-            children: [
-              Expanded(child: infoRow),
-              resetBtn,
-            ],
-          );
-        },
-      ),
+          ),
+        ),
+        TextButton(
+          onPressed: () {
+            AppHaptics.light();
+            onReset();
+          },
+          child: Text(
+            'timed_azkar_reset'.tr(),
+            style: TextStyle(fontSize: 11.5.sp.clamp(10.5, 14.0)),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -3,6 +3,7 @@ import '../../domain/entities/azkar_category.dart';
 import '../../domain/entities/dhikr_item.dart';
 
 enum AzkarTimePeriod {
+  wakingUp('waking_up', 'azkar_waking_up'),
   morning('morning', 'azkar_morning'),
   evening('evening', 'azkar_evening'),
   sleep('sleep', 'azkar_sleep');

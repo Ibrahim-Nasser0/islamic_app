@@ -30,6 +30,7 @@ class AzkarTabView extends StatelessWidget {
       AzkarTabCategoryItem('evening', 'azkar_evening'.tr(), '7', FlutterIslamicIcons.solidCrescentMoon),
       AzkarTabCategoryItem('after_prayer', 'azkar_after_prayer'.tr(), '5', FlutterIslamicIcons.solidPrayer),
       AzkarTabCategoryItem('sleep', 'azkar_sleep'.tr(), '4', FlutterIslamicIcons.crescentMoon),
+      AzkarTabCategoryItem('waking_up', 'azkar_waking_up'.tr(), '3', Icons.wb_twilight_rounded),
       AzkarTabCategoryItem('quranic_duas', 'azkar_quranic_duas'.tr(), '4', FlutterIslamicIcons.quran2),
       AzkarTabCategoryItem('tasbeeh', 'smart_tasbeeh'.tr(), null, FlutterIslamicIcons.solidTasbih),
     ];

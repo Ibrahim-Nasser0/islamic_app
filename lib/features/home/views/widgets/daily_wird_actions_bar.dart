@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:flutter/material.dart';
 
 import '../../../../core/theme/colors.dart';
 import '../../../../core/utils/extensions.dart';
@@ -11,7 +11,7 @@ import '../../../../core/widgets/widgets.dart';
 import '../../../quran/domain/entities/daily_wird_verse.dart';
 import '../../../quran/presentation/cubit/daily_wird_cubit.dart';
 
-/// Progress bar and Celestial Sanctuary dual action buttons for Daily Quran Wird.
+/// Celestial Sanctuary dual action buttons for Daily Quran Wird.
 class DailyWirdActionsBar extends StatelessWidget {
   final DailyWirdSlice slice;
   final DailyWirdCubit cubit;
@@ -33,7 +33,7 @@ class DailyWirdActionsBar extends StatelessWidget {
     final completeBtn = CustomButton(
       height: 44.h,
       borderRadius: 12,
-      fontSize: 13.sp,
+      fontSize: 13.sp.clamp(11.5, 15.0),
       text: completed
           ? 'daily_wird_completed_badge'.tr()
           : 'daily_wird_complete_btn'.tr(),
@@ -63,7 +63,7 @@ class DailyWirdActionsBar extends StatelessWidget {
     final nextBtn = CustomButton(
       height: 44.h,
       borderRadius: 12,
-      fontSize: 12.5.sp,
+      fontSize: 12.5.sp.clamp(11.0, 14.5),
       color: appColors.surfaceSubtle,
       borderColor: appColors.cardBorder,
       borderWidth: 0.9,
@@ -78,52 +78,27 @@ class DailyWirdActionsBar extends StatelessWidget {
       },
     ).buttonAnimation();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(6.r),
-          child: LinearProgressIndicator(
-            value: slice.khatmahProgress,
-            minHeight: 5.h,
-            backgroundColor: appColors.surfaceSubtle,
-            valueColor: AlwaysStoppedAnimation<Color>(appColors.accentGold),
-          ),
-        ),
-        Gap(6.h),
-        Text(
-          'daily_wird_progress'.tr(namedArgs: {
-            'current': '${slice.endGlobalAyah}',
-            'total': '${slice.totalQuranVerses}',
-          }),
-          textAlign: TextAlign.end,
-          style: TextStyle(fontSize: 10.5.sp, color: appColors.textMuted),
-        ),
-        Gap(14.h),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final stackVertically =
-                constraints.maxWidth < 290 || textScale >= 1.22;
-            if (stackVertically) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  completeBtn,
-                  Gap(8.h),
-                  nextBtn,
-                ],
-              );
-            }
-            return Row(
-              children: [
-                Expanded(flex: 5, child: completeBtn),
-                Gap(10.w),
-                Expanded(flex: 4, child: nextBtn),
-              ],
-            );
-          },
-        ),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stackVertically = constraints.maxWidth < 290 || textScale >= 1.22;
+        if (stackVertically) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              completeBtn,
+              Gap(8.h),
+              nextBtn,
+            ],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(flex: 5, child: completeBtn),
+            Gap(10.w),
+            Expanded(flex: 4, child: nextBtn),
+          ],
+        );
+      },
     );
   }
 }

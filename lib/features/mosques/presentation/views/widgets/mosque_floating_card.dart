@@ -1,24 +1,30 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:islamic_app/core/utils/extensions.dart';
-import 'package:islamic_app/core/utils/haptics.dart';
-import 'package:islamic_app/core/widgets/animations/button_animation.dart';
-import 'package:islamic_app/core/widgets/custom_button.dart';
-import 'package:islamic_app/features/mosques/domain/entities/mosque.dart' show Mosque;
-import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/colors.dart';
+import '../../../../../core/utils/extensions.dart';
+import '../../../../../core/utils/haptics.dart';
+import '../../../../../core/widgets/animations/button_animation.dart';
+import '../../../../../core/widgets/widgets.dart';
+import '../../../domain/entities/mosque.dart';
+import 'mosque_metric_chip.dart';
 
-
+/// Sanctuary floating detail card for a selected mosque on the map.
 class MosqueFloatingCard extends StatelessWidget {
   final Mosque mosque;
+  final bool isNearest;
+  final String? indexLabel;
   final VoidCallback onDirectionsPressed;
   final VoidCallback? onClose;
 
   const MosqueFloatingCard({
     super.key,
     required this.mosque,
+    this.isNearest = false,
+    this.indexLabel,
     required this.onDirectionsPressed,
     this.onClose,
   });
@@ -28,162 +34,145 @@ class MosqueFloatingCard extends StatelessWidget {
     final theme = Theme.of(context);
     final appColors = context.appColors;
 
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-      padding: EdgeInsets.all(16.r),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(color: appColors.cardBorder, width: 0.8),
-        boxShadow: appColors.cardShadow,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 42.r,
-                height: 42.r,
-                decoration: BoxDecoration(
-                  color: appColors.badgeBackground,
-                  borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(
-                    color: appColors.accentGold.withValues(alpha: 0.3),
-                    width: 0.8,
-                  ),
+    return Stack(
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(20.r),
+            border: Border.all(
+              color: (isNearest ? appColors.accentGold : appColors.cardBorder)
+                  .withValues(alpha: isNearest ? 0.52 : 0.9),
+              width: isNearest ? 1.0 : 0.85,
+            ),
+            boxShadow: appColors.cardShadow,
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(19.r),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  height: 2.5.h,
+                  color: isNearest ? appColors.accentGold : theme.colorScheme.primary,
                 ),
-                child: Icon(
-                  FlutterIslamicIcons.locationMosque,
-                  size: 22.sp,
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-              Gap(12.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      mosque.name.isNotEmpty
-                          ? mosque.name
-                          : 'mosque_default_name'.tr(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16.sp,
+                Padding(
+                  padding: EdgeInsets.fromLTRB(14.w, 10.h, 10.w, 12.h),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          OctagonalIconFrame(
+                            size: 38,
+                            active: isNearest,
+                            child: Icon(
+                              FlutterIslamicIcons.locationMosque,
+                              size: 17.sp.clamp(15.0, 20.0),
+                              color: isNearest ? AppColors.accentLight : appColors.accentGold,
+                            ),
+                          ),
+                          Gap(10.w),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        MosqueMetricChip.displayName(mosque),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: theme.textTheme.titleMedium?.copyWith(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 15.sp.clamp(13.5, 18.0),
+                                        ),
+                                      ),
+                                    ),
+                                    if (indexLabel != null) ...[
+                                      Gap(6.w),
+                                      Text(
+                                        indexLabel!,
+                                        style: TextStyle(
+                                          fontSize: 10.sp.clamp(9.5, 12.5),
+                                          fontWeight: FontWeight.w700,
+                                          color: appColors.accentGold,
+                                          fontFeatures: const [FontFeature.tabularFigures()],
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                Gap(2.h),
+                                Text(
+                                  MosqueMetricChip.displayStreet(mosque),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: appColors.textMuted,
+                                    fontSize: 11.5.sp.clamp(10.5, 14.0),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (onClose != null)
+                            IconButton(
+                              onPressed: () {
+                                AppHaptics.light();
+                                onClose!();
+                              },
+                              icon: Icon(Icons.close_rounded, size: 19.sp, color: appColors.textMuted),
+                              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                            ),
+                        ],
                       ),
-                    ),
-                    if (mosque.street != null && mosque.street!.isNotEmpty) ...[
-                      Gap(2.h),
-                      Text(
-                        mosque.street!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: appColors.textMuted,
-                          fontSize: 12.sp,
+                      Gap(9.h),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            if (isNearest) ...[
+                              MosqueMetricChip(icon: Icons.star_rounded, label: 'mosque_nearest'.tr(), color: appColors.accentGold),
+                              Gap(6.w),
+                            ],
+                            MosqueMetricChip(icon: Icons.place_outlined, label: MosqueMetricChip.formatDistance(mosque), color: theme.colorScheme.primary),
+                            Gap(6.w),
+                            MosqueMetricChip(icon: Icons.directions_walk_rounded, label: 'walking_approx'.tr(namedArgs: {'time': '${mosque.walkingMinutes}'}), color: appColors.accentGold),
+                            Gap(6.w),
+                            MosqueMetricChip(icon: Icons.directions_car_rounded, label: 'driving_approx'.tr(namedArgs: {'time': '${mosque.drivingMinutes}'}), color: appColors.textSecondary),
+                          ],
                         ),
                       ),
+                      Gap(10.h),
+                      CustomButton(
+                        text: 'get_directions'.tr(),
+                        icon: Icons.navigation_rounded,
+                        height: 44.h,
+                        borderRadius: 13,
+                        fontSize: 13.5.sp.clamp(12.0, 16.0),
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [appColors.emeraldBevelTop, appColors.emeraldBevelBottom],
+                        ),
+                        borderColor: appColors.accentGold.withValues(alpha: 0.45),
+                        borderWidth: 0.9,
+                        textColor: AppColors.quranPage,
+                        iconColor: AppColors.accentLight,
+                        onPressed: onDirectionsPressed,
+                      ).buttonAnimation(),
                     ],
-                  ],
-                ),
-              ),
-              if (onClose != null)
-                IconButton(
-                  onPressed: () {
-                    AppHaptics.light();
-                    onClose!();
-                  },
-                  icon: Icon(
-                    Icons.close_rounded,
-                    size: 20.sp,
-                    color: appColors.textMuted,
                   ),
-                  visualDensity: VisualDensity.compact,
                 ),
-            ],
-          ),
-          Gap(12.h),
-          Wrap(
-            spacing: 8.w,
-            runSpacing: 6.h,
-            children: [
-              _buildBadge(
-                context,
-                icon: Icons.place_outlined,
-                label: mosque.distanceBreakdown.isMeters
-                    ? 'distance_meters'.tr(
-                        namedArgs: {'meters': mosque.distanceBreakdown.value},
-                      )
-                    : 'distance_kilometers'.tr(
-                        namedArgs: {'km': mosque.distanceBreakdown.value},
-                      ),
-                color: theme.colorScheme.primary,
-              ),
-              _buildBadge(
-                context,
-                icon: Icons.directions_walk_rounded,
-                label: 'walking_approx'
-                    .tr(namedArgs: {'time': mosque.walkingMinutes.toString()}),
-                color: appColors.accentGold,
-              ),
-              _buildBadge(
-                context,
-                icon: Icons.directions_car_rounded,
-                label: 'driving_approx'
-                    .tr(namedArgs: {'time': mosque.drivingMinutes.toString()}),
-                color: appColors.statusInfo,
-              ),
-            ],
-          ),
-          Gap(14.h),
-          CustomButton(
-            text: 'get_directions'.tr(),
-            icon: Icons.navigation_rounded,
-            height: 48.h,
-            borderRadius: 14,
-            fontSize: 14.sp,
-            onPressed: onDirectionsPressed,
-          ).buttonAnimation(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBadge(
-    BuildContext context, {
-    required IconData icon,
-    required String label,
-    required Color color,
-  }) {
-    final theme = Theme.of(context);
-    final appColors = context.appColors;
-
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(color: appColors.cardBorder, width: 0.6),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13.sp, color: color),
-          Gap(5.w),
-          Text(
-            label,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.colorScheme.onSurface,
-              fontWeight: FontWeight.w600,
-              fontSize: 11.sp,
+              ],
             ),
           ),
-        ],
-      ),
+        ),
+        const ManuscriptCorners(inset: 7, length: 9),
+      ],
     );
   }
 }

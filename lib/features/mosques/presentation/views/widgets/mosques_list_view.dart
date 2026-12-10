@@ -1,17 +1,21 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:islamic_app/core/utils/extensions.dart';
-import 'package:islamic_app/core/widgets/custom_button.dart';
-import 'package:islamic_app/features/mosques/domain/entities/mosque.dart';
-import 'package:flutter/material.dart';
 
+import '../../../../../core/utils/extensions.dart';
+import '../../../../../core/widgets/animations/button_animation.dart';
+import '../../../../../core/widgets/widgets.dart';
+import '../../../domain/entities/mosque.dart';
 import 'mosque_list_card.dart';
 
-class MosquesListView extends StatelessWidget {
-  final List<Mosque> mosques;
-  final Mosque? selectedMosque;
+/// Sanctuary Mosque List View with instant local search, pull-to-refresh, & empty states.
+class MosquesListView extends StatefulWidget {
+  final List<Mosque> allMosques;
+  final List<Mosque> filteredMosques;
+  final String searchQuery;
+  final ValueChanged<String> onSearchChanged;
   final ValueChanged<Mosque> onMosqueSelected;
   final ValueChanged<Mosque> onDirections;
   final Future<void> Function() onRefresh;
@@ -19,8 +23,10 @@ class MosquesListView extends StatelessWidget {
 
   const MosquesListView({
     super.key,
-    required this.mosques,
-    required this.selectedMosque,
+    required this.allMosques,
+    required this.filteredMosques,
+    required this.searchQuery,
+    required this.onSearchChanged,
     required this.onMosqueSelected,
     required this.onDirections,
     required this.onRefresh,
@@ -28,83 +34,159 @@ class MosquesListView extends StatelessWidget {
   });
 
   @override
+  State<MosquesListView> createState() => _MosquesListViewState();
+}
+
+class _MosquesListViewState extends State<MosquesListView> {
+  late final TextEditingController _searchController;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController(text: widget.searchQuery);
+  }
+
+  @override
+  void didUpdateWidget(covariant MosquesListView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.searchQuery != _searchController.text) {
+      _searchController.text = widget.searchQuery;
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.allMosques.isEmpty) {
+      return _EmptyMosquesState(
+        title: 'no_mosques_found'.tr(),
+        subtitle: 'no_mosques_found_desc'.tr(),
+        actionText: 'radius_5km'.tr(),
+        onAction: widget.onExpandRadius,
+      );
+    }
+
+    final nearestId = widget.allMosques.first.id;
+
+    return Column(
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 6.h),
+          child: CustomTextField(
+            controller: _searchController,
+            hint: 'mosque_search_hint'.tr(),
+            prefixIcon: Icon(Icons.search_rounded, size: 19.sp),
+            suffixIcon: widget.searchQuery.isNotEmpty
+                ? IconButton(
+                    icon: Icon(Icons.close_rounded, size: 18.sp),
+                    onPressed: () {
+                      _searchController.clear();
+                      widget.onSearchChanged('');
+                    },
+                  )
+                : null,
+            onChanged: widget.onSearchChanged,
+          ),
+        ),
+        Expanded(
+          child: widget.filteredMosques.isEmpty
+              ? _EmptyMosquesState(
+                  title: 'mosque_search_empty'.tr(),
+                  subtitle: 'mosque_search_hint'.tr(),
+                )
+              : AppRefreshIndicator(
+                  onRefresh: widget.onRefresh,
+                  child: ListView.builder(
+                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: EdgeInsets.only(top: 2.h, bottom: 20.h),
+                    itemCount: widget.filteredMosques.length,
+                    itemBuilder: (context, index) {
+                      final mosque = widget.filteredMosques[index];
+                      return MosqueListCard(
+                        key: ValueKey<String>(mosque.id),
+                        mosque: mosque,
+                        isNearest: mosque.id == nearestId,
+                        onTap: () => widget.onMosqueSelected(mosque),
+                        onDirections: () => widget.onDirections(mosque),
+                      );
+                    },
+                  ),
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+class _EmptyMosquesState extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final String? actionText;
+  final VoidCallback? onAction;
+
+  const _EmptyMosquesState({
+    required this.title,
+    required this.subtitle,
+    this.actionText,
+    this.onAction,
+  });
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final appColors = context.appColors;
 
-    if (mosques.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 32.w),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 72.r,
-                height: 72.r,
-                decoration: BoxDecoration(
-                  color: appColors.badgeBackground,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: appColors.accentGold.withValues(alpha: 0.3),
-                    width: 1.0,
-                  ),
-                ),
-                child: Icon(
-                  FlutterIslamicIcons.locationMosque,
-                  size: 34.sp,
-                  color: theme.colorScheme.primary,
-                ),
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 32.w),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            OctagonalIconFrame(
+              size: 62,
+              active: true,
+              child: Icon(
+                FlutterIslamicIcons.locationMosque,
+                size: 26.sp,
+                color: appColors.accentGold,
               ),
-              Gap(16.h),
-              Text(
-                'no_mosques_found'.tr(),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16.sp,
-                ),
+            ),
+            Gap(16.h),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                fontSize: 15.5.sp.clamp(14.0, 19.0),
               ),
-              Gap(8.h),
-              Text(
-                'no_mosques_found_desc'.tr(),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: appColors.textMuted,
-                  fontSize: 13.sp,
-                ),
+            ),
+            Gap(6.h),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: appColors.textMuted,
+                fontSize: 12.5.sp.clamp(11.5, 15.0),
               ),
-              Gap(20.h),
+            ),
+            if (actionText != null && onAction != null) ...[
+              Gap(18.h),
               CustomButton(
-                text: 'radius_5km'.tr(),
-                width: 140.w,
+                text: actionText!,
+                width: 150.w,
                 height: 44.h,
                 borderRadius: 12,
                 fontSize: 13.sp,
-                onPressed: onExpandRadius,
-              ),
+                onPressed: onAction,
+              ).buttonAnimation(),
             ],
-          ),
+          ],
         ),
-      );
-    }
-
-    return RefreshIndicator(
-      color: theme.colorScheme.primary,
-      backgroundColor: theme.colorScheme.surface,
-      onRefresh: onRefresh,
-      child: ListView.builder(
-        padding: EdgeInsets.symmetric(vertical: 8.h),
-        itemCount: mosques.length,
-        itemBuilder: (context, index) {
-          final mosque = mosques[index];
-          return MosqueListCard(
-            mosque: mosque,
-            isNearest: index == 0,
-            onTap: () => onMosqueSelected(mosque),
-            onDirections: () => onDirections(mosque),
-          );
-        },
       ),
     );
   }

@@ -14,6 +14,7 @@ import '../../../hadith/data/repositories/hadith_repository_impl.dart';
 import '../../../hadith/presentation/cubit/daily_hadith_cubit.dart';
 import '../../../quran/presentation/cubit/daily_wird_cubit.dart';
 import '../../../seasonal/presentation/cubit/seasonal_cubit.dart';
+import '../../../worship_stats/presentation/cubit/daily_salawat_cubit.dart';
 import '../../../worship_stats/presentation/cubit/worship_checkin_cubit.dart';
 import '../../presentation/cubit/prayer_times_cubit.dart';
 import '../../presentation/cubit/prayer_times_state.dart';
@@ -23,7 +24,9 @@ import 'home_prayer_slivers.dart';
 
 /// Tab 0: Home & Prayer Times backed by [CustomScrollView] and pinned mini Hero HUD.
 class HomePrayerView extends StatelessWidget {
-  const HomePrayerView({super.key});
+  final VoidCallback? onOpenAzkarTab;
+
+  const HomePrayerView({super.key, this.onOpenAzkarTab});
 
   @override
   Widget build(BuildContext context) {
@@ -36,29 +39,29 @@ class HomePrayerView extends StatelessWidget {
         if (sl.isRegistered<DailyHadithCubit>())
           BlocProvider.value(value: sl<DailyHadithCubit>()..loadDailyHadith())
         else
-          BlocProvider(
-            create: (_) => DailyHadithCubit(
-              repository: HadithRepositoryImpl(
-                localDataSource: HadithLocalDataSourceImpl(),
-              ),
-            )..loadDailyHadith(),
-          ),
+          BlocProvider(create: (_) => DailyHadithCubit(repository: HadithRepositoryImpl(localDataSource: HadithLocalDataSourceImpl()))..loadDailyHadith()),
         if (sl.isRegistered<WorshipCheckinCubit>())
           BlocProvider(create: (_) => sl<WorshipCheckinCubit>()..loadToday())
         else
           BlocProvider(create: (_) => WorshipCheckinCubit()),
+        if (sl.isRegistered<DailySalawatCubit>())
+          BlocProvider.value(value: sl<DailySalawatCubit>()..loadToday())
+        else
+          BlocProvider(create: (_) => DailySalawatCubit()),
         if (sl.isRegistered<SeasonalCubit>())
           BlocProvider.value(value: sl<SeasonalCubit>()..refresh())
         else
           BlocProvider(create: (_) => SeasonalCubit()..refresh()),
       ],
-      child: const _HomePrayerContent(),
+      child: _HomePrayerContent(onOpenAzkarTab: onOpenAzkarTab),
     );
   }
 }
 
 class _HomePrayerContent extends StatefulWidget {
-  const _HomePrayerContent();
+  final VoidCallback? onOpenAzkarTab;
+
+  const _HomePrayerContent({this.onOpenAzkarTab});
 
   @override
   State<_HomePrayerContent> createState() => _HomePrayerContentState();
@@ -154,6 +157,7 @@ class _HomePrayerContentState extends State<_HomePrayerContent> {
               context,
               heroKey: _heroCardKey,
               bottomClearance: bottomPad,
+              onOpenAzkarTab: widget.onOpenAzkarTab,
             ),
           ),
           Positioned(
