@@ -230,7 +230,7 @@
   "open_in_maps": "فتح في الخرائط",
   "gps_required_for_mosques": "يرجى تفعيل الـ GPS لتحديد المساجد المحيطة بك بدقة",
   "retry": "إعادة المحاولة",
-  "pre_prayer_notification": "تنبيه قبل الصلاة بـ 5 دقائق",
+  "pre_prayer_notification": "تنبيه ما قبل الصلاة",
   "pre_prayer_notification_desc": "إشعار هادئ للاستعداد والوضوء قبل دخول وقت الصلاة",
   "prayer_time_arrived": "حان الآن موعد صلاة {name}",
   "stop_adhan": "إيقاف الأذان",

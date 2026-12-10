@@ -9,10 +9,13 @@ import '../../../core/services/native/permission_readiness_cubit.dart';
 import '../../../core/theme/typography.dart';
 import '../../../core/utils/extensions.dart';
 import '../../../core/widgets/custom_app_bar.dart';
+import '../../../core/widgets/custom_bottom_sheet.dart';
 import '../../../core/widgets/permissions_checklist_sheet.dart';
 import '../../quran/presentation/cubit/daily_wird_cubit.dart';
 import '../presentation/cubit/settings_cubit.dart';
 import '../presentation/cubit/settings_state.dart';
+import '../presentation/views/widgets/location_selector_sheet.dart';
+import '../presentation/views/widgets/muadhin_selector_sheet.dart';
 import '../presentation/views/widgets/settings_about_card.dart';
 import '../presentation/views/widgets/settings_appearance_card.dart';
 import '../presentation/views/widgets/settings_hero_header.dart';
@@ -98,6 +101,30 @@ class _SettingsView extends StatelessWidget {
                       (state.azkarNotification ? 1 : 0) +
                       (state.audioPrefs.salawatEnabled ? 1 : 0),
                   isReliabilityOptimal: state.isReliabilityOptimal,
+                  onLocationTap: () => showCustomBottomSheet(
+                    context: context,
+                    child: LocationSelectorSheet(
+                      currentLocationName: state.getDisplayLocation(isAr),
+                      isManual: state.isManualLocation,
+                      onLocationSelected: (ar, en, isMan, lat, lng) {
+                        final c = context.read<SettingsCubit>();
+                        if (isMan) {
+                          c.setManualLocation(lat: lat, lng: lng, nameAr: ar, nameEn: en);
+                        } else {
+                          c.resetToGps(lat: lat, lng: lng, nameAr: ar, nameEn: en);
+                        }
+                      },
+                    ),
+                  ),
+                  onMuadhinTap: state.athanSound
+                      ? () => showCustomBottomSheet(
+                            context: context,
+                            child: MuadhinSelectorSheet(
+                              selectedId: state.selectedMuadhin.id,
+                              onSelect: context.read<SettingsCubit>().setMuadhinVoice,
+                            ),
+                          )
+                      : null,
                   onFixPermissions: () => PermissionsChecklistSheet.show(
                     context,
                     context.read<PermissionReadinessCubit>(),
