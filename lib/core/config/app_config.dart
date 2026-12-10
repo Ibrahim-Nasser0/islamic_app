@@ -5,8 +5,14 @@ class AppConfig {
   AppConfig._();
 
   static const String appName = 'نُورَك';
-  static const String appVersion = '1.1.0';
-  static const String buildNumber = '0';
+  static const String appVersion = String.fromEnvironment(
+    'APP_VERSION',
+    defaultValue: '1.1.0',
+  );
+  static const String buildNumber = String.fromEnvironment(
+    'BUILD_NUMBER',
+    defaultValue: '12',
+  );
   static const String webSite = 'https://noorak.vercel.app/';
 
   // Developer Info
