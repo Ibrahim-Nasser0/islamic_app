@@ -15,19 +15,26 @@ class TimedAzkarCubit extends Cubit<TimedAzkarState> {
     DailyPrayerSchedule? schedule,
   }) {
     final current = now ?? DateTime.now();
-    DateTime morningStart = DateTime(current.year, current.month, current.day, 3, 30);
+    DateTime wakingStart = DateTime(current.year, current.month, current.day, 4, 0);
+    DateTime morningStart = DateTime(current.year, current.month, current.day, 5, 30);
     DateTime eveningStart = DateTime(current.year, current.month, current.day, 15, 0);
     final sleepStart = DateTime(current.year, current.month, current.day, 21, 30);
 
     if (schedule != null) {
       for (final p in schedule.prayers) {
-        if (p.type == PrayerType.fajr) morningStart = p.time;
+        if (p.type == PrayerType.fajr) {
+          wakingStart = p.time.subtract(const Duration(minutes: 30));
+          morningStart = p.time.add(const Duration(minutes: 30));
+        }
         if (p.type == PrayerType.asr) eveningStart = p.time;
       }
     }
 
-    if (!current.isBefore(sleepStart) || current.isBefore(morningStart)) {
+    if (!current.isBefore(sleepStart) || current.isBefore(wakingStart)) {
       return AzkarTimePeriod.sleep;
+    }
+    if (current.isBefore(morningStart)) {
+      return AzkarTimePeriod.wakingUp;
     }
     if (current.isBefore(eveningStart)) {
       return AzkarTimePeriod.morning;

@@ -23,6 +23,7 @@ class HomePrayerSlivers {
     BuildContext context, {
     required GlobalKey heroKey,
     required double bottomClearance,
+    VoidCallback? onOpenAzkarTab,
   }) {
     return [
       SliverToBoxAdapter(
@@ -75,7 +76,7 @@ class HomePrayerSlivers {
                         children: [
                           const HomeStaggeredEntry(index: 2, child: HomeQuickActionsBar()),
                           Gap(20.h),
-                          const HomeStaggeredEntry(index: 3, child: HomeTimedAzkarCard()),
+                          HomeStaggeredEntry(index: 3, child: HomeTimedAzkarCard(onOpenAllAzkar: onOpenAzkarTab)),
                           Gap(20.h),
                           const HomeStaggeredEntry(index: 4, child: HomeDailyWirdCard()),
                         ],
@@ -102,7 +103,7 @@ class HomePrayerSlivers {
                     Gap(24.h),
                     const HomeStaggeredEntry(index: 2, child: HomeQuickActionsBar()),
                     Gap(24.h),
-                    const HomeStaggeredEntry(index: 3, child: HomeTimedAzkarCard()),
+                    HomeStaggeredEntry(index: 3, child: HomeTimedAzkarCard(onOpenAllAzkar: onOpenAzkarTab)),
                     Gap(24.h),
                     const HomeStaggeredEntry(index: 4, child: HomeDailyWirdCard()),
                     Gap(24.h),

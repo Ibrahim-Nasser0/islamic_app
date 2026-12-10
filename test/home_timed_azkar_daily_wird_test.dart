@@ -1,14 +1,23 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_app/core/theme/app_theme.dart';
+import 'package:islamic_app/core/widgets/widgets.dart';
 import 'package:islamic_app/features/azkar/data/datasources/azkar_local_data_source.dart';
 import 'package:islamic_app/features/azkar/domain/entities/azkar_category.dart';
 import 'package:islamic_app/features/azkar/domain/entities/dhikr_item.dart';
 import 'package:islamic_app/features/azkar/presentation/cubit/timed_azkar_cubit.dart';
 import 'package:islamic_app/features/azkar/presentation/cubit/timed_azkar_state.dart';
+import 'package:islamic_app/features/home/views/widgets/home_timed_azkar_card.dart';
 import 'package:islamic_app/features/quran/data/datasources/daily_wird_calculator.dart';
 import 'package:islamic_app/features/quran/presentation/cubit/daily_wird_cubit.dart';
 import 'package:islamic_app/features/settings/data/datasources/settings_local_data_source.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/home_layout_fakes.dart';
 
 class _FakeAzkarDataSource implements AzkarLocalDataSource {
   final Map<String, List<DhikrItem>> _store = {
@@ -21,6 +30,9 @@ class _FakeAzkarDataSource implements AzkarLocalDataSource {
     ],
     'sleep': [
       const DhikrItem(id: 's1', arabicText: 'ذكر النوم ١', targetCount: 1, remainingCount: 1),
+    ],
+    'waking_up': [
+      const DhikrItem(id: 'w1', arabicText: 'ذكر الاستيقاظ ١', targetCount: 1, remainingCount: 1),
     ],
   };
 
@@ -140,7 +152,11 @@ void main() {
   });
 
   group('TimedAzkarCubit', () {
-    test('resolves time period based on clock', () {
+    test('resolves 4 time periods including wakingUp based on clock', () {
+      expect(
+        TimedAzkarCubit.resolveRecommendedPeriod(now: DateTime(2026, 11, 25, 4, 30)),
+        AzkarTimePeriod.wakingUp,
+      );
       expect(
         TimedAzkarCubit.resolveRecommendedPeriod(now: DateTime(2026, 11, 25, 8, 0)),
         AzkarTimePeriod.morning,
@@ -157,6 +173,73 @@ void main() {
         TimedAzkarCubit.resolveRecommendedPeriod(now: DateTime(2026, 11, 25, 2, 0)),
         AzkarTimePeriod.sleep,
       );
+    });
+
+    test('AzkarLocalDataSource separates sleep and waking_up categories', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final ds = AzkarLocalDataSourceImpl(sharedPreferences: prefs);
+      final cats = await ds.getCategories();
+      final ids = cats.map((c) => c.id).toList();
+      expect(ids, containsAll(['sleep', 'waking_up']));
+      final waking = await ds.getCategoryById('waking_up');
+      expect(waking.items.length, 3);
+      expect(waking.items.first.arabicText, contains('أَحْيَانَا'));
+    });
+
+    testWidgets('HomeTimedAzkarCard renders SanctuaryEditorialCard without period switcher & opens Azkar tab', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await EasyLocalization.ensureInitialized();
+      bool openedAzkarTab = false;
+      final cubit = TimedAzkarCubit(_FakeAzkarDataSource());
+      await cubit.loadForCurrentTime(now: DateTime(2026, 11, 25, 8, 0));
+
+      await tester.pumpWidget(
+        EasyLocalization(
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          path: 'assets/lang',
+          startLocale: const Locale('ar'),
+          fallbackLocale: const Locale('ar'),
+          saveLocale: false,
+          assetLoader: const FileJsonAssetLoader(),
+          child: Builder(
+            builder: (context) => ScreenUtilInit(
+              designSize: const Size(375, 812),
+              builder: (_, _) => MaterialApp(
+                theme: AppTheme.lightTheme,
+                locale: const Locale('ar'),
+                supportedLocales: context.supportedLocales,
+                localizationsDelegates: [
+                  EasyLocalization.of(context)!.delegate,
+                  ...GlobalMaterialLocalizations.delegates,
+                ],
+                home: Scaffold(
+                  body: BlocProvider.value(
+                    value: cubit,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: HomeTimedAzkarCard(
+                        onOpenAllAzkar: () => openedAzkarTab = true,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SanctuaryEditorialCard), findsOneWidget);
+      expect(find.byType(CustomSegmentedControl), findsNothing);
+      expect(find.text('أذكار الصباح'), findsOneWidget);
+      expect(find.text('كل الأذكار'), findsOneWidget);
+
+      await tester.tap(find.text('كل الأذكار'));
+      await tester.pump();
+      expect(openedAzkarTab, isTrue);
+      await cubit.close();
     });
 
     test('decrements active dhikr and resets current period', () async {

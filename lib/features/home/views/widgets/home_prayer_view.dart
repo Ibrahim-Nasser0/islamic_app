@@ -24,7 +24,9 @@ import 'home_prayer_slivers.dart';
 
 /// Tab 0: Home & Prayer Times backed by [CustomScrollView] and pinned mini Hero HUD.
 class HomePrayerView extends StatelessWidget {
-  const HomePrayerView({super.key});
+  final VoidCallback? onOpenAzkarTab;
+
+  const HomePrayerView({super.key, this.onOpenAzkarTab});
 
   @override
   Widget build(BuildContext context) {
@@ -51,13 +53,15 @@ class HomePrayerView extends StatelessWidget {
         else
           BlocProvider(create: (_) => SeasonalCubit()..refresh()),
       ],
-      child: const _HomePrayerContent(),
+      child: _HomePrayerContent(onOpenAzkarTab: onOpenAzkarTab),
     );
   }
 }
 
 class _HomePrayerContent extends StatefulWidget {
-  const _HomePrayerContent();
+  final VoidCallback? onOpenAzkarTab;
+
+  const _HomePrayerContent({this.onOpenAzkarTab});
 
   @override
   State<_HomePrayerContent> createState() => _HomePrayerContentState();
@@ -153,6 +157,7 @@ class _HomePrayerContentState extends State<_HomePrayerContent> {
               context,
               heroKey: _heroCardKey,
               bottomClearance: bottomPad,
+              onOpenAzkarTab: widget.onOpenAzkarTab,
             ),
           ),
           Positioned(
