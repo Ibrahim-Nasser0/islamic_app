@@ -22,10 +22,12 @@ import '../services/notification/audio_reminders_scheduler.dart';
 void registerPlan4Dependencies(GetIt sl) {
   sl.registerLazySingleton<WorshipStatsDao>(() => sl<AppDatabase>().worshipStatsDao);
   sl.registerLazySingleton<WorshipStatsRepository>(
-    () => WorshipStatsRepositoryImpl(dao: sl(), settingsDs: sl()),
+    () => WorshipStatsRepositoryImpl(dao: sl(), settingsDs: sl(), nativeBridge: sl()),
   );
   sl.registerFactory(() => WorshipStatsCubit(repository: sl()));
-  sl.registerFactory(() => WorshipCheckinCubit(repository: sl()));
+  sl.registerLazySingleton(
+    () => WorshipCheckinCubit(repository: sl(), nativeBridge: sl()),
+  );
   sl.registerLazySingleton(
     () => DailySalawatCubit(prefs: sl(), tasbeehDao: sl()),
   );
@@ -59,6 +61,8 @@ void registerPlan5Dependencies(GetIt sl) {
       azkarLocalDataSource: sl(),
       tasbeehDao: sl(),
       dailySalawatCubit: sl(),
+      worshipStatsDao: sl(),
+      worshipCheckinCubit: sl(),
     ),
   );
   sl.registerLazySingleton<AudioRemindersScheduler>(

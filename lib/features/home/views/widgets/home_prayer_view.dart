@@ -41,7 +41,7 @@ class HomePrayerView extends StatelessWidget {
         else
           BlocProvider(create: (_) => DailyHadithCubit(repository: HadithRepositoryImpl(localDataSource: HadithLocalDataSourceImpl()))..loadDailyHadith()),
         if (sl.isRegistered<WorshipCheckinCubit>())
-          BlocProvider(create: (_) => sl<WorshipCheckinCubit>()..loadToday())
+          BlocProvider.value(value: sl<WorshipCheckinCubit>()..loadToday())
         else
           BlocProvider(create: (_) => WorshipCheckinCubit()),
         if (sl.isRegistered<DailySalawatCubit>())

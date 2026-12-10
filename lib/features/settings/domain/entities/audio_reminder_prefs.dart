@@ -97,6 +97,10 @@ class AudioReminderPrefs extends Equatable {
   final int ramadanTarawihOffsetMin;
   final bool ramadanQadrEnabled;
   final bool eidMorningTakbeerEnabled;
+  final bool postPrayerCheckinEnabled;
+  final int postPrayerDelayMinutes;
+  final int postPrayerSnoozeMinutes;
+  final bool postPrayerSilent;
 
   const AudioReminderPrefs({
     this.prePrayerOffsetMinutes = 5,
@@ -114,6 +118,10 @@ class AudioReminderPrefs extends Equatable {
     this.ramadanTarawihOffsetMin = 20,
     this.ramadanQadrEnabled = true,
     this.eidMorningTakbeerEnabled = true,
+    this.postPrayerCheckinEnabled = false,
+    this.postPrayerDelayMinutes = 30,
+    this.postPrayerSnoozeMinutes = 15,
+    this.postPrayerSilent = false,
   });
 
   AudioReminderPrefs copyWith({
@@ -132,6 +140,10 @@ class AudioReminderPrefs extends Equatable {
     int? ramadanTarawihOffsetMin,
     bool? ramadanQadrEnabled,
     bool? eidMorningTakbeerEnabled,
+    bool? postPrayerCheckinEnabled,
+    int? postPrayerDelayMinutes,
+    int? postPrayerSnoozeMinutes,
+    bool? postPrayerSilent,
   }) {
     return AudioReminderPrefs(
       prePrayerOffsetMinutes:
@@ -158,25 +170,23 @@ class AudioReminderPrefs extends Equatable {
       ramadanQadrEnabled: ramadanQadrEnabled ?? this.ramadanQadrEnabled,
       eidMorningTakbeerEnabled:
           eidMorningTakbeerEnabled ?? this.eidMorningTakbeerEnabled,
+      postPrayerCheckinEnabled:
+          postPrayerCheckinEnabled ?? this.postPrayerCheckinEnabled,
+      postPrayerDelayMinutes:
+          (postPrayerDelayMinutes ?? this.postPrayerDelayMinutes).clamp(5, 120),
+      postPrayerSnoozeMinutes:
+          (postPrayerSnoozeMinutes ?? this.postPrayerSnoozeMinutes).clamp(5, 45),
+      postPrayerSilent: postPrayerSilent ?? this.postPrayerSilent,
     );
   }
 
   @override
   List<Object?> get props => [
-        prePrayerOffsetMinutes,
-        prePrayerTone,
-        salawatEnabled,
-        salawatIntervalMinutes,
-        salawatQuietEnabled,
-        salawatQuietStartMinutes,
-        salawatQuietEndMinutes,
-        salawatSoundMode,
-        salawatQuickActionEnabled,
-        ramadanSuhoorEnabled,
-        ramadanSuhoorOffsetMin,
-        ramadanTarawihEnabled,
-        ramadanTarawihOffsetMin,
-        ramadanQadrEnabled,
-        eidMorningTakbeerEnabled,
+        prePrayerOffsetMinutes, prePrayerTone, salawatEnabled, salawatIntervalMinutes,
+        salawatQuietEnabled, salawatQuietStartMinutes, salawatQuietEndMinutes,
+        salawatSoundMode, salawatQuickActionEnabled, ramadanSuhoorEnabled,
+        ramadanSuhoorOffsetMin, ramadanTarawihEnabled, ramadanTarawihOffsetMin,
+        ramadanQadrEnabled, eidMorningTakbeerEnabled, postPrayerCheckinEnabled,
+        postPrayerDelayMinutes, postPrayerSnoozeMinutes, postPrayerSilent,
       ];
 }

@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-
-import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../domain/entities/qibla_data.dart';
 

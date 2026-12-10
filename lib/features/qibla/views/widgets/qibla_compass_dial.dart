@@ -1,10 +1,7 @@
 import 'dart:math' as math;
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../domain/entities/qibla_data.dart';
 import 'qibla_astrolabe_painter.dart';

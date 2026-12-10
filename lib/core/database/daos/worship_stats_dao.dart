@@ -53,6 +53,32 @@ class WorshipStatsDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
+  /// Idempotently sets [type] done state for [dateKey] without toggling/unchecking accidentally.
+  Future<void> setPrayerDone(
+    String dateKey,
+    PrayerType type,
+    bool done,
+  ) async {
+    if (type == PrayerType.sunrise) return;
+    await transaction(() async {
+      final row = await getPrayerLogForDate(dateKey);
+      await into(prayerDailyLogs).insertOnConflictUpdate(
+        PrayerDailyLogsCompanion(
+          dateKey: Value(dateKey),
+          fajrDone: Value(type == PrayerType.fajr ? done : (row?.fajrDone ?? false)),
+          dhuhrDone: Value(type == PrayerType.dhuhr ? done : (row?.dhuhrDone ?? false)),
+          asrDone: Value(type == PrayerType.asr ? done : (row?.asrDone ?? false)),
+          maghribDone: Value(type == PrayerType.maghrib ? done : (row?.maghribDone ?? false)),
+          ishaDone: Value(type == PrayerType.isha ? done : (row?.ishaDone ?? false)),
+          azkarMorningDone: Value(row?.azkarMorningDone ?? false),
+          azkarEveningDone: Value(row?.azkarEveningDone ?? false),
+          sunnahFasting: Value(row?.sunnahFasting ?? false),
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
+    });
+  }
+
   Future<void> markAzkarDone(String dateKey, {required String categoryId}) async {
     if (categoryId != 'morning' && categoryId != 'evening') return;
     await transaction(() async {

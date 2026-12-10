@@ -18,7 +18,8 @@ object NativeAlarmScheduler {
         }
         schedulePrayersFromPayload(context, payload)
         val enabled = payload.optBoolean("adhanEnabled", false) ||
-            payload.optBoolean("preAlertEnabled", false)
+            payload.optBoolean("preAlertEnabled", false) ||
+            payload.optBoolean("postCheckinEnabled", false)
         if (enabled) NativeAlarmReplenisher.ensureMaintenanceScheduled(context)
     }
 
@@ -26,8 +27,9 @@ object NativeAlarmScheduler {
         cancelAllPrayerAlarms(context, clearCoverage = false)
         val adhanEnabled = payload.optBoolean("adhanEnabled", false)
         val preEnabled = payload.optBoolean("preAlertEnabled", false)
+        val postEnabled = payload.optBoolean("postCheckinEnabled", false)
         val cachedUntil = NativeCalendarCache.computeLastCachedMillis(payload)
-        if (!adhanEnabled && !preEnabled) {
+        if (!adhanEnabled && !preEnabled && !postEnabled) {
             NativeScheduleStore.saveCoverageTimestamps(context, 0L, cachedUntil)
             return
         }
@@ -36,9 +38,9 @@ object NativeAlarmScheduler {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val rollingDays = NativeCalendarCache.extractWindowDays(payload, WINDOW_DAYS)
         val maxScheduled = if (rollingDays.isNotEmpty()) {
-            scheduleRollingWindow(context, alarmManager, payload, rollingDays, adhanEnabled, preEnabled, now)
+            scheduleRollingWindow(context, alarmManager, payload, rollingDays, adhanEnabled, preEnabled, postEnabled, now)
         } else {
-            scheduleLegacyEntries(context, alarmManager, payload, adhanEnabled, preEnabled, now)
+            scheduleLegacyEntries(context, alarmManager, payload, adhanEnabled, preEnabled, postEnabled, now)
         }
         NativeScheduleStore.saveCoverageTimestamps(context, maxScheduled, cachedUntil)
     }
@@ -50,6 +52,7 @@ object NativeAlarmScheduler {
         days: List<ScheduledDayEntry>,
         adhanEnabled: Boolean,
         preEnabled: Boolean,
+        postEnabled: Boolean,
         now: Long,
     ): Long {
         val lockscreen = payload.optBoolean("lockscreenEnabled", true)
@@ -59,6 +62,9 @@ object NativeAlarmScheduler {
         val preOffsetMin = payload.optInt("preAlertOffsetMinutes", 5).coerceAtLeast(1)
         val preTone = payload.optString("preAlertTone", "prayer_voice")
         val preOffsetMs = preOffsetMin * 60_000L
+        val postDelayMin = payload.optInt("postCheckinDelayMinutes", 30).coerceIn(5, 120)
+        val postSnoozeMin = payload.optInt("postCheckinSnoozeMinutes", 15).coerceIn(5, 45)
+        val postSilent = payload.optBoolean("postCheckinSilent", false)
         var maxScheduled = 0L
 
         days.forEachIndexed { dayIndex, day ->
@@ -81,10 +87,47 @@ object NativeAlarmScheduler {
                     )
                     if (adhanAt > maxScheduled) maxScheduled = adhanAt
                 }
+                if (postEnabled) {
+                    val nextPrayerAt = when {
+                        pIdx + 1 < day.prayerMillis.size -> day.prayerMillis[pIdx + 1]
+                        dayIndex + 1 < days.size && days[dayIndex + 1].prayerMillis.isNotEmpty() -> days[dayIndex + 1].prayerMillis[0]
+                        else -> 0L
+                    }
+                    val postAt = clampPostCheckinMillis(adhanAt, postDelayMin, nextPrayerAt)
+                    if (postAt != null && postAt > now + TRIGGER_BUFFER_MS) {
+                        val dateKey = formatDateKey(adhanAt)
+                        NativeAlarmDispatcher.schedulePostCheckin(
+                            context, alarmManager, PostPrayerCheckinReceiver.BASE_ALARM_ID + dayIndex * 10 + pIdx,
+                            postAt, key, pIdx, dateKey, titleAr, titleEn, lang,
+                            postDelayMin, postSnoozeMin, postSilent, nextPrayerAt,
+                        )
+                        if (postAt > maxScheduled) maxScheduled = postAt
+                    }
+                }
             }
         }
         return maxScheduled
     }
+
+    private fun clampPostCheckinMillis(adhanAt: Long, delayMin: Int, nextPrayerAt: Long): Long? {
+        var target = adhanAt + delayMin * 60_000L
+        if (nextPrayerAt > 0L) {
+            val maxAllowed = nextPrayerAt - 5 * 60_000L
+            val minAllowed = adhanAt + 5 * 60_000L
+            if (maxAllowed < minAllowed) return null
+            if (target > maxAllowed) target = maxAllowed
+        }
+        return target
+    }
+
+    private fun formatDateKey(millis: Long): String {
+        val cal = Calendar.getInstance().apply { timeInMillis = millis }
+        val m = (cal.get(Calendar.MONTH) + 1).toString().padLeftZero()
+        val d = cal.get(Calendar.DAY_OF_MONTH).toString().padLeftZero()
+        return "${cal.get(Calendar.YEAR)}-$m-$d"
+    }
+
+    private fun String.padLeftZero(): String = if (length < 2) "0$this" else this
 
     private fun scheduleLegacyEntries(
         context: Context,
@@ -92,6 +135,7 @@ object NativeAlarmScheduler {
         payload: JSONObject,
         adhanEnabled: Boolean,
         preEnabled: Boolean,
+        postEnabled: Boolean,
         now: Long,
     ): Long {
         val entries = payload.optJSONArray("entries") ?: return 0L
@@ -99,6 +143,9 @@ object NativeAlarmScheduler {
         val lang = payload.optString("languageCode", "ar")
         val preOffsetMin = payload.optInt("preAlertOffsetMinutes", 5).coerceAtLeast(1)
         val preTone = payload.optString("preAlertTone", "prayer_voice")
+        val postDelayMin = payload.optInt("postCheckinDelayMinutes", 30).coerceIn(5, 120)
+        val postSnoozeMin = payload.optInt("postCheckinSnoozeMinutes", 15).coerceIn(5, 45)
+        val postSilent = payload.optBoolean("postCheckinSilent", false)
         var maxScheduled = 0L
         for (i in 0 until entries.length()) {
             val item = entries.optJSONObject(i) ?: continue
@@ -107,11 +154,9 @@ object NativeAlarmScheduler {
             val titleEn = item.optString("titleEn")
             val preAt = item.optLong("preAtMillis")
             val adhanAt = item.optLong("adhanAtMillis")
+            val postAt = item.optLong("postAtMillis", 0L)
             if (preEnabled && preAt > now + TRIGGER_BUFFER_MS) {
-                val preRaw = item.optString(
-                    "preRawSound",
-                    NotificationChannelRegistry.resolvePreRawSound(preTone, key),
-                )
+                val preRaw = item.optString("preRawSound", NotificationChannelRegistry.resolvePreRawSound(preTone, key))
                 NativeAlarmDispatcher.schedulePre(
                     context, alarmManager, item.optInt("preId"), preAt, key, titleAr, titleEn, lang,
                     preOffsetMin = preOffsetMin, preTone = preTone, rawSound = preRaw,
@@ -125,6 +170,16 @@ object NativeAlarmScheduler {
                     item.optString("hijriDateAr", ""), item.optString("hijriDateEn", ""),
                 )
                 if (adhanAt > maxScheduled) maxScheduled = adhanAt
+            }
+            if (postEnabled && postAt > now + TRIGGER_BUFFER_MS) {
+                val pIdx = item.optInt("prayerIndex", i % 5)
+                NativeAlarmDispatcher.schedulePostCheckin(
+                    context, alarmManager, item.optInt("postId", PostPrayerCheckinReceiver.BASE_ALARM_ID + i),
+                    postAt, key, pIdx, item.optString("dateKey", formatDateKey(adhanAt)),
+                    titleAr, titleEn, lang, postDelayMin, postSnoozeMin, postSilent,
+                    item.optLong("nextPrayerAtMillis", 0L),
+                )
+                if (postAt > maxScheduled) maxScheduled = postAt
             }
         }
         return maxScheduled
@@ -191,7 +246,11 @@ object NativeAlarmScheduler {
             for (i in 0 until 5) {
                 NativeAlarmDispatcher.cancelReceiver(context, alarmManager, 1000 + d * 10 + i, PrayerAlarmReceiver::class.java, PrayerAlarmReceiver.ACTION_PRE_PRAYER)
                 NativeAlarmDispatcher.cancelReceiver(context, alarmManager, 2000 + d * 10 + i, PrayerAlarmReceiver::class.java, PrayerAlarmReceiver.ACTION_ADHAN)
+                NativeAlarmDispatcher.cancelReceiver(context, alarmManager, PostPrayerCheckinReceiver.BASE_ALARM_ID + d * 10 + i, PostPrayerCheckinReceiver::class.java, PostPrayerCheckinReceiver.ACTION_POST_CHECKIN)
             }
+        }
+        for (i in 0 until 5) {
+            NativeAlarmDispatcher.cancelReceiver(context, alarmManager, PostPrayerCheckinReceiver.BASE_SNOOZE_ID + i, PostPrayerCheckinReceiver::class.java, PostPrayerCheckinReceiver.ACTION_POST_CHECKIN)
         }
         if (clearCoverage) {
             NativeCalendarCache.clearCalendarPayload(context)

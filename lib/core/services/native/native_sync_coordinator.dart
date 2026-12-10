@@ -1,17 +1,23 @@
 import 'package:flutter/widgets.dart';
-import '../../database/daos/tasbeeh_dao.dart';
-import '../../routes/app_router.dart';
-import '../../routes/routes.dart';
+
 import '../../../features/azkar/data/datasources/azkar_local_data_source.dart';
 import '../../../features/worship_stats/presentation/cubit/daily_salawat_cubit.dart';
+import '../../../features/worship_stats/presentation/cubit/worship_checkin_cubit.dart';
+import '../../database/daos/tasbeeh_dao.dart';
+import '../../database/daos/worship_stats_dao.dart';
+import '../../routes/app_router.dart';
+import '../../routes/routes.dart';
+import '../notification/post_prayer_schedule_calculator.dart';
 import 'native_alarm_bridge_service.dart';
 
-/// Synchronizes native lockscreen Azkar/Salawat updates and deep-link navigation with Flutter.
+/// Synchronizes native lockscreen Azkar, Salawat, & Post-Prayer check-in updates with Flutter.
 class NativeSyncCoordinator {
   final NativeAlarmBridgeService _bridge;
   final AzkarLocalDataSource _azkarLocalDataSource;
   final TasbeehDao? _tasbeehDao;
   final DailySalawatCubit? _dailySalawatCubit;
+  final WorshipStatsDao? _worshipStatsDao;
+  final WorshipCheckinCubit? _worshipCheckinCubit;
   VoidCallback? _onAdhanStarted;
 
   NativeSyncCoordinator({
@@ -19,10 +25,14 @@ class NativeSyncCoordinator {
     required AzkarLocalDataSource azkarLocalDataSource,
     TasbeehDao? tasbeehDao,
     DailySalawatCubit? dailySalawatCubit,
+    WorshipStatsDao? worshipStatsDao,
+    WorshipCheckinCubit? worshipCheckinCubit,
   })  : _bridge = bridge,
         _azkarLocalDataSource = azkarLocalDataSource,
         _tasbeehDao = tasbeehDao,
-        _dailySalawatCubit = dailySalawatCubit;
+        _dailySalawatCubit = dailySalawatCubit,
+        _worshipStatsDao = worshipStatsDao,
+        _worshipCheckinCubit = worshipCheckinCubit;
 
   void setAdhanStartedHandler(VoidCallback? callback) => _onAdhanStarted = callback;
 
@@ -43,26 +53,25 @@ class NativeSyncCoordinator {
       final dhikrId = entry['dhikrId'] as String?;
       final remaining = entry['remaining'] as int?;
       if (categoryId != null && dhikrId != null && remaining != null) {
-        await _azkarLocalDataSource.updateDhikrCount(
-          categoryId,
-          dhikrId,
-          remaining,
-        );
+        await _azkarLocalDataSource.updateDhikrCount(categoryId, dhikrId, remaining);
       }
     }
     final salawatDelta = await _bridge.consumeSalawatCount();
     if (salawatDelta > 0) {
-      final now = DateTime.now();
-      final key =
-          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-      await _tasbeehDao?.recordDailyLog(
-        dateKey: key,
-        tasbeehDelta: salawatDelta,
-      );
-      await _dailySalawatCubit?.increment(
-        delta: salawatDelta,
-        recordToTasbeehLog: false,
-      );
+      final key = PostPrayerScheduleCalculator.formatDateKey(DateTime.now());
+      await _tasbeehDao?.recordDailyLog(dateKey: key, tasbeehDelta: salawatDelta);
+      await _dailySalawatCubit?.increment(delta: salawatDelta, recordToTasbeehLog: false);
+    }
+    final checkins = await _bridge.consumePrayerCheckins();
+    if (checkins.isNotEmpty) {
+      for (final item in checkins) {
+        final dateKey = item['dateKey'];
+        final type = PostPrayerScheduleCalculator.parsePrayerKey(item['prayerKey']);
+        if (dateKey != null && dateKey.isNotEmpty && type != null) {
+          await _worshipStatsDao?.setPrayerDone(dateKey, type, true);
+        }
+      }
+      await _worshipCheckinCubit?.loadToday();
     }
   }
 
