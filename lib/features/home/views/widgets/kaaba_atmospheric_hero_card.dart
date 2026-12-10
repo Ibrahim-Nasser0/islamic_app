@@ -4,14 +4,14 @@ import 'package:gap/gap.dart';
 
 import '../../../../core/widgets/widgets.dart';
 import '../../presentation/models/time_of_day_atmosphere.dart';
-import 'hero_card_countdown_badge.dart';
 import 'hero_card_daily_dock.dart';
 import 'hero_card_meta_bar.dart';
 import 'hero_card_next_prayer_row.dart';
 import 'hero_card_progress_track.dart';
+import 'hero_occasion_pill.dart';
 import 'kaaba_silhouette_art.dart';
 
-/// Atmospheric Sanctuary Hero Card with Mecca skyline, countdown, occasion pill, and daily dock.
+/// Compact Atmospheric Sanctuary Hero Card with countdown, occasion pill, & interactive daily dock.
 class KaabaAtmosphericHeroCard extends StatelessWidget {
   final String location;
   final String hijriDate;
@@ -23,13 +23,18 @@ class KaabaAtmosphericHeroCard extends StatelessWidget {
   final double intervalProgress;
   final bool isManualLocation;
   final bool isRefreshingLocation;
-  final String sunriseTime;
-  final String lastThirdTime;
   final int completedPrayersCount;
+  final int salawatCount;
+  final IconData smartAnchorIcon;
+  final String smartAnchorLabel;
+  final String smartAnchorValue;
+  final bool smartAnchorHighlight;
   final String? todayOccasionLabel;
   final VoidCallback? onLocationTap;
   final VoidCallback? onDateTap;
   final VoidCallback? onWorshipTap;
+  final VoidCallback? onSalawatTap;
+  final VoidCallback? onSmartAnchorTap;
 
   const KaabaAtmosphericHeroCard({
     super.key,
@@ -43,20 +48,25 @@ class KaabaAtmosphericHeroCard extends StatelessWidget {
     this.intervalProgress = 0.0,
     this.isManualLocation = false,
     this.isRefreshingLocation = false,
-    this.sunriseTime = '--:--',
-    this.lastThirdTime = '--:--',
     this.completedPrayersCount = 0,
+    this.salawatCount = 0,
+    this.smartAnchorIcon = Icons.wb_twilight_rounded,
+    this.smartAnchorLabel = '',
+    this.smartAnchorValue = '--:--',
+    this.smartAnchorHighlight = false,
     this.todayOccasionLabel,
     this.onLocationTap,
     this.onDateTap,
     this.onWorshipTap,
+    this.onSalawatTap,
+    this.onSmartAnchorTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final atmosphere = DayAtmosphere.resolveCurrent();
-    final outerRadius = BorderRadius.circular(22.r);
-    final innerRadius = BorderRadius.circular(21.r);
+    final outerRadius = BorderRadius.circular(20.r);
+    final innerRadius = BorderRadius.circular(19.r);
 
     return RepaintBoundary(
       child: Container(
@@ -78,29 +88,21 @@ class KaabaAtmosphericHeroCard extends StatelessWidget {
         ),
         foregroundDecoration: BoxDecoration(
           borderRadius: outerRadius,
-          border: Border.all(
-            color: atmosphere.accentColor.withValues(alpha: 0.36),
-            width: 1.0,
-          ),
+          border: Border.all(color: atmosphere.accentColor.withValues(alpha: 0.36), width: 1.0),
         ),
         child: ClipRRect(
           borderRadius: innerRadius,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              ManuscriptCorners(
-                color: atmosphere.accentColor.withValues(alpha: 0.42),
-              ),
+              ManuscriptCorners(color: atmosphere.accentColor.withValues(alpha: 0.4)),
               PositionedDirectional(
-                bottom: -4.h,
+                bottom: -6.h,
                 end: -6.w,
                 child: ExcludeSemantics(
                   child: Opacity(
-                    opacity: 0.30,
-                    child: KaabaSilhouetteArt(
-                      goldColor: atmosphere.accentColor,
-                      phase: atmosphere.phase,
-                    ),
+                    opacity: 0.28,
+                    child: KaabaSilhouetteArt(goldColor: atmosphere.accentColor, phase: atmosphere.phase),
                   ),
                 ),
               ),
@@ -112,17 +114,14 @@ class KaabaAtmosphericHeroCard extends StatelessWidget {
                       gradient: LinearGradient(
                         begin: AlignmentDirectional.centerStart,
                         end: AlignmentDirectional.centerEnd,
-                        colors: [
-                          atmosphere.gradientColors.first.withValues(alpha: 0.40),
-                          Colors.transparent,
-                        ],
+                        colors: [atmosphere.gradientColors.first.withValues(alpha: 0.4), Colors.transparent],
                       ),
                     ),
                   ),
                 ),
               ),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -136,40 +135,36 @@ class KaabaAtmosphericHeroCard extends StatelessWidget {
                       onLocationTap: onLocationTap,
                       onDateTap: onDateTap,
                     ),
-                    if (todayOccasionLabel != null &&
-                        todayOccasionLabel!.isNotEmpty) ...[
-                      Gap(8.h),
-                      HeroOccasionPill(
-                        label: todayOccasionLabel!,
-                        atmosphere: atmosphere,
-                        onTap: onDateTap,
-                      ),
+                    if (todayOccasionLabel != null && todayOccasionLabel!.isNotEmpty) ...[
+                      Gap(6.h),
+                      HeroOccasionPill(label: todayOccasionLabel!, atmosphere: atmosphere, onTap: onDateTap),
                     ],
-                    Gap(11.h),
+                    Gap(9.h),
                     HeroCardNextPrayerRow(
                       nextPrayerName: nextPrayerName,
-                      atmosphere: atmosphere,
-                    ),
-                    Gap(9.h),
-                    HeroCardCountdownBadge(
                       nextPrayerTime: nextPrayerTime,
                       remainingTime: remainingTime,
                       atmosphere: atmosphere,
                     ),
-                    Gap(11.h),
+                    Gap(9.h),
                     HeroCardProgressTrack(
                       prevPrayerLabel: prevPrayerLabel,
                       nextPrayerName: nextPrayerName,
                       progress: intervalProgress,
                       atmosphere: atmosphere,
                     ),
-                    Gap(11.h),
+                    Gap(9.h),
                     HeroCardDailyDock(
-                      sunriseTime: sunriseTime,
-                      lastThirdTime: lastThirdTime,
                       completedPrayersCount: completedPrayersCount,
+                      salawatCount: salawatCount,
+                      smartAnchorIcon: smartAnchorIcon,
+                      smartAnchorLabel: smartAnchorLabel,
+                      smartAnchorValue: smartAnchorValue,
+                      smartAnchorHighlight: smartAnchorHighlight,
                       atmosphere: atmosphere,
                       onWorshipTap: onWorshipTap,
+                      onSalawatTap: onSalawatTap,
+                      onSmartAnchorTap: onSmartAnchorTap,
                     ),
                   ],
                 ),

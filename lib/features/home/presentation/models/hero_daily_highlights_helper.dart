@@ -5,24 +5,30 @@ import '../../data/datasources/hijri_occasions_catalog.dart';
 import '../../domain/entities/daily_prayer_schedule.dart';
 import '../../domain/entities/prayer_time_entry.dart';
 
+enum HeroSmartAnchorKind { sunrise, lastThird, dailyWird }
+
 /// Immutable snapshot of daily Islamic highlights displayed in [KaabaAtmosphericHeroCard].
 class HeroDailyHighlights {
   final String sunriseTime;
   final String lastThirdTime;
+  final HeroSmartAnchorKind smartAnchorKind;
   final String? occasionLabel;
 
   const HeroDailyHighlights({
     required this.sunriseTime,
     required this.lastThirdTime,
+    required this.smartAnchorKind,
     this.occasionLabel,
   });
 
-  /// Resolves Sunrise, Last Third of Night (Qiyam start), and any active Islamic occasion.
+  /// Resolves Sunrise, Last Third of Night, time-aware Smart Anchor, and today's occasion.
   factory HeroDailyHighlights.fromSchedule(
     DailyPrayerSchedule schedule, {
     required String langCode,
     int hijriDayOffset = 0,
+    DateTime? nowOverride,
   }) {
+    final now = nowOverride ?? DateTime.now();
     final fmt = DateFormat('hh:mm a', langCode);
 
     PrayerTimeEntry? findType(PrayerType type) {
@@ -35,6 +41,7 @@ class HeroDailyHighlights {
     final sunrise = findType(PrayerType.sunrise);
     final fajr = findType(PrayerType.fajr);
     final maghrib = findType(PrayerType.maghrib);
+    final isha = findType(PrayerType.isha);
 
     String lastThirdStr = '--:--';
     if (fajr != null && maghrib != null) {
@@ -48,6 +55,16 @@ class HeroDailyHighlights {
             maghrib.time.add(Duration(minutes: (nightMins * 2) ~/ 3));
         lastThirdStr = fmt.format(qiyamStart);
       }
+    }
+
+    final HeroSmartAnchorKind anchorKind;
+    if (fajr != null && sunrise != null && !now.isBefore(fajr.time) && now.isBefore(sunrise.time)) {
+      anchorKind = HeroSmartAnchorKind.sunrise;
+    } else if ((isha != null && !now.isBefore(isha.time)) ||
+        (fajr != null && now.isBefore(fajr.time))) {
+      anchorKind = HeroSmartAnchorKind.lastThird;
+    } else {
+      anchorKind = HeroSmartAnchorKind.dailyWird;
     }
 
     final hijri = HijriDateHelper.getHijriDate(
@@ -70,6 +87,7 @@ class HeroDailyHighlights {
     return HeroDailyHighlights(
       sunriseTime: sunrise != null ? fmt.format(sunrise.time) : '--:--',
       lastThirdTime: lastThirdStr,
+      smartAnchorKind: anchorKind,
       occasionLabel: occasionLabel,
     );
   }

@@ -616,5 +616,9 @@
   "hero_sunrise_label": "الشروق",
   "hero_last_third_label": "الثلث الأخير",
   "hero_prayers_today_label": "صلوات اليوم",
-  "hero_friday_occasion": "يوم الجمعة المبارك • سورة الكهف"
+  "hero_friday_occasion": "يوم الجمعة المبارك • سورة الكهف",
+  "hero_salawat_today_label": "صلّ على النبي ﷺ",
+  "hero_wird_today_label": "الورد اليومي",
+  "hero_wird_done_value": "تم ✓",
+  "hero_salawat_tap_semantics": "تسجيل صلاة على النبي ﷺ، الإجمالي اليوم {count}"
 }

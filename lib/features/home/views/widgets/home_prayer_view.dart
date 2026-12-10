@@ -14,6 +14,7 @@ import '../../../hadith/data/repositories/hadith_repository_impl.dart';
 import '../../../hadith/presentation/cubit/daily_hadith_cubit.dart';
 import '../../../quran/presentation/cubit/daily_wird_cubit.dart';
 import '../../../seasonal/presentation/cubit/seasonal_cubit.dart';
+import '../../../worship_stats/presentation/cubit/daily_salawat_cubit.dart';
 import '../../../worship_stats/presentation/cubit/worship_checkin_cubit.dart';
 import '../../presentation/cubit/prayer_times_cubit.dart';
 import '../../presentation/cubit/prayer_times_state.dart';
@@ -36,17 +37,15 @@ class HomePrayerView extends StatelessWidget {
         if (sl.isRegistered<DailyHadithCubit>())
           BlocProvider.value(value: sl<DailyHadithCubit>()..loadDailyHadith())
         else
-          BlocProvider(
-            create: (_) => DailyHadithCubit(
-              repository: HadithRepositoryImpl(
-                localDataSource: HadithLocalDataSourceImpl(),
-              ),
-            )..loadDailyHadith(),
-          ),
+          BlocProvider(create: (_) => DailyHadithCubit(repository: HadithRepositoryImpl(localDataSource: HadithLocalDataSourceImpl()))..loadDailyHadith()),
         if (sl.isRegistered<WorshipCheckinCubit>())
           BlocProvider(create: (_) => sl<WorshipCheckinCubit>()..loadToday())
         else
           BlocProvider(create: (_) => WorshipCheckinCubit()),
+        if (sl.isRegistered<DailySalawatCubit>())
+          BlocProvider.value(value: sl<DailySalawatCubit>()..loadToday())
+        else
+          BlocProvider(create: (_) => DailySalawatCubit()),
         if (sl.isRegistered<SeasonalCubit>())
           BlocProvider.value(value: sl<SeasonalCubit>()..refresh())
         else

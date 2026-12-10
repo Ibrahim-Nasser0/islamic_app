@@ -7,72 +7,31 @@ import 'package:gap/gap.dart';
 import '../../../../core/utils/haptics.dart';
 import '../../presentation/models/time_of_day_atmosphere.dart';
 
-/// Optional warm pill highlighting today's Islamic occasion, Sunnah fasting, or Friday.
-class HeroOccasionPill extends StatelessWidget {
-  final String label;
-  final DayAtmosphere atmosphere;
-  final VoidCallback? onTap;
-
-  const HeroOccasionPill({
-    super.key,
-    required this.label,
-    required this.atmosphere,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap == null ? null : () { AppHaptics.light(); onTap!(); },
-          borderRadius: BorderRadius.circular(999.r),
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-            decoration: BoxDecoration(
-              color: atmosphere.accentColor.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(999.r),
-              border: Border.all(color: atmosphere.accentColor.withValues(alpha: 0.4), width: 0.75),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.auto_awesome_rounded, size: 12.sp, color: atmosphere.accentColor),
-                Gap(5.w),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 10.5.sp, fontWeight: FontWeight.w700, color: Colors.white.withValues(alpha: 0.95)),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Compact 3-column frosted glass dock showing Sunrise, Last Third of Night, and Today's Prayers.
+/// Compact 3-column interactive dock: Today's Prayers, Live Salawat (+1), & Smart Time Anchor.
 class HeroCardDailyDock extends StatelessWidget {
-  final String sunriseTime;
-  final String lastThirdTime;
   final int completedPrayersCount;
+  final int salawatCount;
+  final IconData smartAnchorIcon;
+  final String smartAnchorLabel;
+  final String smartAnchorValue;
+  final bool smartAnchorHighlight;
   final DayAtmosphere atmosphere;
   final VoidCallback? onWorshipTap;
+  final VoidCallback? onSalawatTap;
+  final VoidCallback? onSmartAnchorTap;
 
   const HeroCardDailyDock({
     super.key,
-    required this.sunriseTime,
-    required this.lastThirdTime,
     required this.completedPrayersCount,
+    required this.salawatCount,
+    required this.smartAnchorIcon,
+    required this.smartAnchorLabel,
+    required this.smartAnchorValue,
+    this.smartAnchorHighlight = false,
     required this.atmosphere,
     this.onWorshipTap,
+    this.onSalawatTap,
+    this.onSmartAnchorTap,
   });
 
   @override
@@ -83,7 +42,7 @@ class HeroCardDailyDock extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.22),
-        borderRadius: BorderRadius.circular(14.r),
+        borderRadius: BorderRadius.circular(13.r),
         border: Border.all(color: Colors.white.withValues(alpha: 0.14), width: 0.75),
       ),
       child: IntrinsicHeight(
@@ -91,27 +50,41 @@ class HeroCardDailyDock extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: _DailyDockItem(icon: Icons.wb_twilight_rounded, label: 'hero_sunrise_label'.tr(), value: sunriseTime, iconColor: accent),
+              child: _DockCell(
+                icon: allDone ? Icons.check_circle_rounded : FlutterIslamicIcons.solidPrayer,
+                label: 'hero_prayers_today_label'.tr(),
+                value: '$completedPrayersCount / 5',
+                iconColor: accent,
+                highlightValue: allDone,
+                onTap: onWorshipTap,
+              ),
             ),
             const _DockHairline(),
             Expanded(
-              child: _DailyDockItem(icon: Icons.nights_stay_rounded, label: 'hero_last_third_label'.tr(), value: lastThirdTime, iconColor: accent),
-            ),
-            const _DockHairline(),
-            Expanded(
-              child: Material(
-                type: MaterialType.transparency,
-                child: InkWell(
-                  onTap: onWorshipTap == null ? null : () { AppHaptics.light(); onWorshipTap!(); },
-                  borderRadius: BorderRadius.circular(14.r),
-                  child: _DailyDockItem(
-                    icon: allDone ? Icons.check_circle_rounded : FlutterIslamicIcons.solidPrayer,
-                    label: 'hero_prayers_today_label'.tr(),
-                    value: '$completedPrayersCount / 5',
-                    iconColor: accent,
-                    highlightValue: allDone,
-                  ),
+              child: Semantics(
+                button: onSalawatTap != null,
+                label: 'hero_salawat_tap_semantics'.tr(namedArgs: {'count': '$salawatCount'}),
+                child: _DockCell(
+                  icon: FlutterIslamicIcons.solidMohammad,
+                  label: 'hero_salawat_today_label'.tr(),
+                  value: '$salawatCount',
+                  badge: onSalawatTap != null ? '+1' : null,
+                  iconColor: accent,
+                  highlightValue: salawatCount > 0,
+                  onTap: onSalawatTap,
+                  useSelectionHaptic: true,
                 ),
+              ),
+            ),
+            const _DockHairline(),
+            Expanded(
+              child: _DockCell(
+                icon: smartAnchorIcon,
+                label: smartAnchorLabel,
+                value: smartAnchorValue,
+                iconColor: accent,
+                highlightValue: smartAnchorHighlight,
+                onTap: onSmartAnchorTap,
               ),
             ),
           ],
@@ -126,30 +99,36 @@ class _DockHairline extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         width: 0.7,
-        margin: EdgeInsets.symmetric(vertical: 8.h),
+        margin: EdgeInsets.symmetric(vertical: 7.h),
         color: Colors.white.withValues(alpha: 0.14),
       );
 }
 
-class _DailyDockItem extends StatelessWidget {
+class _DockCell extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
+  final String? badge;
   final Color iconColor;
   final bool highlightValue;
+  final VoidCallback? onTap;
+  final bool useSelectionHaptic;
 
-  const _DailyDockItem({
+  const _DockCell({
     required this.icon,
     required this.label,
     required this.value,
+    this.badge,
     required this.iconColor,
     this.highlightValue = false,
+    this.onTap,
+    this.useSelectionHaptic = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 7.h),
+    final body = Padding(
+      padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 6.h),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -157,33 +136,62 @@ class _DailyDockItem extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 11.5.sp, color: iconColor),
-              Gap(4.w),
+              Icon(icon, size: 11.sp, color: iconColor),
+              Gap(3.w),
               Flexible(
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 9.5.sp.clamp(9.0, 11.5), fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.72)),
+                  style: TextStyle(fontSize: 9.sp.clamp(8.5, 11.0), fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.74)),
                 ),
               ),
             ],
           ),
-          Gap(2.5.h),
+          Gap(2.h),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(
-              value,
-              maxLines: 1,
-              style: TextStyle(
-                fontSize: 12.sp.clamp(11.0, 14.5),
-                fontWeight: FontWeight.w800,
-                color: highlightValue ? iconColor : Colors.white,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  value,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 12.sp.clamp(11.0, 14.5),
+                    fontWeight: FontWeight.w800,
+                    color: highlightValue ? iconColor : Colors.white,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                if (badge != null) ...[
+                  Gap(4.w),
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 4.5.w, vertical: 1.h),
+                    decoration: BoxDecoration(
+                      color: iconColor.withValues(alpha: 0.22),
+                      borderRadius: BorderRadius.circular(6.r),
+                      border: Border.all(color: iconColor.withValues(alpha: 0.45), width: 0.6),
+                    ),
+                    child: Text(badge!, style: TextStyle(fontSize: 8.5.sp, fontWeight: FontWeight.w800, color: iconColor)),
+                  ),
+                ],
+              ],
             ),
           ),
         ],
+      ),
+    );
+    if (onTap == null) return body;
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: () {
+          useSelectionHaptic ? AppHaptics.selection() : AppHaptics.light();
+          onTap!();
+        },
+        borderRadius: BorderRadius.circular(13.r),
+        child: body,
       ),
     );
   }
