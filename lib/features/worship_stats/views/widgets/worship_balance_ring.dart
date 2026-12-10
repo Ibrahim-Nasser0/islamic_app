@@ -6,7 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/utils/extensions.dart';
 
-/// Animated circular balance gauge rendered over the Sanctuary Worship Hero Card.
+/// Compact animated circular balance gauge rendered inside the Sanctuary Hero Card.
 class WorshipBalanceRing extends StatelessWidget {
   final double progress;
 
@@ -16,7 +16,7 @@ class WorshipBalanceRing extends StatelessWidget {
   Widget build(BuildContext context) {
     final appColors = context.appColors;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final ringSize = 96.w.clamp(82.0, 108.0);
+    final ringSize = 78.w.clamp(68.0, 88.0);
     final targetPct = (progress * 100).round();
 
     return Semantics(
@@ -42,11 +42,11 @@ class WorshipBalanceRing extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Padding(
-                      padding: EdgeInsets.all(10.r),
+                      padding: EdgeInsets.all(8.r),
                       child: Text(
                         '$pct%',
                         style: TextStyle(
-                          fontSize: 20.sp.clamp(16.0, 24.0),
+                          fontSize: 17.sp.clamp(14.5, 20.0),
                           fontWeight: FontWeight.w800,
                           color: Colors.white,
                           fontFeatures: const [FontFeature.tabularFigures()],
@@ -80,15 +80,15 @@ class _BalanceRingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = (math.min(size.width, size.height) / 2) - 6;
+    final radius = (math.min(size.width, size.height) / 2) - 5.5;
 
     canvas.drawCircle(
       center,
-      radius + 4,
+      radius + 3.5,
       Paint()
         ..color = endColor.withValues(alpha: 0.22)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8,
+        ..strokeWidth = 0.75,
     );
     canvas.drawCircle(
       center,
@@ -96,7 +96,7 @@ class _BalanceRingPainter extends CustomPainter {
       Paint()
         ..color = trackColor
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 8.5,
+        ..strokeWidth = 7.2,
     );
 
     if (progress <= 0) return;
@@ -110,7 +110,7 @@ class _BalanceRingPainter extends CustomPainter {
       ).createShader(Rect.fromCircle(center: center, radius: radius))
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = 8.5;
+      ..strokeWidth = 7.2;
 
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),

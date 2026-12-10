@@ -8,7 +8,7 @@ import '../../../../core/utils/extensions.dart';
 import '../../domain/entities/worship_dashboard_summary.dart';
 import 'worship_metric_tile.dart';
 
-/// Daily 8-point balance breakdown pills + 2x2 period metrics inside [WorshipTodayBalanceCard].
+/// Compact single-row daily pillars strip + unified 4-column frosted glass metrics dock.
 class WorshipHeroDetailsSection extends StatelessWidget {
   final WorshipDashboardSummary summary;
 
@@ -16,120 +16,107 @@ class WorshipHeroDetailsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gold = context.appColors.accentGold;
     final azkarDoneToday =
         (summary.morningAzkarDone ? 1 : 0) + (summary.eveningAzkarDone ? 1 : 0);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Wrap(
-          spacing: 6.w,
-          runSpacing: 6.h,
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.09),
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.15), width: 0.8),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _PillarChip(
-              label: 'worship_pillar_prayers'.tr(
-                namedArgs: {'done': '${summary.todayCompletedPrayers.length}'},
+            Expanded(
+              child: WorshipMetricTile(
+                icon: FlutterIslamicIcons.tasbih2,
+                label: 'worship_tasbeeh_period'.tr(),
+                value: '${summary.windowTasbeehTotal}',
+                sub: 'worship_today_sub'.tr(namedArgs: {'count': '${summary.todayTasbeeh}'}),
               ),
-              done: summary.todayCompletedPrayers.length == 5,
-              partial: summary.todayCompletedPrayers.isNotEmpty,
             ),
-            _PillarChip(
-              label: 'worship_pillar_morning'.tr(),
-              done: summary.morningAzkarDone,
+            const _DockDivider(),
+            Expanded(
+              child: WorshipMetricTile(
+                icon: FlutterIslamicIcons.solidPrayer,
+                label: 'worship_azkar_period'.tr(),
+                value: '${summary.windowAzkarSessions}',
+                sub: 'worship_azkar_today_count'.tr(namedArgs: {'done': '$azkarDoneToday'}),
+              ),
             ),
-            _PillarChip(
-              label: 'worship_pillar_evening'.tr(),
-              done: summary.eveningAzkarDone,
+            const _DockDivider(),
+            Expanded(
+              child: WorshipMetricTile(
+                icon: FlutterIslamicIcons.solidQuran2,
+                label: 'worship_quran_ayahs_period'.tr(),
+                value: '${summary.windowQuranAyahsTotal}',
+                sub: 'worship_today_sub'.tr(namedArgs: {'count': '${summary.todayQuranAyahs}'}),
+              ),
             ),
-            _PillarChip(
-              label: 'worship_pillar_wird'.tr(),
-              done: summary.wirdDoneToday,
+            const _DockDivider(),
+            Expanded(
+              child: WorshipMetricTile(
+                icon: Icons.nights_stay_rounded,
+                label: 'worship_fasting_period'.tr(),
+                value: '${summary.windowFastingDays}',
+                sub: summary.todayFastingDone
+                    ? 'worship_fasting_today_on'.tr()
+                    : 'worship_fasting_today_off'.tr(),
+              ),
             ),
           ],
         ),
-        Gap(12.h),
-        Container(
-          height: 0.8,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                Colors.transparent,
-                gold.withValues(alpha: 0.45),
-                Colors.transparent,
-              ],
-            ),
+      ),
+    );
+  }
+}
+
+/// Sleek compact inline strip showing today's 4 worship balance pillars (prayers, azkar, wird).
+class WorshipDailyPillarsRow extends StatelessWidget {
+  final WorshipDashboardSummary summary;
+
+  const WorshipDailyPillarsRow({super.key, required this.summary});
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 5.w,
+      runSpacing: 4.h,
+      children: [
+        _PillarDot(
+          label: 'worship_pillar_prayers'.tr(
+            namedArgs: {'done': '${summary.todayCompletedPrayers.length}'},
           ),
+          done: summary.todayCompletedPrayers.length == 5,
+          partial: summary.todayCompletedPrayers.isNotEmpty,
         ),
-        Gap(12.h),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: WorshipMetricTile(
-                  icon: FlutterIslamicIcons.tasbih2,
-                  label: 'worship_tasbeeh_period'.tr(),
-                  value: '${summary.windowTasbeehTotal}',
-                  sub: 'worship_today_sub'.tr(
-                    namedArgs: {'count': '${summary.todayTasbeeh}'},
-                  ),
-                ),
-              ),
-              Gap(8.w),
-              Expanded(
-                child: WorshipMetricTile(
-                  icon: FlutterIslamicIcons.solidPrayer,
-                  label: 'worship_azkar_period'.tr(),
-                  value: '${summary.windowAzkarSessions}',
-                  sub: 'worship_azkar_today_count'.tr(
-                    namedArgs: {'done': '$azkarDoneToday'},
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        Gap(8.h),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: WorshipMetricTile(
-                  icon: FlutterIslamicIcons.solidQuran2,
-                  label: 'worship_quran_ayahs_period'.tr(),
-                  value: '${summary.windowQuranAyahsTotal}',
-                  sub: 'worship_today_sub'.tr(
-                    namedArgs: {'count': '${summary.todayQuranAyahs}'},
-                  ),
-                ),
-              ),
-              Gap(8.w),
-              Expanded(
-                child: WorshipMetricTile(
-                  icon: Icons.nights_stay_rounded,
-                  label: 'worship_fasting_period'.tr(),
-                  value: '${summary.windowFastingDays}',
-                  sub: summary.todayFastingDone
-                      ? 'worship_fasting_today_on'.tr()
-                      : 'worship_fasting_today_off'.tr(),
-                ),
-              ),
-            ],
-          ),
-        ),
+        _PillarDot(label: 'worship_pillar_morning'.tr(), done: summary.morningAzkarDone),
+        _PillarDot(label: 'worship_pillar_evening'.tr(), done: summary.eveningAzkarDone),
+        _PillarDot(label: 'worship_pillar_wird'.tr(), done: summary.wirdDoneToday),
       ],
     );
   }
 }
 
-class _PillarChip extends StatelessWidget {
+class _DockDivider extends StatelessWidget {
+  const _DockDivider();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 0.7,
+        margin: EdgeInsets.symmetric(vertical: 10.h),
+        color: Colors.white.withValues(alpha: 0.14),
+      );
+}
+
+class _PillarDot extends StatelessWidget {
   final String label;
   final bool done;
   final bool partial;
 
-  const _PillarChip({
+  const _PillarDot({
     required this.label,
     required this.done,
     this.partial = false,
@@ -140,17 +127,17 @@ class _PillarChip extends StatelessWidget {
     final gold = context.appColors.accentGold;
     final active = done || partial;
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+      padding: EdgeInsets.symmetric(horizontal: 6.5.w, vertical: 2.5.h),
       decoration: BoxDecoration(
         color: done
             ? gold.withValues(alpha: 0.22)
-            : Colors.white.withValues(alpha: active ? 0.12 : 0.06),
+            : Colors.white.withValues(alpha: active ? 0.11 : 0.05),
         borderRadius: BorderRadius.circular(999.r),
         border: Border.all(
           color: done
-              ? gold.withValues(alpha: 0.55)
-              : Colors.white.withValues(alpha: active ? 0.22 : 0.12),
-          width: 0.75,
+              ? gold.withValues(alpha: 0.5)
+              : Colors.white.withValues(alpha: active ? 0.2 : 0.1),
+          width: 0.65,
         ),
       ),
       child: Row(
@@ -160,14 +147,14 @@ class _PillarChip extends StatelessWidget {
             done
                 ? Icons.check_circle_rounded
                 : (partial ? Icons.timelapse_rounded : Icons.circle_outlined),
-            size: 12.sp,
-            color: done ? gold : Colors.white.withValues(alpha: active ? 0.85 : 0.52),
+            size: 10.5.sp,
+            color: done ? gold : Colors.white.withValues(alpha: active ? 0.85 : 0.5),
           ),
-          Gap(4.w),
+          Gap(3.w),
           Text(
             label,
             style: TextStyle(
-              fontSize: 10.5.sp.clamp(10.0, 13.0),
+              fontSize: 9.5.sp.clamp(9.0, 12.0),
               fontWeight: done ? FontWeight.w700 : FontWeight.w500,
               color: Colors.white.withValues(alpha: active ? 0.95 : 0.65),
             ),

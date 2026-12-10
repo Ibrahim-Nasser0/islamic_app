@@ -22,7 +22,7 @@ class WorshipDashboardSkeleton extends StatelessWidget {
           children: [
             CustomSkeleton(height: 46.h, borderRadius: 16),
             Gap(14.h),
-            CustomSkeleton(height: 220.h, borderRadius: 22),
+            CustomSkeleton(height: 185.h, borderRadius: 20),
             Gap(14.h),
             CustomSkeleton(height: 260.h, borderRadius: 20),
             Gap(14.h),

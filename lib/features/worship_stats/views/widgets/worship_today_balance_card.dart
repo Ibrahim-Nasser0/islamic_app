@@ -10,7 +10,7 @@ import '../../domain/entities/worship_dashboard_summary.dart';
 import 'worship_balance_ring.dart';
 import 'worship_hero_pillars_strip.dart';
 
-/// Celestial Sanctuary Hero Card showing animated balance gauge, streaks, daily pillars, and metrics.
+/// Compact Celestial Sanctuary Hero Card pairing animated balance gauge, pillars, streaks & glass dock.
 class WorshipTodayBalanceCard extends StatelessWidget {
   final WorshipDashboardSummary summary;
 
@@ -27,7 +27,7 @@ class WorshipTodayBalanceCard extends StatelessWidget {
     return RepaintBoundary(
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22.r),
+          borderRadius: BorderRadius.circular(20.r),
           gradient: LinearGradient(
             begin: AlignmentDirectional.topStart,
             end: AlignmentDirectional.bottomEnd,
@@ -39,18 +39,18 @@ class WorshipTodayBalanceCard extends StatelessWidget {
           ),
           border: Border.all(
             color: appColors.accentGold.withValues(alpha: 0.42),
-            width: 1.0,
+            width: 0.95,
           ),
           boxShadow: [
             BoxShadow(
-              color: appColors.emeraldBevelBottom.withValues(alpha: 0.18),
-              blurRadius: 14,
-              offset: const Offset(0, 5),
+              color: appColors.emeraldBevelBottom.withValues(alpha: 0.16),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(21.r),
+          borderRadius: BorderRadius.circular(19.r),
           child: Stack(
             children: [
               Positioned.fill(
@@ -64,79 +64,61 @@ class WorshipTodayBalanceCard extends StatelessWidget {
                 ),
               ),
               ManuscriptCorners(
-                color: appColors.accentGold.withValues(alpha: 0.42),
+                color: appColors.accentGold.withValues(alpha: 0.38),
               ),
               Padding(
-                padding: EdgeInsets.all(16.r),
+                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 13.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final infoColumn = Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'worship_today_balance'.tr(),
-                              style: TextStyle(
-                                fontSize: 16.sp.clamp(14.5, 20.0),
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                            ),
-                            Gap(4.h),
-                            Text(
-                              'worship_today_prayers_count'.tr(namedArgs: {
-                                'done': '${summary.todayCompletedPrayers.length}',
-                              }),
-                              style: TextStyle(
-                                fontSize: 12.sp.clamp(11.0, 14.5),
-                                color: Colors.white.withValues(alpha: 0.78),
-                              ),
-                            ),
-                            Gap(9.h),
-                            Wrap(
-                              spacing: 6.w.clamp(4.0, 10.0),
-                              runSpacing: 5.h,
-                              children: [
-                                _HeroStreakBadge(
-                                  icon: Icons.local_fire_department_rounded,
-                                  label: 'worship_streak_days'.tr(
-                                    namedArgs: {'days': '${summary.currentStreak}'},
-                                  ),
-                                  accent: appColors.accentGold,
-                                ),
-                                _HeroStreakBadge(
-                                  icon: Icons.emoji_events_outlined,
-                                  label: 'worship_best_streak'.tr(
-                                    namedArgs: {'days': '${summary.bestStreak}'},
-                                  ),
-                                  accent: Colors.white.withValues(alpha: 0.9),
-                                ),
-                              ],
-                            ),
-                          ],
-                        );
-
-                        if (constraints.maxWidth < 250) {
-                          return Column(
+                    Row(
+                      children: [
+                        WorshipBalanceRing(progress: summary.todayBalanceScore),
+                        Gap(12.w),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              WorshipBalanceRing(progress: summary.todayBalanceScore),
-                              Gap(12.h),
-                              infoColumn,
+                              Text(
+                                'worship_today_balance'.tr(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 15.sp.clamp(13.5, 18.0),
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              Gap(4.h),
+                              Wrap(
+                                spacing: 10.w,
+                                runSpacing: 2.h,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  _InlineStreakStat(
+                                    icon: Icons.local_fire_department_rounded,
+                                    label: 'worship_streak_days'.tr(
+                                      namedArgs: {'days': '${summary.currentStreak}'},
+                                    ),
+                                    color: appColors.accentGold,
+                                  ),
+                                  _InlineStreakStat(
+                                    icon: Icons.emoji_events_outlined,
+                                    label: 'worship_best_streak'.tr(
+                                      namedArgs: {'days': '${summary.bestStreak}'},
+                                    ),
+                                    color: Colors.white.withValues(alpha: 0.82),
+                                  ),
+                                ],
+                              ),
+                              Gap(7.h),
+                              WorshipDailyPillarsRow(summary: summary),
                             ],
-                          );
-                        }
-                        return Row(
-                          children: [
-                            WorshipBalanceRing(progress: summary.todayBalanceScore),
-                            Gap(14.w.clamp(10.0, 18.0)),
-                            Expanded(child: infoColumn),
-                          ],
-                        );
-                      },
+                          ),
+                        ),
+                      ],
                     ),
-                    Gap(14.h),
+                    Gap(11.h),
                     WorshipHeroDetailsSection(summary: summary),
                   ],
                 ),
@@ -149,48 +131,31 @@ class WorshipTodayBalanceCard extends StatelessWidget {
   }
 }
 
-class _HeroStreakBadge extends StatelessWidget {
+class _InlineStreakStat extends StatelessWidget {
   final IconData icon;
   final String label;
-  final Color accent;
+  final Color color;
 
-  const _HeroStreakBadge({
+  const _InlineStreakStat({
     required this.icon,
     required this.label,
-    required this.accent,
+    required this.color,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: 8.w.clamp(6.0, 12.0),
-        vertical: 4.h.clamp(3.0, 5.0),
-      ),
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(999.r),
-        border: Border.all(color: accent.withValues(alpha: 0.35), width: 0.7),
-      ),
-      child: Row(
+  Widget build(BuildContext context) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12.5.sp.clamp(12.0, 16.0), color: accent),
-          Gap(4.w.clamp(3.0, 6.0)),
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 10.5.sp.clamp(10.0, 13.5),
-                fontWeight: FontWeight.w700,
-                color: accent,
-              ),
+          Icon(icon, size: 13.sp, color: color),
+          Gap(3.w),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11.sp.clamp(10.0, 13.5),
+              fontWeight: FontWeight.w700,
+              color: color,
             ),
           ),
         ],
-      ),
-    );
-  }
+      );
 }
