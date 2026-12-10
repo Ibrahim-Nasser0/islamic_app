@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_app/core/routes/routes.dart';
 import 'package:islamic_app/core/theme/app_theme.dart';
 import 'package:islamic_app/core/widgets/widgets.dart';
 import 'package:islamic_app/features/azkar/data/datasources/azkar_local_data_source.dart';
@@ -11,6 +12,7 @@ import 'package:islamic_app/features/azkar/domain/entities/azkar_category.dart';
 import 'package:islamic_app/features/azkar/domain/entities/dhikr_item.dart';
 import 'package:islamic_app/features/azkar/presentation/cubit/timed_azkar_cubit.dart';
 import 'package:islamic_app/features/azkar/presentation/cubit/timed_azkar_state.dart';
+import 'package:islamic_app/features/home/views/widgets/home_daily_wird_card.dart';
 import 'package:islamic_app/features/home/views/widgets/home_timed_azkar_card.dart';
 import 'package:islamic_app/features/quran/data/datasources/daily_wird_calculator.dart';
 import 'package:islamic_app/features/quran/presentation/cubit/daily_wird_cubit.dart';
@@ -240,6 +242,60 @@ void main() {
       await tester.pump();
       expect(openedAzkarTab, isTrue);
       await cubit.close();
+    });
+
+    testWidgets('HomeDailyWirdCard renders on SanctuaryEditorialCard and routes to Mushaf', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await EasyLocalization.ensureInitialized();
+      final prefs = await SharedPreferences.getInstance();
+      final wirdCubit = DailyWirdCubit(settingsDs: SettingsLocalDataSourceImpl(prefs));
+      await wirdCubit.loadWird(now: DateTime(2026, 11, 25));
+      String? pushedRoute;
+
+      await tester.pumpWidget(
+        EasyLocalization(
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          path: 'assets/lang',
+          startLocale: const Locale('ar'),
+          fallbackLocale: const Locale('ar'),
+          saveLocale: false,
+          assetLoader: const FileJsonAssetLoader(),
+          child: Builder(
+            builder: (context) => ScreenUtilInit(
+              designSize: const Size(375, 812),
+              builder: (_, _) => MaterialApp(
+                theme: AppTheme.lightTheme,
+                locale: const Locale('ar'),
+                supportedLocales: context.supportedLocales,
+                localizationsDelegates: [
+                  EasyLocalization.of(context)!.delegate,
+                  ...GlobalMaterialLocalizations.delegates,
+                ],
+                onGenerateRoute: (settings) {
+                  pushedRoute = settings.name;
+                  return MaterialPageRoute<void>(builder: (_) => const Scaffold());
+                },
+                home: Scaffold(
+                  body: SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: BlocProvider.value(
+                      value: wirdCubit,
+                      child: const HomeDailyWirdCard(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SanctuaryEditorialCard), findsOneWidget);
+      await tester.tap(find.text('المصحف'));
+      await tester.pump();
+      expect(pushedRoute, Routes.quranReader);
+      await wirdCubit.close();
     });
 
     test('decrements active dhikr and resets current period', () async {

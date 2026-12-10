@@ -1,6 +1,6 @@
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/theme/typography.dart';
 import '../../../../core/utils/extensions.dart';
@@ -15,6 +15,7 @@ class DailyWirdVersesBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appColors = context.appColors;
+    final disableAnim = MediaQuery.disableAnimationsOf(context);
     final List<Widget> blocks = [];
     int? prevSurah;
 
@@ -27,7 +28,7 @@ class DailyWirdVersesBox extends StatelessWidget {
               '— ${'daily_wird_surah_prefix'.tr(namedArgs: {'name': verse.surahNameAr})} —',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 12.sp,
+                fontSize: 12.sp.clamp(11.0, 15.0),
                 fontWeight: FontWeight.bold,
                 color: appColors.accentGold,
               ),
@@ -43,7 +44,7 @@ class DailyWirdVersesBox extends StatelessWidget {
             textAlign: TextAlign.center,
             textDirection: TextDirection.rtl,
             style: AppTypography.quranAyah.copyWith(
-              fontSize: 19.sp,
+              fontSize: 19.sp.clamp(17.0, 24.0),
               color: appColors.quranAyahText,
               height: 1.9,
             ),
@@ -53,17 +54,22 @@ class DailyWirdVersesBox extends StatelessWidget {
       prevSurah = verse.surahNumber;
     }
 
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-      decoration: BoxDecoration(
-        color: appColors.quranPageBackground,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(
-          color: appColors.accentGold.withValues(alpha: 0.28),
-          width: 0.8,
+    return AnimatedSwitcher(
+      duration: disableAnim ? Duration.zero : const Duration(milliseconds: 220),
+      child: Container(
+        key: ValueKey<String>('${slice.startGlobalAyah}_${slice.endGlobalAyah}'),
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+        decoration: BoxDecoration(
+          color: appColors.quranPageBackground,
+          borderRadius: BorderRadius.circular(14.r),
+          border: Border.all(
+            color: appColors.accentGold.withValues(alpha: 0.28),
+            width: 0.8,
+          ),
         ),
+        child: Column(children: blocks),
       ),
-      child: Column(children: blocks),
     );
   }
 }
