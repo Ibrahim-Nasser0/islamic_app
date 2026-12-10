@@ -108,29 +108,23 @@ class _SalawatIntervalSoundRowState extends State<SalawatIntervalSoundRow> {
             ),
             CustomFilterDropdown<int>(
               selectedValue: dropdownVal,
+              allowReselect: true,
               items: [
                 ...presets.map(
-                  (m) => CustomFilterDropdownItem(
-                    value: m,
-                    label: _intervalLabel(m),
-                  ),
+                  (m) => CustomFilterDropdownItem(value: m, label: _intervalLabel(m)),
                 ),
-                CustomFilterDropdownItem(
-                  value: -1,
-                  label: 'salawat_interval_custom'.tr(),
-                ),
+                CustomFilterDropdownItem(value: -1, label: 'salawat_interval_custom'.tr()),
               ],
               onSelected: (val) async {
                 if (val == -1) {
                   final chosen = await SalawatQuietControls.promptCustomMinutes(
                     context,
-                    p.salawatIntervalMinutes,
+                    widget.prefs.salawatIntervalMinutes,
                   );
-                  if (chosen != null) {
-                    widget.onChanged(p.copyWith(salawatIntervalMinutes: chosen));
-                  }
+                  if (!mounted || chosen == null) return;
+                  widget.onChanged(widget.prefs.copyWith(salawatIntervalMinutes: chosen));
                 } else {
-                  widget.onChanged(p.copyWith(salawatIntervalMinutes: val));
+                  widget.onChanged(widget.prefs.copyWith(salawatIntervalMinutes: val));
                 }
               },
               trigger: Container(

@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'core/routes/app_router.dart';
 import 'core/routes/routes.dart';
 import 'core/theme/app_theme.dart';
@@ -17,7 +16,6 @@ import 'core/services/notification/prayer_alarm_scheduler.dart';
 import 'core/services/notification/audio_reminders_scheduler.dart';
 import 'core/services/notification/azkar_alarm_scheduler.dart';
 import 'features/settings/data/datasources/settings_local_data_source.dart';
-
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 void main() async {
@@ -78,16 +76,18 @@ void main() async {
           },
         )
         .timeout(const Duration(seconds: 2));
-  } catch (_) {
+  } catch (e) {
     // Keep startup resilient if platform notification init is delayed
+    debugPrint('Notification init deferred: $e');
   }
 
+  final savedLang = di.sl<SettingsLocalDataSource>().getLanguageCode();
   runApp(
     EasyLocalization(
       supportedLocales: LocalizationManager.supportedLocales,
       path: LocalizationManager.translationsPath,
       fallbackLocale: LocalizationManager.fallbackLocale,
-      startLocale: LocalizationManager.fallbackLocale,
+      startLocale: Locale(savedLang),
       child: const MyApp(),
     ),
   );

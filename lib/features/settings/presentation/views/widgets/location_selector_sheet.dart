@@ -69,6 +69,12 @@ class _LocationSelectorSheetState extends State<LocationSelectorSheet> {
     }
 
     await LocationPreferenceService.resetToGps();
+    await LocationPreferenceService.cacheGpsLocation(
+      latitude: res.latitude,
+      longitude: res.longitude,
+      nameAr: res.nameAr,
+      nameEn: res.nameEn,
+    );
     if (!mounted) return;
     widget.onLocationSelected(res.nameAr, res.nameEn, false, res.latitude, res.longitude);
     Navigator.pop(context);

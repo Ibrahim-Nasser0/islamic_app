@@ -1,65 +1,60 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
+/// Subtle Islamic geometric rosette and concentric sanctuary arch ornament for [SettingsHeroHeader].
 class SettingsHeroPainter extends CustomPainter {
   final Color goldColor;
+  final TextDirection textDirection;
 
-  SettingsHeroPainter({required this.goldColor});
+  const SettingsHeroPainter({
+    required this.goldColor,
+    this.textDirection = TextDirection.rtl,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = goldColor.withValues(alpha: 0.22)
+    final starPaint = Paint()
+      ..color = goldColor.withValues(alpha: 0.11)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8;
+      ..strokeWidth = 0.9;
 
-    const cornerLength = 16.0;
-    const cornerRadius = 8.0;
+    final arcPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.06)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.85;
 
-    // Top-Left corner bracket
-    final topLeft = Path()
-      ..moveTo(0, cornerLength)
-      ..lineTo(0, cornerRadius)
-      ..arcToPoint(const Offset(cornerRadius, 0),
-          radius: const Radius.circular(cornerRadius))
-      ..lineTo(cornerLength, 0);
-    canvas.drawPath(topLeft, paint);
+    final isRtl = textDirection == TextDirection.rtl;
+    final center = Offset(isRtl ? 26.0 : size.width - 26.0, 28.0);
 
-    // Top-Right corner bracket
-    final topRight = Path()
-      ..moveTo(size.width - cornerLength, 0)
-      ..lineTo(size.width - cornerRadius, 0)
-      ..arcToPoint(Offset(size.width, cornerRadius),
-          radius: const Radius.circular(cornerRadius))
-      ..lineTo(size.width, cornerLength);
-    canvas.drawPath(topRight, paint);
+    // Concentric faint sanctuary arcs
+    for (final radius in const [46.0, 74.0, 102.0]) {
+      canvas.drawCircle(center, radius, arcPaint);
+    }
 
-    // Bottom-Left corner bracket
-    final bottomLeft = Path()
-      ..moveTo(0, size.height - cornerLength)
-      ..lineTo(0, size.height - cornerRadius)
-      ..arcToPoint(Offset(cornerRadius, size.height),
-          radius: const Radius.circular(cornerRadius))
-      ..lineTo(cornerLength, size.height);
-    canvas.drawPath(bottomLeft, paint);
+    // 8-point Rub el Hizb geometric star
+    const side = 46.0;
+    _drawRotatedSquare(canvas, center, side, 0, starPaint);
+    _drawRotatedSquare(canvas, center, side, math.pi / 4, starPaint);
+    canvas.drawCircle(center, 11.0, starPaint);
+  }
 
-    // Bottom-Right corner bracket
-    final bottomRight = Path()
-      ..moveTo(size.width - cornerLength, size.height)
-      ..lineTo(size.width - cornerRadius, size.height)
-      ..arcToPoint(Offset(size.width, size.height - cornerRadius),
-          radius: const Radius.circular(cornerRadius))
-      ..lineTo(size.width, size.height - cornerLength);
-    canvas.drawPath(bottomRight, paint);
-
-    // Subtle arch crest in top center
-    final centerX = size.width / 2;
-    final archPath = Path()
-      ..moveTo(centerX - 36, 0)
-      ..quadraticBezierTo(centerX, 8, centerX + 36, 0);
-    canvas.drawPath(archPath, paint);
+  void _drawRotatedSquare(
+    Canvas canvas,
+    Offset center,
+    double side,
+    double angle,
+    Paint paint,
+  ) {
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(angle);
+    final half = side / 2;
+    canvas.drawRect(Rect.fromLTRB(-half, -half, half, half), paint);
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(covariant SettingsHeroPainter oldDelegate) =>
-      oldDelegate.goldColor != goldColor;
+      oldDelegate.goldColor != goldColor ||
+      oldDelegate.textDirection != textDirection;
 }

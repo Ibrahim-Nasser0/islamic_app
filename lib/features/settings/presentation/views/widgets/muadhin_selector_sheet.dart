@@ -56,25 +56,29 @@ class _MuadhinSelectorSheetState extends State<MuadhinSelectorSheet> {
   }
 
   Future<void> _toggleAudio(String audioPath) async {
-    if (_currentPlayingPath == audioPath && _isPlaying) {
-      AppHaptics.light();
-      await _player.stop();
-      if (mounted) {
-        setState(() {
-          _isPlaying = false;
-          _currentPlayingPath = null;
-        });
+    try {
+      if (_currentPlayingPath == audioPath && _isPlaying) {
+        AppHaptics.light();
+        await _player.stop();
+        if (mounted) {
+          setState(() {
+            _isPlaying = false;
+            _currentPlayingPath = null;
+          });
+        }
+      } else {
+        AppHaptics.medium();
+        await _player.stop();
+        await _player.play(AssetSource(audioPath));
+        if (mounted) {
+          setState(() {
+            _isPlaying = true;
+            _currentPlayingPath = audioPath;
+          });
+        }
       }
-    } else {
-      AppHaptics.medium();
-      await _player.stop();
-      await _player.play(AssetSource(audioPath));
-      if (mounted) {
-        setState(() {
-          _isPlaying = true;
-          _currentPlayingPath = audioPath;
-        });
-      }
+    } catch (e) {
+      debugPrint('[MuadhinSelectorSheet] Audio preview failed: $e');
     }
   }
 

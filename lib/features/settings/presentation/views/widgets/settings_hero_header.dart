@@ -8,18 +8,19 @@ import 'package:gap/gap.dart';
 import '/../../../../core/theme/theme_cubit.dart';
 import '/../../../../core/theme/typography.dart';
 import '/../../../../core/utils/extensions.dart';
-import '/../../../../core/utils/haptics.dart';
 import '/../../../../core/widgets/widgets.dart';
-import 'settings_hero_metric_tile.dart';
+import 'settings_hero_metrics_grid.dart';
 import 'settings_hero_painter.dart';
 
-/// Informative Sanctuary overview card summarizing location, Athan, alerts, and readiness.
+/// Celestial Sanctuary overview card summarizing location, Athan, alerts, and readiness.
 class SettingsHeroHeader extends StatelessWidget {
   final bool athanEnabled;
   final String locationName;
   final String muadhinName;
   final int activeAlertsCount;
   final bool isReliabilityOptimal;
+  final VoidCallback? onLocationTap;
+  final VoidCallback? onMuadhinTap;
   final VoidCallback? onFixPermissions;
 
   const SettingsHeroHeader({
@@ -29,159 +30,161 @@ class SettingsHeroHeader extends StatelessWidget {
     this.muadhinName = '',
     this.activeAlertsCount = 0,
     this.isReliabilityOptimal = true,
+    this.onLocationTap,
+    this.onMuadhinTap,
     this.onFixPermissions,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final appColors = context.appColors;
+    final dir = Directionality.of(context);
     final athanValue = athanEnabled
         ? (muadhinName.isNotEmpty ? muadhinName : 'athan_active_label'.tr())
         : 'athan_silent_label'.tr();
     final alertsValue = 'hero_alerts_count'.tr(
       namedArgs: {'count': '$activeAlertsCount', 'total': '4'},
     );
+    final deepStop =
+        Color.lerp(appColors.emeraldBevelBottom, Colors.black, 0.28) ??
+            appColors.emeraldBevelBottom;
 
     return BlocBuilder<ThemeCubit, ThemeMode>(
       buildWhen: (p, c) => p != c,
       builder: (context, _) {
         return RepaintBoundary(
-          child: CustomPaint(
-            painter: SettingsHeroPainter(goldColor: appColors.accentGold),
-            child: Container(
-              padding: EdgeInsets.all(14.r),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    appColors.accentGold.withValues(alpha: 0.12),
-                    theme.colorScheme.primary.withValues(alpha: 0.04),
-                    theme.colorScheme.surface,
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(18.r),
-                border: Border.all(
-                  color: appColors.accentGold.withValues(alpha: 0.34),
-                  width: 0.95,
-                ),
-                boxShadow: appColors.cardShadow,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22.r),
+              gradient: LinearGradient(
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+                colors: [
+                  appColors.emeraldBevelTop,
+                  appColors.emeraldBevelBottom,
+                  deepStop,
+                ],
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              border: Border.all(color: appColors.accentGold.withValues(alpha: 0.42), width: 1.0),
+              boxShadow: [
+                BoxShadow(
+                  color: appColors.emeraldBevelBottom.withValues(alpha: 0.18),
+                  blurRadius: 14,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(21.r),
+              child: Stack(
                 children: [
-                  Row(
-                    children: [
-                      OctagonalIconFrame(
-                        size: 46,
-                        active: true,
-                        child: Icon(
-                          FlutterIslamicIcons.crescentMoon,
-                          color: appColors.accentGold,
-                          size: 22.sp,
-                        ),
+                  Positioned.fill(
+                    child: ExcludeSemantics(
+                      child: CustomPaint(
+                        painter: SettingsHeroPainter(goldColor: appColors.accentGold, textDirection: dir),
                       ),
-                      Gap(12.w),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                    ),
+                  ),
+                  ManuscriptCorners(color: appColors.accentGold.withValues(alpha: 0.42)),
+                  Padding(
+                    padding: EdgeInsets.all(16.r),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
                           children: [
-                            Wrap(
-                              spacing: 8.w,
-                              runSpacing: 4.h,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                Text(
-                                  'app_name'.tr(),
-                                  style: AppTypography.quranAyah.copyWith(
-                                    fontSize: 18.sp,
-                                    fontWeight: FontWeight.bold,
-                                    color: theme.colorScheme.onSurface,
-                                    height: 1.2,
-                                  ),
-                                ),
-                                Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 2.h),
-                                  decoration: BoxDecoration(
-                                    color: appColors.accentGold.withValues(alpha: 0.14),
-                                    borderRadius: BorderRadius.circular(10.r),
-                                  ),
-                                  child: Text(
-                                    'sanctuary_edition'.tr(),
-                                    style: TextStyle(fontSize: 9.5.sp, fontWeight: FontWeight.bold, color: appColors.accentGold),
-                                  ),
-                                ),
-                              ],
+                            OctagonalIconFrame(
+                              size: 48,
+                              active: true,
+                              child: Icon(
+                                FlutterIslamicIcons.crescentMoon,
+                                color: appColors.accentGold,
+                                size: 22.sp,
+                              ),
                             ),
-                            Gap(2.h),
-                            Text(
-                              'sanctuary_motto'.tr(),
-                              style: TextStyle(fontSize: 11.5.sp, color: appColors.textSecondary),
+                            Gap(12.w),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Wrap(
+                                    spacing: 8.w,
+                                    runSpacing: 4.h,
+                                    crossAxisAlignment: WrapCrossAlignment.center,
+                                    children: [
+                                      Text(
+                                        'app_name'.tr(),
+                                        style: AppTypography.quranAyah.copyWith(
+                                          fontSize: 19.sp,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
+                                          height: 1.2,
+                                        ),
+                                      ),
+                                      Container(
+                                        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.5.h),
+                                        decoration: BoxDecoration(
+                                          color: appColors.accentGold.withValues(alpha: 0.2),
+                                          borderRadius: BorderRadius.circular(999.r),
+                                          border: Border.all(
+                                            color: appColors.accentGold.withValues(alpha: 0.45),
+                                            width: 0.7,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          'sanctuary_edition'.tr(),
+                                          style: TextStyle(fontSize: 9.5.sp, fontWeight: FontWeight.bold, color: appColors.accentGold),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  Gap(3.h),
+                                  Text(
+                                    'sanctuary_motto'.tr(),
+                                    style: TextStyle(fontSize: 11.5.sp, color: Colors.white.withValues(alpha: 0.78)),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
-                      ),
-                    ],
-                  ),
-                  Gap(12.h),
-                  SettingsHeroMetricsGrid(
-                    locationName: locationName,
-                    athanEnabled: athanEnabled,
-                    athanValue: athanValue,
-                    alertsValue: alertsValue,
-                    isReliabilityOptimal: isReliabilityOptimal,
-                    onFixPermissions: onFixPermissions,
-                  ),
-                  if (!isReliabilityOptimal && onFixPermissions != null) ...[
-                    Gap(10.h),
-                    _HeroReliabilityWarning(
-                      onTap: () {
-                        AppHaptics.light();
-                        onFixPermissions!();
-                      },
+                        Gap(12.h),
+                        Container(
+                          height: 0.8,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.transparent,
+                                appColors.accentGold.withValues(alpha: 0.48),
+                                Colors.transparent,
+                              ],
+                            ),
+                          ),
+                        ),
+                        Gap(12.h),
+                        SettingsHeroMetricsGrid(
+                          locationName: locationName,
+                          athanEnabled: athanEnabled,
+                          athanValue: athanValue,
+                          alertsValue: alertsValue,
+                          isReliabilityOptimal: isReliabilityOptimal,
+                          onLocationTap: onLocationTap,
+                          onMuadhinTap: onMuadhinTap,
+                          onFixPermissions: onFixPermissions,
+                        ),
+                        if (!isReliabilityOptimal && onFixPermissions != null) ...[
+                          Gap(10.h),
+                          SettingsHeroReliabilityBanner(onTap: onFixPermissions!),
+                        ],
+                      ],
                     ),
-                  ],
+                  ),
                 ],
               ),
             ),
           ),
         );
       },
-    );
-  }
-}
-
-class _HeroReliabilityWarning extends StatelessWidget {
-  final VoidCallback onTap;
-  const _HeroReliabilityWarning({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final err = Theme.of(context).colorScheme.error;
-    return Material(
-      color: err.withValues(alpha: 0.08),
-      borderRadius: BorderRadius.circular(10.r),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10.r),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 7.h),
-          child: Row(
-            children: [
-              Icon(Icons.warning_amber_rounded, size: 15.sp, color: err),
-              Gap(8.w),
-              Expanded(
-                child: Text(
-                  'lockscreen_status_warning'.tr(),
-                  style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.w600, color: err),
-                ),
-              ),
-              Icon(Icons.arrow_forward_ios_rounded, size: 12.sp, color: err),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

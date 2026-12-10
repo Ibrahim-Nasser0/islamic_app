@@ -1,4 +1,6 @@
-class MuadhinOption {
+import 'package:equatable/equatable.dart';
+
+class MuadhinOption extends Equatable {
   final String id;
   final String nameKey;
   final String nameAr;
@@ -20,6 +22,9 @@ class MuadhinOption {
     required this.rawRegularSound,
     required this.rawFajrSound,
   });
+
+  @override
+  List<Object?> get props => [id];
 
   String getRawSound({required bool isFajr}) =>
       isFajr ? rawFajrSound : rawRegularSound;

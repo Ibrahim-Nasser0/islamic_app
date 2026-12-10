@@ -1,4 +1,3 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
@@ -6,102 +5,13 @@ import 'package:gap/gap.dart';
 import '/../../../../core/utils/extensions.dart';
 import '/../../../../core/utils/haptics.dart';
 
-/// Structured 2x2 Sanctuary overview metrics grid for [SettingsHeroHeader].
-class SettingsHeroMetricsGrid extends StatelessWidget {
-  final String locationName;
-  final bool athanEnabled;
-  final String athanValue;
-  final String alertsValue;
-  final bool isReliabilityOptimal;
-  final VoidCallback? onFixPermissions;
-
-  const SettingsHeroMetricsGrid({
-    super.key,
-    required this.locationName,
-    required this.athanEnabled,
-    required this.athanValue,
-    required this.alertsValue,
-    required this.isReliabilityOptimal,
-    this.onFixPermissions,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = context.appColors;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: SettingsHeroMetricTile(
-                  icon: Icons.location_on_rounded,
-                  label: 'hero_location_label'.tr(),
-                  value: locationName,
-                ),
-              ),
-              Gap(8.w),
-              Expanded(
-                child: SettingsHeroMetricTile(
-                  icon: athanEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded,
-                  label: 'hero_athan_label'.tr(),
-                  value: athanValue,
-                  accentColor: athanEnabled ? appColors.accentGold : appColors.textMuted,
-                ),
-              ),
-            ],
-          ),
-        ),
-        Gap(8.h),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: SettingsHeroMetricTile(
-                  icon: Icons.notifications_active_rounded,
-                  label: 'hero_alerts_label'.tr(),
-                  value: alertsValue,
-                  accentColor: theme.colorScheme.primary,
-                ),
-              ),
-              Gap(8.w),
-              Expanded(
-                child: SettingsHeroMetricTile(
-                  icon: isReliabilityOptimal ? Icons.verified_user_rounded : Icons.shield_outlined,
-                  label: 'hero_readiness_label'.tr(),
-                  value: isReliabilityOptimal
-                      ? 'hero_ready_status'.tr()
-                      : 'hero_attention_status'.tr(),
-                  accentColor: isReliabilityOptimal
-                      ? theme.colorScheme.primary
-                      : theme.colorScheme.error,
-                  onTap: !isReliabilityOptimal && onFixPermissions != null
-                      ? () {
-                          AppHaptics.light();
-                          onFixPermissions!();
-                        }
-                      : null,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Compact overview metric cell used inside [SettingsHeroMetricsGrid].
+/// Translucent frosted glass metric cell rendered over the emerald Sanctuary hero canvas.
 class SettingsHeroMetricTile extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
   final Color? accentColor;
+  final bool isWarning;
   final VoidCallback? onTap;
 
   const SettingsHeroMetricTile({
@@ -110,29 +20,40 @@ class SettingsHeroMetricTile extends StatelessWidget {
     required this.label,
     required this.value,
     this.accentColor,
+    this.isWarning = false,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = context.appColors;
-    final tint = accentColor ?? appColors.accentGold;
+    final tint = accentColor ?? context.appColors.accentGold;
+    final surfaceBg = isWarning
+        ? tint.withValues(alpha: 0.22)
+        : Colors.white.withValues(alpha: 0.09);
+    final borderColor = isWarning
+        ? tint.withValues(alpha: 0.45)
+        : Colors.white.withValues(alpha: 0.16);
+
     final content = Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 9.h),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: tint.withValues(alpha: 0.22), width: 0.75),
+        color: surfaceBg,
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: borderColor, width: 0.8),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: EdgeInsets.only(top: 1.h),
-            child: Icon(icon, size: 15.sp, color: tint),
+          Container(
+            width: 28.r,
+            height: 28.r,
+            decoration: BoxDecoration(
+              color: tint.withValues(alpha: 0.22),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 14.sp, color: isWarning ? Colors.white : tint),
           ),
-          Gap(7.w),
+          Gap(8.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -142,25 +63,53 @@ class SettingsHeroMetricTile extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 10.sp, fontWeight: FontWeight.w600, color: appColors.textMuted),
+                  style: TextStyle(
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white.withValues(alpha: 0.72),
+                  ),
                 ),
                 Gap(2.h),
                 Text(
                   value,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 11.5.sp, fontWeight: FontWeight.w700, color: theme.colorScheme.onSurface, height: 1.25),
+                  style: TextStyle(
+                    fontSize: 11.5.sp,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                    height: 1.25,
+                  ),
                 ),
               ],
             ),
           ),
+          if (onTap != null) ...[
+            Gap(2.w),
+            Padding(
+              padding: EdgeInsets.only(top: 2.h),
+              child: Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 10.sp,
+                color: Colors.white.withValues(alpha: 0.55),
+              ),
+            ),
+          ],
         ],
       ),
     );
+
     if (onTap == null) return content;
     return Material(
       type: MaterialType.transparency,
-      child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(12.r), child: content),
+      child: InkWell(
+        onTap: () {
+          AppHaptics.light();
+          onTap!();
+        },
+        borderRadius: BorderRadius.circular(14.r),
+        child: content,
+      ),
     );
   }
 }
