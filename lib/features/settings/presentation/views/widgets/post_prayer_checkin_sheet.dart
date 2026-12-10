@@ -102,7 +102,7 @@ class _PostPrayerCheckinSheetState extends State<PostPrayerCheckinSheet> {
             Gap(12.h),
             Text(
               'post_prayer_snooze_label'.tr(),
-              style: TextStyle(fontSize: 12.5.sp, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
+              style: TextStyle(fontSize: 12.5.sp.clamp(11.5, 15.0), fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
             ),
             Gap(8.h),
             CustomSegmentedControl(
@@ -114,7 +114,7 @@ class _PostPrayerCheckinSheetState extends State<PostPrayerCheckinSheet> {
             Gap(12.h),
             Text(
               'post_prayer_sound_label'.tr(),
-              style: TextStyle(fontSize: 12.5.sp, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
+              style: TextStyle(fontSize: 12.5.sp.clamp(11.5, 15.0), fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
             ),
             Gap(8.h),
             CustomSegmentedControl(
