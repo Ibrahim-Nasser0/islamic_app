@@ -1,44 +1,39 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:flutter/material.dart';
 
 import '../../../../core/routes/app_router.dart';
 import '../../../../core/routes/routes.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/utils/haptics.dart';
 import '../../../../core/widgets/widgets.dart';
+import 'home_staggered_entry.dart';
 
-/// Quick actions bar for Qibla, Mosques, Prayer Log and Tasbeeh.
+/// Refined classic Sanctuary quick actions bar for Qibla, Mosques, Prayer Log, and Tasbeeh.
 /// Adapts between a 4-column Row and a 2x2 Grid on narrow viewports or high text scale.
 class HomeQuickActionsBar extends StatelessWidget {
   const HomeQuickActionsBar({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = context.appColors;
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
 
     final actions = [
-      ('qibla'.tr(), FlutterIslamicIcons.solidQibla, Routes.qibla),
-      ('mosques'.tr(), FlutterIslamicIcons.locationMosque, Routes.mosques),
-      ('prayer_log_short'.tr(), FlutterIslamicIcons.solidSajadah, Routes.worshipStats),
-      ('tasbeeh'.tr(), FlutterIslamicIcons.solidTasbih, Routes.tasbeeh),
+      (title: 'qibla'.tr(), icon: FlutterIslamicIcons.solidQibla, route: Routes.qibla),
+      (title: 'mosques'.tr(), icon: FlutterIslamicIcons.locationMosque, route: Routes.mosques),
+      (title: 'prayer_log_short'.tr(), icon: FlutterIslamicIcons.solidSajadah, route: Routes.worshipStats),
+      (title: 'tasbeeh'.tr(), icon: FlutterIslamicIcons.solidTasbih, route: Routes.tasbeeh),
     ];
 
-    Widget buildCard(({String title, IconData icon, String? route}) act) {
+    Widget buildCard(({String title, IconData icon, String route}) act) {
       return _QuickActionCard(
         title: act.title,
         icon: act.icon,
-        appColors: appColors,
-        theme: theme,
         onTap: () {
           AppHaptics.light();
-          if (act.route != null) {
-            AppRouter.navigateTo(context, act.route!);
-          }
+          AppRouter.navigateTo(context, act.route);
         },
       );
     }
@@ -51,41 +46,17 @@ class HomeQuickActionsBar extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Expanded(
-                    child: buildCard((
-                      title: actions[0].$1,
-                      icon: actions[0].$2,
-                      route: actions[0].$3,
-                    )),
-                  ),
+                  Expanded(child: buildCard(actions[0])),
                   Gap(8.w),
-                  Expanded(
-                    child: buildCard((
-                      title: actions[1].$1,
-                      icon: actions[1].$2,
-                      route: actions[1].$3,
-                    )),
-                  ),
+                  Expanded(child: buildCard(actions[1])),
                 ],
               ),
               Gap(8.h),
               Row(
                 children: [
-                  Expanded(
-                    child: buildCard((
-                      title: actions[2].$1,
-                      icon: actions[2].$2,
-                      route: actions[2].$3,
-                    )),
-                  ),
+                  Expanded(child: buildCard(actions[2])),
                   Gap(8.w),
-                  Expanded(
-                    child: buildCard((
-                      title: actions[3].$1,
-                      icon: actions[3].$2,
-                      route: actions[3].$3,
-                    )),
-                  ),
+                  Expanded(child: buildCard(actions[3])),
                 ],
               ),
             ],
@@ -94,96 +65,87 @@ class HomeQuickActionsBar extends StatelessWidget {
 
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: actions.asMap().entries.map((entry) {
-            final i = entry.key;
-            final act = entry.value;
-
+          children: List.generate(actions.length, (i) {
             return Expanded(
               child: Padding(
                 padding: EdgeInsetsDirectional.only(
                   end: i < actions.length - 1 ? 8.w : 0,
                 ),
-                child: buildCard((
-                  title: act.$1,
-                  icon: act.$2,
-                  route: act.$3,
-                )),
+                child: buildCard(actions[i]),
               ),
             );
-          }).toList(),
+          }),
         );
       },
     );
   }
 }
 
-class _QuickActionCard extends StatefulWidget {
+class _QuickActionCard extends StatelessWidget {
   final String title;
   final IconData icon;
-  final AppThemeColors appColors;
-  final ThemeData theme;
   final VoidCallback onTap;
 
   const _QuickActionCard({
     required this.title,
     required this.icon,
-    required this.appColors,
-    required this.theme,
     required this.onTap,
   });
 
   @override
-  State<_QuickActionCard> createState() => _QuickActionCardState();
-}
-
-class _QuickActionCardState extends State<_QuickActionCard> {
-  bool _pressed = false;
-
-  @override
   Widget build(BuildContext context) {
-    return AnimatedScale(
-      scale: _pressed ? 0.96 : 1.0,
-      duration: const Duration(milliseconds: 120),
-      curve: Curves.easeOutCubic,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: widget.onTap,
-          onHighlightChanged: (v) => setState(() => _pressed = v),
-          borderRadius: BorderRadius.circular(16.r),
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 11.h),
-            decoration: BoxDecoration(
-              color: widget.theme.colorScheme.surface,
-              borderRadius: BorderRadius.circular(16.r),
-              border: Border.all(color: widget.appColors.cardBorder, width: 0.9),
-              boxShadow: widget.appColors.cardShadow,
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                OctagonalIconFrame(
-                  size: 38,
-                  child: Icon(
-                    widget.icon,
-                    size: 18.sp,
-                    color: widget.appColors.accentGold,
-                  ),
+    final theme = Theme.of(context);
+    final appColors = context.appColors;
+
+    return Semantics(
+      button: true,
+      label: title,
+      child: TactilePressScale(
+        builder: (context, onHighlight) => Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            onHighlightChanged: onHighlight,
+            borderRadius: BorderRadius.circular(17.r),
+            child: Container(
+              constraints: BoxConstraints(minHeight: 78.h),
+              padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 11.h),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surface,
+                borderRadius: BorderRadius.circular(17.r),
+                border: Border.all(
+                  color: appColors.cardBorder,
+                  width: 0.9,
                 ),
-                Gap(7.h),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    widget.title,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w600,
-                      color: widget.theme.colorScheme.onSurface,
+                boxShadow: appColors.cardShadow,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  OctagonalIconFrame(
+                    size: 38,
+                    child: Icon(
+                      icon,
+                      size: 18.sp.clamp(16.0, 22.0),
+                      color: appColors.accentGold,
                     ),
                   ),
-                ),
-              ],
+                  Gap(7.h),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 12.sp.clamp(11.0, 14.5),
+                        fontWeight: FontWeight.w600,
+                        color: theme.colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

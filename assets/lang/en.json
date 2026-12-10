@@ -620,5 +620,10 @@
   "hero_salawat_today_label": "Salawat ﷺ",
   "hero_wird_today_label": "Daily Wird",
   "hero_wird_done_value": "Done ✓",
-  "hero_salawat_tap_semantics": "Log Salawat upon the Prophet, today's total {count}"
+  "hero_salawat_tap_semantics": "Log Salawat upon the Prophet, today's total {count}",
+  "prayer_logged_pill": "Prayed",
+  "prayer_mark_pill": "Log",
+  "prayer_sunrise_pill": "Sunrise",
+  "prayers_progress_badge": "{done} / 5 Prayers",
+  "prayer_card_semantics": "{name}, {time}, {status}"
 }
