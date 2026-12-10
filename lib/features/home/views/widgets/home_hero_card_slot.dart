@@ -38,7 +38,7 @@ class HomeHeroCardSlot extends StatelessWidget {
     return BlocBuilder<PrayerTimesCubit, PrayerTimesState>(
       builder: (context, state) {
         if (state is! PrayerTimesLoaded) {
-          return CustomSkeleton(height: 205.h, borderRadius: 20);
+          return CustomSkeleton(height: 230.h, borderRadius: 20);
         }
 
         final schedule = state.schedule;

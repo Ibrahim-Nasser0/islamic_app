@@ -41,9 +41,9 @@ class HeroCardDailyDock extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.22),
-        borderRadius: BorderRadius.circular(13.r),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.14), width: 0.75),
+        color: Colors.white.withValues(alpha: 0.09),
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.17), width: 0.8),
       ),
       child: IntrinsicHeight(
         child: Row(
@@ -98,9 +98,9 @@ class _DockHairline extends StatelessWidget {
   const _DockHairline();
   @override
   Widget build(BuildContext context) => Container(
-        width: 0.7,
-        margin: EdgeInsets.symmetric(vertical: 7.h),
-        color: Colors.white.withValues(alpha: 0.14),
+        width: 0.75,
+        margin: EdgeInsets.symmetric(vertical: 9.h),
+        color: Colors.white.withValues(alpha: 0.15),
       );
 }
 
@@ -128,7 +128,7 @@ class _DockCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final body = Padding(
-      padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 6.h),
+      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 9.5.h),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -136,19 +136,19 @@ class _DockCell extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 11.sp, color: iconColor),
-              Gap(3.w),
+              Icon(icon, size: 12.5.sp.clamp(11.5, 15.0), color: iconColor),
+              Gap(4.w.clamp(3.0, 5.5)),
               Flexible(
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 9.sp.clamp(8.5, 11.0), fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.74)),
+                  style: TextStyle(fontSize: 10.sp.clamp(9.5, 12.5), fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.80)),
                 ),
               ),
             ],
           ),
-          Gap(2.h),
+          Gap(4.h),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(
@@ -158,22 +158,22 @@ class _DockCell extends StatelessWidget {
                   value,
                   maxLines: 1,
                   style: TextStyle(
-                    fontSize: 12.sp.clamp(11.0, 14.5),
+                    fontSize: 13.5.sp.clamp(12.0, 15.5),
                     fontWeight: FontWeight.w800,
                     color: highlightValue ? iconColor : Colors.white,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
                 if (badge != null) ...[
-                  Gap(4.w),
+                  Gap(4.5.w),
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 4.5.w, vertical: 1.h),
+                    padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.5.h),
                     decoration: BoxDecoration(
                       color: iconColor.withValues(alpha: 0.22),
-                      borderRadius: BorderRadius.circular(6.r),
-                      border: Border.all(color: iconColor.withValues(alpha: 0.45), width: 0.6),
+                      borderRadius: BorderRadius.circular(7.r),
+                      border: Border.all(color: iconColor.withValues(alpha: 0.45), width: 0.65),
                     ),
-                    child: Text(badge!, style: TextStyle(fontSize: 8.5.sp, fontWeight: FontWeight.w800, color: iconColor)),
+                    child: Text(badge!, style: TextStyle(fontSize: 9.5.sp.clamp(8.5, 11.5), fontWeight: FontWeight.w800, color: iconColor)),
                   ),
                 ],
               ],

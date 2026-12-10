@@ -41,25 +41,25 @@ class HeroCardNextPrayerRow extends StatelessWidget {
                 children: [
                   Container(
                     padding: EdgeInsets.symmetric(
-                      horizontal: 6.5.w.clamp(5.0, 9.0),
-                      vertical: 2.h,
+                      horizontal: 8.w.clamp(6.0, 10.0),
+                      vertical: 3.h,
                     ),
                     decoration: BoxDecoration(
                       color: accent.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(7.r),
+                      borderRadius: BorderRadius.circular(8.r),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        RubElHizbMark(size: 8.5.w.clamp(8.0, 11.0), color: accent),
-                        Gap(4.w.clamp(3.0, 6.0)),
+                        RubElHizbMark(size: 9.w.clamp(8.5, 11.5), color: accent),
+                        Gap(4.5.w.clamp(3.5, 6.0)),
                         Flexible(
                           child: Text(
                             'next_prayer'.tr(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 10.sp.clamp(9.5, 13.0),
+                              fontSize: 10.5.sp.clamp(10.0, 13.5),
                               color: accent,
                               fontWeight: FontWeight.bold,
                             ),
@@ -73,14 +73,14 @@ class HeroCardNextPrayerRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 10.sp.clamp(9.5, 13.0),
-                      color: Colors.white.withValues(alpha: 0.72),
+                      fontSize: 10.5.sp.clamp(10.0, 13.5),
+                      color: Colors.white.withValues(alpha: 0.76),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],
               ),
-              Gap(4.h),
+              Gap(6.h),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.centerStart,
@@ -91,17 +91,17 @@ class HeroCardNextPrayerRow extends StatelessWidget {
                     Text(
                       'prayer_name_format'.tr(namedArgs: {'name': nextPrayerName}),
                       style: AppTypography.quranAyah.copyWith(
-                        fontSize: 21.sp.clamp(18.0, 26.0),
+                        fontSize: 24.sp.clamp(20.0, 28.0),
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
-                        height: 1.15,
+                        height: 1.18,
                       ),
                     ),
                     Gap(8.w.clamp(6.0, 12.0)),
                     Text(
                       nextPrayerTime,
                       style: AppTypography.h2.copyWith(
-                        fontSize: 17.5.sp.clamp(15.0, 22.0),
+                        fontSize: 19.sp.clamp(16.0, 23.0),
                         fontWeight: FontWeight.w800,
                         color: accent,
                         fontFeatures: const [FontFeature.tabularFigures()],
@@ -116,19 +116,20 @@ class HeroCardNextPrayerRow extends StatelessWidget {
         Gap(8.w.clamp(6.0, 12.0)),
         Container(
           padding: EdgeInsets.symmetric(
-            horizontal: 10.w.clamp(8.0, 14.0),
-            vertical: 6.h,
+            horizontal: 12.w.clamp(9.0, 15.0),
+            vertical: 8.h,
           ),
           decoration: BoxDecoration(
-            color: accent,
-            borderRadius: BorderRadius.circular(18.r),
-            boxShadow: [
-              BoxShadow(
-                color: accent.withValues(alpha: 0.18),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                accent.withValues(alpha: 0.24),
+                accent.withValues(alpha: 0.12),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(15.r),
+            border: Border.all(color: accent.withValues(alpha: 0.48), width: 0.85),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -136,26 +137,26 @@ class HeroCardNextPrayerRow extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.hourglass_top_rounded, size: 11.sp.clamp(10.0, 14.0), color: const Color(0xFF141A16)),
-                  Gap(3.w.clamp(2.0, 5.0)),
+                  Icon(Icons.hourglass_top_rounded, size: 11.5.sp.clamp(10.5, 14.0), color: accent),
+                  Gap(3.5.w.clamp(2.5, 5.0)),
                   Text(
                     'countdown_remaining'.tr(),
                     style: TextStyle(
                       fontSize: 9.5.sp.clamp(9.0, 12.5),
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF141A16).withValues(alpha: 0.76),
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white.withValues(alpha: 0.82),
                     ),
                   ),
                 ],
               ),
-              Gap(1.h),
+              Gap(2.5.h),
               Text(
                 remainingTime,
                 style: TextStyle(
-                  fontSize: 13.sp.clamp(12.0, 16.0),
+                  fontSize: 14.5.sp.clamp(13.0, 17.5),
                   fontWeight: FontWeight.w800,
-                  color: const Color(0xFF141A16),
-                  letterSpacing: 0.3,
+                  color: accent,
+                  letterSpacing: 0.35,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
