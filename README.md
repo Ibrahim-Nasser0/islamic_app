@@ -1,8 +1,8 @@
-# 🕊️ زاد المسلم | Zad Al-Muslim
+# 🕊️ نُورَك | Noorak
 
 <div align="center">
 
-<img src="assets/images/app_logo.png" alt="Zad Al-Muslim Logo" width="120" />
+<img src="assets/images/app_logo.png" alt="Noorak Logo" width="120" />
 
 ### رفيقك اليومي في الصلاة والقرآن والأذكار — بلا إعلانات ولا تتبع
 **An offline-first Flutter Islamic companion crafted with the *Celestial Sanctuary* design language, infinite native Android (`adhan2`) & iOS (`Swift`) alarm engines, Drift SQLite storage, and zero ads or tracking.**
@@ -15,7 +15,7 @@
 [![Tests](https://img.shields.io/badge/Tests-111%20Passing%20(31%20Suites)-10B981)](#tech-stack-qa)
 [![License](https://img.shields.io/badge/Waqf-Free%20%26%20Ad--Free-teal)](#waqf)
 
-> **﴿ وَتَزَوَّدُوا فَإِنَّ خَيْرَ الزَّادِ التَّقْوَىٰ وَاتَّقُونِ يَا أُولِي الْأَلْبَابِ ﴾** — *[سورة البقرة: 197]*
+> **﴿ رَبَّنَا أَتْمِمْ لَنَا نُورَنَا وَاغْفِرْ لَنَا إِنَّكَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ ﴾** — *[سورة التحريم: 8]*
 
 [نظرة عامة](#overview) · [المميزات والوظائف](#capabilities) · [المحرك الأصلي اللانهائي](#native-engine) · [نظام التصميم](#design-system) · [المعمارية](#architecture) · [التقنيات والجودة](#tech-stack-qa) · [المصادر الصوتية](#credits) · [الخصوصية والنشر](#privacy-release)
 
@@ -26,7 +26,7 @@
 <a id="overview"></a>
 ## 1. 🎯 نظرة عامة وقيمة المنتج | Product Overview
 
-**زاد المسلم** تطبيق إسلامي شامل يعمل **بلا إنترنت أولاً (Offline-First)**، صُمّم لحل أبرز مشكلات تطبيقات المواقيت التقليدية: توقف الأذان بعد أيام من عدم فتح التطبيق، تشتّت الواجهات وكثرة الإعلانات، وغياب المتابعة اليومية للعبادات.
+**نُورَك** تطبيق إسلامي شامل يعمل **بلا إنترنت أولاً (Offline-First)**، صُمّم لحل أبرز مشكلات تطبيقات المواقيت التقليدية: توقف الأذان بعد أيام من عدم فتح التطبيق، تشتّت الواجهات وكثرة الإعلانات، وغياب المتابعة اليومية للعبادات.
 
 | الركيزة | ما يقدّمه التطبيق |
 | :--- | :--- |
@@ -182,14 +182,14 @@ lib/
 
 | البند | التفاصيل |
 | :--- | :--- |
-| **معرّف التطبيق (Application ID)** | `com.ibrahimnasser.zadalmuslim` في `android/app/build.gradle.kts` |
+| **معرّف التطبيق (Application ID)** | `com.ibrahimnasser.noorak` في `android/app/build.gradle.kts` |
 | **توقيع الإصدار (Release Signing)** | يقرأ `android/key.properties` محلياً عند التوقيع مع استبعاد مفاتيح التوقيع (`*.jks` و`key.properties`) من المستودع. |
 | **انضباط الصلاحيات** | يستخدم `SCHEDULE_EXACT_ALARM` و`USE_FULL_SCREEN_INTENT` و`FOREGROUND_SERVICE_MEDIA_PLAYBACK` مع استبعاد الأذونات المقيدة (`USE_EXACT_ALARM` و`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`). |
-| **الموقع وسياسة الخصوصية** | الموقع الرسمي [zad-almuslim-lac.vercel.app](https://zad-almuslim-lac.vercel.app/) وصفحة `/privacy` متطابقتان مع شاشة سياسة الخصوصية داخل التطبيق. |
+| **الموقع وسياسة الخصوصية** | الموقع الرسمي [noorak.vercel.app](https://noorak.vercel.app/) وصفحة `/privacy` متطابقتان مع شاشة سياسة الخصوصية داخل التطبيق. |
 
 ---
 
 <a id="waqf"></a>
 ## 9. 🤲 صدقة جارية | Waqf
 
-تطبيق **زاد المسلم** مجاني بالكامل وخالٍ من الإعلانات والتتبع، متاح كصدقة جارية لوجه الله تعالى.
+تطبيق **نُورَك** مجاني بالكامل وخالٍ من الإعلانات والتتبع، متاح كصدقة جارية لوجه الله تعالى.

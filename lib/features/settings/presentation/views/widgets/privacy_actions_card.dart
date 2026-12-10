@@ -29,7 +29,7 @@ class PrivacyActionsCard extends StatelessWidget {
       scheme: 'mailto',
       path: email,
       queryParameters: const {
-        'subject': 'Zad Al-Muslim Privacy Inquiry',
+        'subject': 'Noorak Privacy Inquiry',
       },
     );
 

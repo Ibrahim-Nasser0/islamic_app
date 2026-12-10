@@ -8,7 +8,7 @@ import 'package:islamic_app/core/widgets/dialogs/success/custom_success_dialog.d
 import 'package:flutter/material.dart';
 
 
-/// Central Celestial Sanctuary Dialogs dispatcher for Zad Al-Muslim.
+/// Central Celestial Sanctuary Dialogs dispatcher for Noorak.
 class AppDialogs {
   const AppDialogs._();
 

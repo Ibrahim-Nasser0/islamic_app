@@ -3,11 +3,11 @@ import Foundation
 import UserNotifications
 
 enum IosAlarmScheduler {
-  static let suiteName = "group.com.ibrahimnasser.zadalmuslim.shared"
-  static let refreshTaskId = "com.ibrahimnasser.zadalmuslim.refreshAlarms"
+  static let suiteName = "group.com.ibrahimnasser.noorak.shared"
+  static let refreshTaskId = "com.ibrahimnasser.noorak.refreshAlarms"
   private static let maxPrayerNotifications = 60
   private static let bufferSeconds: TimeInterval = 5
-  private static let queue = DispatchQueue(label: "com.ibrahimnasser.zadalmuslim.alarmQueue")
+  private static let queue = DispatchQueue(label: "com.ibrahimnasser.noorak.alarmQueue")
 
   private struct PendingSlot {
     let id: String

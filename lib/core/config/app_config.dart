@@ -4,10 +4,10 @@ import 'package:flutter/foundation.dart';
 class AppConfig {
   AppConfig._();
 
-  static const String appName = 'زاد المسلم';
-  static const String appVersion = '1.0.9';
-  static const String buildNumber = '9';
-  static const String webSite = 'https://zad-almuslim-lac.vercel.app/';
+  static const String appName = 'نُورَك';
+  static const String appVersion = '1.1.0';
+  static const String buildNumber = '0';
+  static const String webSite = 'https://noorak.vercel.app/';
 
   // Developer Info
   static const String developerName = 'Ibrahim Nasser';

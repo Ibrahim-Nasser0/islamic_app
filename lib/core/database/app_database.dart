@@ -14,7 +14,7 @@ import 'tables/worship_tables.dart';
 
 part 'app_database.g.dart';
 
-/// Central Drift SQLite database for Zad Al-Muslim structured user data.
+/// Central Drift SQLite database for Noorak structured user data.
 @DriftDatabase(
   tables: [
     TasbeehEntries,

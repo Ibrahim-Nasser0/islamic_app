@@ -81,17 +81,17 @@ jobs:
 
           # 1. Build Split-per-ABI APKs (Lightweight & optimized per CPU architecture)
           flutter build apk --release --split-per-abi --build-number=${{ github.run_number }} --build-name=1.0.${{ github.run_number }}
-          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "ZadAlMuslim-${VERSION_TAG}-arm64-v8a.apk"
-          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "ZadAlMuslim-${VERSION_TAG}-armeabi-v7a.apk"
-          cp build/app/outputs/flutter-apk/app-x86_64-release.apk "ZadAlMuslim-${VERSION_TAG}-x86_64.apk"
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "Noorak-${VERSION_TAG}-arm64-v8a.apk"
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "Noorak-${VERSION_TAG}-armeabi-v7a.apk"
+          cp build/app/outputs/flutter-apk/app-x86_64-release.apk "Noorak-${VERSION_TAG}-x86_64.apk"
 
           # 2. Build Universal APK (All-in-one direct download)
           flutter build apk --release --build-number=${{ github.run_number }} --build-name=1.0.${{ github.run_number }}
-          cp build/app/outputs/flutter-apk/app-release.apk "ZadAlMuslim-${VERSION_TAG}-universal.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "Noorak-${VERSION_TAG}-universal.apk"
 
           # 3. Build Android App Bundle (Google Play Store)
           flutter build appbundle --release --build-number=${{ github.run_number }} --build-name=1.0.${{ github.run_number }}
-          cp build/app/outputs/bundle/release/app-release.aab "ZadAlMuslim-${VERSION_TAG}.aab"
+          cp build/app/outputs/bundle/release/app-release.aab "Noorak-${VERSION_TAG}.aab"
 
       - name: Clean up signing secrets from workspace
         if: always()
@@ -101,37 +101,37 @@ jobs:
         run: |
           VERSION_TAG="v1.0.${{ github.run_number }}"
           sha256sum \
-            "ZadAlMuslim-${VERSION_TAG}-universal.apk" \
-            "ZadAlMuslim-${VERSION_TAG}-arm64-v8a.apk" \
-            "ZadAlMuslim-${VERSION_TAG}-armeabi-v7a.apk" \
-            "ZadAlMuslim-${VERSION_TAG}-x86_64.apk" \
-            "ZadAlMuslim-${VERSION_TAG}.aab" > SHA256SUMS.txt
+            "Noorak-${VERSION_TAG}-universal.apk" \
+            "Noorak-${VERSION_TAG}-arm64-v8a.apk" \
+            "Noorak-${VERSION_TAG}-armeabi-v7a.apk" \
+            "Noorak-${VERSION_TAG}-x86_64.apk" \
+            "Noorak-${VERSION_TAG}.aab" > SHA256SUMS.txt
 
-          SHA_UNI=$(awk -v f="ZadAlMuslim-${VERSION_TAG}-universal.apk" '$2==f{print $1}' SHA256SUMS.txt)
-          SHA_ARM64=$(awk -v f="ZadAlMuslim-${VERSION_TAG}-arm64-v8a.apk" '$2==f{print $1}' SHA256SUMS.txt)
-          SHA_ARM32=$(awk -v f="ZadAlMuslim-${VERSION_TAG}-armeabi-v7a.apk" '$2==f{print $1}' SHA256SUMS.txt)
-          SHA_X64=$(awk -v f="ZadAlMuslim-${VERSION_TAG}-x86_64.apk" '$2==f{print $1}' SHA256SUMS.txt)
-          SHA_AAB=$(awk -v f="ZadAlMuslim-${VERSION_TAG}.aab" '$2==f{print $1}' SHA256SUMS.txt)
+          SHA_UNI=$(awk -v f="Noorak-${VERSION_TAG}-universal.apk" '$2==f{print $1}' SHA256SUMS.txt)
+          SHA_ARM64=$(awk -v f="Noorak-${VERSION_TAG}-arm64-v8a.apk" '$2==f{print $1}' SHA256SUMS.txt)
+          SHA_ARM32=$(awk -v f="Noorak-${VERSION_TAG}-armeabi-v7a.apk" '$2==f{print $1}' SHA256SUMS.txt)
+          SHA_X64=$(awk -v f="Noorak-${VERSION_TAG}-x86_64.apk" '$2==f{print $1}' SHA256SUMS.txt)
+          SHA_AAB=$(awk -v f="Noorak-${VERSION_TAG}.aab" '$2==f{print $1}' SHA256SUMS.txt)
 
           {
-            echo "## 🕊️ زاد المسلم (Zad Al-Muslim) — Release ${VERSION_TAG}"
+            echo "## 🕊️ نُورَك (Noorak) — Release ${VERSION_TAG}"
             echo ""
             echo "### 📦 Android Downloads"
-            echo "- **ARM64-v8a (Modern 64-bit Phones - Smaller size)**: \`ZadAlMuslim-${VERSION_TAG}-arm64-v8a.apk\`"
-            echo "- **ARMv7 (Older 32-bit Phones)**: \`ZadAlMuslim-${VERSION_TAG}-armeabi-v7a.apk\`"
-            echo "- **x86_64 (Emulators / Chromebooks)**: \`ZadAlMuslim-${VERSION_TAG}-x86_64.apk\`"
-            echo "- **Universal APK (All Android Devices)**: \`ZadAlMuslim-${VERSION_TAG}-universal.apk\`"
-            echo "- **Google Play App Bundle (AAB)**: \`ZadAlMuslim-${VERSION_TAG}.aab\`"
+            echo "- **ARM64-v8a (Modern 64-bit Phones - Smaller size)**: \`Noorak-${VERSION_TAG}-arm64-v8a.apk\`"
+            echo "- **ARMv7 (Older 32-bit Phones)**: \`Noorak-${VERSION_TAG}-armeabi-v7a.apk\`"
+            echo "- **x86_64 (Emulators / Chromebooks)**: \`Noorak-${VERSION_TAG}-x86_64.apk\`"
+            echo "- **Universal APK (All Android Devices)**: \`Noorak-${VERSION_TAG}-universal.apk\`"
+            echo "- **Google Play App Bundle (AAB)**: \`Noorak-${VERSION_TAG}.aab\`"
             echo "- **Checksums File**: \`SHA256SUMS.txt\`"
             echo ""
             echo "### 🔐 Integrity Verification (SHA-256)"
             echo "| Artifact | SHA-256 |"
             echo "| :--- | :--- |"
-            echo "| \`ZadAlMuslim-${VERSION_TAG}-arm64-v8a.apk\` | \`${SHA_ARM64}\` |"
-            echo "| \`ZadAlMuslim-${VERSION_TAG}-armeabi-v7a.apk\` | \`${SHA_ARM32}\` |"
-            echo "| \`ZadAlMuslim-${VERSION_TAG}-x86_64.apk\` | \`${SHA_X64}\` |"
-            echo "| \`ZadAlMuslim-${VERSION_TAG}-universal.apk\` | \`${SHA_UNI}\` |"
-            echo "| \`ZadAlMuslim-${VERSION_TAG}.aab\` | \`${SHA_AAB}\` |"
+            echo "| \`Noorak-${VERSION_TAG}-arm64-v8a.apk\` | \`${SHA_ARM64}\` |"
+            echo "| \`Noorak-${VERSION_TAG}-armeabi-v7a.apk\` | \`${SHA_ARM32}\` |"
+            echo "| \`Noorak-${VERSION_TAG}-x86_64.apk\` | \`${SHA_X64}\` |"
+            echo "| \`Noorak-${VERSION_TAG}-universal.apk\` | \`${SHA_UNI}\` |"
+            echo "| \`Noorak-${VERSION_TAG}.aab\` | \`${SHA_AAB}\` |"
             if [ "${SIGNING_MODE:-debug}" = "release" ] && [ -n "${CERT_SHA256:-}" ]; then
               echo ""
               echo "**Signing Certificate SHA-256**: \`${CERT_SHA256}\`"
@@ -152,14 +152,14 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: Zad Al-Muslim v1.0.${{ github.run_number }}
+          name: Noorak v1.0.${{ github.run_number }}
           body_path: RELEASE_BODY.md
           files: |
-            ZadAlMuslim-v1.0.${{ github.run_number }}-universal.apk
-            ZadAlMuslim-v1.0.${{ github.run_number }}-arm64-v8a.apk
-            ZadAlMuslim-v1.0.${{ github.run_number }}-armeabi-v7a.apk
-            ZadAlMuslim-v1.0.${{ github.run_number }}-x86_64.apk
-            ZadAlMuslim-v1.0.${{ github.run_number }}.aab
+            Noorak-v1.0.${{ github.run_number }}-universal.apk
+            Noorak-v1.0.${{ github.run_number }}-arm64-v8a.apk
+            Noorak-v1.0.${{ github.run_number }}-armeabi-v7a.apk
+            Noorak-v1.0.${{ github.run_number }}-x86_64.apk
+            Noorak-v1.0.${{ github.run_number }}.aab
             SHA256SUMS.txt
           draft: false
           prerelease: false
