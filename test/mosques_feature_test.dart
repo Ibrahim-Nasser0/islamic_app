@@ -79,6 +79,17 @@ void main() {
       cubit.toggleViewMode();
       expect(cubit.state.isMapView, isFalse);
 
+      cubit.updateSearchQuery('النور');
+      expect(cubit.state.filteredMosques.length, 1);
+      expect(cubit.state.filteredMosques.first.id, '2');
+
+      cubit.clearSelectedMosque();
+      expect(cubit.state.selectedMosque, isNull);
+
+      cubit.selectMosqueOnMap(cubit.state.mosques.last);
+      expect(cubit.state.isMapView, isTrue);
+      expect(cubit.state.selectedMosque?.id, '2');
+
       await cubit.loadNearbyMosques(radius: 5000);
       expect(cubit.state.radiusInMeters, 5000);
       await cubit.close();
@@ -133,6 +144,8 @@ void main() {
       expect(find.text('Mosque'), findsOneWidget);
       expect(find.text('450 m'), findsOneWidget);
       expect(find.text('1.5 km'), findsOneWidget);
+      expect(find.text('Cairo, Egypt'), findsNothing);
+      expect(find.text('Near your location'), findsWidgets);
     });
   });
 }

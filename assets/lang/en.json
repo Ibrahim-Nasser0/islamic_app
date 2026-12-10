@@ -628,5 +628,10 @@
   "prayer_mark_pill": "Log",
   "prayer_sunrise_pill": "Sunrise",
   "prayers_progress_badge": "{done} / 5 Prayers",
-  "prayer_card_semantics": "{name}, {time}, {status}"
+  "prayer_card_semantics": "{name}, {time}, {status}",
+  "mosque_search_hint": "Search by mosque or street...",
+  "mosque_nearby_fallback": "Near your location",
+  "mosque_swipe_hint": "{index} of {total}",
+  "mosque_show_on_map": "View on Map",
+  "mosque_search_empty": "No matching mosques found"
 }

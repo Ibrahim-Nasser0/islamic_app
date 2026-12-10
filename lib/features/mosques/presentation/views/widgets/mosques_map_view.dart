@@ -1,19 +1,19 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:gap/gap.dart';
-import 'package:islamic_app/core/utils/extensions.dart';
-import 'package:islamic_app/core/utils/haptics.dart';
-import 'package:islamic_app/features/mosques/domain/entities/mosque.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:flutter/material.dart';
 
-
+import '../../../../../core/utils/extensions.dart';
+import '../../../../../core/utils/haptics.dart';
+import '../../../domain/entities/mosque.dart';
 import 'mosque_marker_widget.dart';
 
+/// Full-bleed Sanctuary Map showing user beacon, visual search radius circle, & Mosque pins.
 class MosquesMapView extends StatefulWidget {
   final double userLatitude;
   final double userLongitude;
+  final double radiusInMeters;
   final List<Mosque> mosques;
   final Mosque? selectedMosque;
   final ValueChanged<Mosque> onMosqueSelected;
@@ -22,6 +22,7 @@ class MosquesMapView extends StatefulWidget {
     super.key,
     required this.userLatitude,
     required this.userLongitude,
+    required this.radiusInMeters,
     required this.mosques,
     required this.selectedMosque,
     required this.onMosqueSelected,
@@ -34,17 +35,26 @@ class MosquesMapView extends StatefulWidget {
 class _MosquesMapViewState extends State<MosquesMapView> {
   final MapController _mapController = MapController();
 
+  double _zoomForRadius(double meters) => switch (meters) {
+        <= 600 => 15.6,
+        <= 1200 => 14.8,
+        <= 3200 => 13.6,
+        _ => 12.8,
+      };
+
   @override
   void didUpdateWidget(covariant MosquesMapView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.selectedMosque != null &&
         widget.selectedMosque != oldWidget.selectedMosque) {
       _mapController.move(
-        LatLng(
-          widget.selectedMosque!.latitude,
-          widget.selectedMosque!.longitude,
-        ),
-        15.5,
+        LatLng(widget.selectedMosque!.latitude, widget.selectedMosque!.longitude),
+        15.4,
+      );
+    } else if ((widget.radiusInMeters - oldWidget.radiusInMeters).abs() > 1.0) {
+      _mapController.move(
+        LatLng(widget.userLatitude, widget.userLongitude),
+        _zoomForRadius(widget.radiusInMeters),
       );
     }
   }
@@ -61,7 +71,7 @@ class _MosquesMapViewState extends State<MosquesMapView> {
           mapController: _mapController,
           options: MapOptions(
             initialCenter: userPos,
-            initialZoom: 15.0,
+            initialZoom: _zoomForRadius(widget.radiusInMeters),
             minZoom: 10.0,
             maxZoom: 18.0,
           ),
@@ -72,45 +82,54 @@ class _MosquesMapViewState extends State<MosquesMapView> {
               maxZoom: 19,
               tileBuilder: (context, tileWidget, tile) {
                 final filter = appColors.mapColorFilter;
-                if (filter != null) {
-                  return ColorFiltered(
-                    colorFilter: filter,
-                    child: tileWidget,
-                  );
-                }
-                return tileWidget;
+                return filter != null
+                    ? ColorFiltered(colorFilter: filter, child: tileWidget)
+                    : tileWidget;
               },
+            ),
+            CircleLayer(
+              circles: [
+                CircleMarker(
+                  point: userPos,
+                  radius: widget.radiusInMeters,
+                  useRadiusInMeter: true,
+                  color: theme.colorScheme.primary.withValues(alpha: 0.06),
+                  borderColor: theme.colorScheme.primary.withValues(alpha: 0.34),
+                  borderStrokeWidth: 1.4,
+                ),
+              ],
             ),
             MarkerLayer(
               markers: [
                 Marker(
                   point: userPos,
-                  width: 22.r,
-                  height: 22.r,
+                  width: 28.r,
+                  height: 28.r,
                   child: Container(
+                    padding: EdgeInsets.all(4.r),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.primary,
+                      color: theme.colorScheme.primary.withValues(alpha: 0.22),
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2.5),
-                      boxShadow: [
-                        BoxShadow(
-                          color: theme.colorScheme.primary.withValues(alpha: 0.4),
-                          blurRadius: 8,
-                          spreadRadius: 2,
-                        ),
-                      ],
+                    ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2.2),
+                      ),
                     ),
                   ),
                 ),
-                ...widget.mosques.map((m) {
-                  final isSelected = widget.selectedMosque?.id == m.id;
+                ...widget.mosques.asMap().entries.map((entry) {
+                  final m = entry.value;
                   return Marker(
                     point: LatLng(m.latitude, m.longitude),
-                    width: 44.r,
-                    height: 52.r,
+                    width: 46.r,
+                    height: 54.r,
                     child: MosqueMarkerWidget(
                       mosque: m,
-                      isSelected: isSelected,
+                      isSelected: widget.selectedMosque?.id == m.id,
+                      isNearest: entry.key == 0,
                       onTap: () => widget.onMosqueSelected(m),
                     ),
                   );
@@ -119,78 +138,56 @@ class _MosquesMapViewState extends State<MosquesMapView> {
             ),
           ],
         ),
-        Positioned(
-          top: 12.h,
-          right: 16.w,
-          child: Column(
-            children: [
-              _buildMapControlBtn(
-                icon: Icons.my_location_rounded,
-                tooltip: 'map_my_location_tooltip'.tr(),
-                onTap: () {
+        PositionedDirectional(
+          top: 70.h,
+          end: 14.w,
+          child: Container(
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surface.withValues(alpha: 0.94),
+              borderRadius: BorderRadius.circular(16.r),
+              border: Border.all(color: appColors.accentGold.withValues(alpha: 0.34), width: 0.9),
+              boxShadow: appColors.cardShadow,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _ctrlBtn(context, Icons.my_location_rounded, 'map_my_location_tooltip'.tr(), () {
                   AppHaptics.light();
-                  _mapController.move(userPos, 15.0);
-                },
-              ),
-              Gap(8.h),
-              _buildMapControlBtn(
-                icon: Icons.add_rounded,
-                tooltip: 'map_zoom_in_tooltip'.tr(),
-                onTap: () {
+                  _mapController.move(userPos, _zoomForRadius(widget.radiusInMeters));
+                }),
+                Container(width: 26.w, height: 0.8, color: appColors.cardBorder),
+                _ctrlBtn(context, Icons.add_rounded, 'map_zoom_in_tooltip'.tr(), () {
                   AppHaptics.light();
-                  _mapController.move(
-                    _mapController.camera.center,
-                    _mapController.camera.zoom + 1,
-                  );
-                },
-              ),
-              Gap(8.h),
-              _buildMapControlBtn(
-                icon: Icons.remove_rounded,
-                tooltip: 'map_zoom_out_tooltip'.tr(),
-                onTap: () {
+                  _mapController.move(_mapController.camera.center, (_mapController.camera.zoom + 1).clamp(10.0, 18.0));
+                }),
+                Container(width: 26.w, height: 0.8, color: appColors.cardBorder),
+                _ctrlBtn(context, Icons.remove_rounded, 'map_zoom_out_tooltip'.tr(), () {
                   AppHaptics.light();
-                  _mapController.move(
-                    _mapController.camera.center,
-                    _mapController.camera.zoom - 1,
-                  );
-                },
-              ),
-            ],
+                  _mapController.move(_mapController.camera.center, (_mapController.camera.zoom - 1).clamp(10.0, 18.0));
+                }),
+              ],
+            ),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildMapControlBtn({
-    required IconData icon,
-    required String tooltip,
-    required VoidCallback onTap,
-  }) {
-    final theme = Theme.of(context);
-    final appColors = context.appColors;
-
+  Widget _ctrlBtn(BuildContext context, IconData icon, String tooltip, VoidCallback onTap) {
     return Semantics(
       button: true,
       label: tooltip,
       child: Tooltip(
         message: tooltip,
-        child: Container(
-          width: 48.r,
-          height: 48.r,
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            shape: BoxShape.circle,
-            border: Border.all(color: appColors.cardBorder, width: 0.8),
-            boxShadow: appColors.cardShadow,
-          ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: onTap,
-              customBorder: const CircleBorder(),
-              child: Icon(icon, size: 22.sp, color: theme.colorScheme.primary),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(14.r),
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Icon(icon, size: 20.sp.clamp(18.0, 23.0), color: Theme.of(context).colorScheme.primary),
             ),
           ),
         ),

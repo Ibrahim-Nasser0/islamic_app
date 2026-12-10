@@ -628,5 +628,10 @@
   "prayer_mark_pill": "سجّلها",
   "prayer_sunrise_pill": "شروق",
   "prayers_progress_badge": "{done} / 5 صلوات",
-  "prayer_card_semantics": "{name}، {time}، {status}"
+  "prayer_card_semantics": "{name}، {time}، {status}",
+  "mosque_search_hint": "ابحث باسم المسجد أو الشارع...",
+  "mosque_nearby_fallback": "بالقرب من موقعك",
+  "mosque_swipe_hint": "{index} من {total}",
+  "mosque_show_on_map": "عرض على الخريطة",
+  "mosque_search_empty": "لا توجد مساجد مطابقة لبحثك"
 }

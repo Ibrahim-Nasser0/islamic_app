@@ -1,14 +1,16 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:flutter/material.dart';
+
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/utils/extensions.dart';
-import '../../../../core/widgets/custom_button.dart';
+import '../../../../core/widgets/animations/button_animation.dart';
+import '../../../../core/widgets/widgets.dart';
 import '../cubit/mosques_cubit.dart';
 import '../cubit/mosques_state.dart';
-import 'widgets/mosque_floating_card.dart';
+import 'widgets/mosque_floating_deck.dart';
 import 'widgets/mosque_radius_bar.dart';
 import 'widgets/mosques_app_bar.dart';
 import 'widgets/mosques_list_view.dart';
@@ -39,42 +41,29 @@ class _MosquesScreenContent extends StatelessWidget {
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: PreferredSize(
-        preferredSize: Size.fromHeight(60.h),
-        child: BlocSelector<MosquesCubit, MosquesState,
-            ({int count, bool isMapView})>(
+        preferredSize: Size.fromHeight(118.h),
+        child: BlocSelector<MosquesCubit, MosquesState, ({int count, bool isMapView})>(
           selector: (s) => (count: s.mosques.length, isMapView: s.isMapView),
           builder: (_, header) => MosquesAppBar(
             mosquesCount: header.count,
             isMapView: header.isMapView,
-            onToggleView: cubit.toggleViewMode,
+            onSelectMapView: (isMap) => cubit.setViewMode(isMapView: isMap),
             onRefresh: cubit.loadNearbyMosques,
           ),
         ),
       ),
-      body: Column(
-        children: [
-          BlocSelector<MosquesCubit, MosquesState, double>(
-            selector: (s) => s.radiusInMeters,
-            builder: (_, radius) => MosqueRadiusBar(
-              selectedRadius: radius,
-              onRadiusChanged: cubit.changeRadius,
-            ),
-          ),
-          Expanded(
-            child: BlocBuilder<MosquesCubit, MosquesState>(
-              buildWhen: (p, c) =>
-                  p.status != c.status ||
-                  p.isMapView != c.isMapView ||
-                  p.mosques != c.mosques ||
-                  p.selectedMosque != c.selectedMosque ||
-                  p.userLatitude != c.userLatitude ||
-                  p.userLongitude != c.userLongitude ||
-                  p.errorMessage != c.errorMessage,
-              builder: (context, state) =>
-                  _buildBody(context, state, cubit, theme, appColors),
-            ),
-          ),
-        ],
+      body: BlocBuilder<MosquesCubit, MosquesState>(
+        buildWhen: (p, c) =>
+            p.status != c.status ||
+            p.isMapView != c.isMapView ||
+            p.radiusInMeters != c.radiusInMeters ||
+            p.mosques != c.mosques ||
+            p.selectedMosque != c.selectedMosque ||
+            p.searchQuery != c.searchQuery ||
+            p.userLatitude != c.userLatitude ||
+            p.userLongitude != c.userLongitude ||
+            p.errorMessage != c.errorMessage,
+        builder: (context, state) => _buildBody(context, state, cubit, theme, appColors),
       ),
     );
   }
@@ -84,45 +73,53 @@ class _MosquesScreenContent extends StatelessWidget {
     MosquesState state,
     MosquesCubit cubit,
     ThemeData theme,
-    dynamic appColors,
+    AppThemeColors appColors,
   ) {
     if (state.status == MosquesStatus.loading) {
-      return const MosquesSkeletonView();
+      return Column(
+        children: [
+          MosqueRadiusBar(selectedRadius: state.radiusInMeters, onRadiusChanged: cubit.changeRadius),
+          const Expanded(child: MosquesSkeletonView()),
+        ],
+      );
     }
 
     if (state.status == MosquesStatus.error) {
-      return Center(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 32.w),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.error_outline_rounded,
-                size: 48.sp,
-                color: theme.colorScheme.error,
-              ),
-              Gap(12.h),
-              Text(
-                state.errorMessage ?? 'no_mosques_found'.tr(),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: appColors.textMuted,
-                  fontSize: 13.sp,
+      return Column(
+        children: [
+          MosqueRadiusBar(selectedRadius: state.radiusInMeters, onRadiusChanged: cubit.changeRadius),
+          Expanded(
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 32.w),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    OctagonalIconFrame(
+                      size: 62,
+                      child: Icon(Icons.wifi_off_rounded, size: 26.sp, color: theme.colorScheme.error),
+                    ),
+                    Gap(14.h),
+                    Text(
+                      state.errorMessage ?? 'no_mosques_found'.tr(),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(color: appColors.textMuted, fontSize: 13.sp),
+                    ),
+                    Gap(18.h),
+                    CustomButton(
+                      text: 'retry'.tr(),
+                      width: 150.w,
+                      height: 44.h,
+                      borderRadius: 12,
+                      fontSize: 13.sp,
+                      onPressed: () => cubit.loadNearbyMosques(),
+                    ).buttonAnimation(),
+                  ],
                 ),
               ),
-              Gap(16.h),
-              CustomButton(
-                text: 'retry'.tr(),
-                width: 140.w,
-                height: 44.h,
-                borderRadius: 12,
-                fontSize: 13.sp,
-                onPressed: () => cubit.loadNearbyMosques(),
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       );
     }
 
@@ -132,33 +129,54 @@ class _MosquesScreenContent extends StatelessWidget {
           MosquesMapView(
             userLatitude: state.userLatitude,
             userLongitude: state.userLongitude,
+            radiusInMeters: state.radiusInMeters,
             mosques: state.mosques,
             selectedMosque: state.selectedMosque,
             onMosqueSelected: cubit.selectMosque,
           ),
-          if (state.selectedMosque != null)
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: MosqueRadiusBar(
+              floating: true,
+              selectedRadius: state.radiusInMeters,
+              onRadiusChanged: cubit.changeRadius,
+            ),
+          ),
+          if (state.selectedMosque != null && state.mosques.isNotEmpty)
             Positioned(
               bottom: 0,
               left: 0,
               right: 0,
-              child: MosqueFloatingCard(
-                mosque: state.selectedMosque!,
-                onDirectionsPressed: () =>
-                    cubit.launchDirections(state.selectedMosque!),
-                onClose: () => cubit.selectMosque(state.selectedMosque!),
+              child: MosqueFloatingDeck(
+                mosques: state.mosques,
+                selectedMosque: state.selectedMosque!,
+                onSelectMosque: cubit.selectMosque,
+                onDirections: cubit.launchDirections,
+                onClose: cubit.clearSelectedMosque,
               ),
             ),
         ],
       );
     }
 
-    return MosquesListView(
-      mosques: state.mosques,
-      selectedMosque: state.selectedMosque,
-      onMosqueSelected: cubit.selectMosque,
-      onDirections: cubit.launchDirections,
-      onRefresh: cubit.loadNearbyMosques,
-      onExpandRadius: () => cubit.changeRadius(5000.0),
+    return Column(
+      children: [
+        MosqueRadiusBar(selectedRadius: state.radiusInMeters, onRadiusChanged: cubit.changeRadius),
+        Expanded(
+          child: MosquesListView(
+            allMosques: state.mosques,
+            filteredMosques: state.filteredMosques,
+            searchQuery: state.searchQuery,
+            onSearchChanged: cubit.updateSearchQuery,
+            onMosqueSelected: cubit.selectMosqueOnMap,
+            onDirections: cubit.launchDirections,
+            onRefresh: cubit.loadNearbyMosques,
+            onExpandRadius: () => cubit.changeRadius(5000.0),
+          ),
+        ),
+      ],
     );
   }
 }
