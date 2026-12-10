@@ -16,6 +16,7 @@ import 'package:islamic_app/core/widgets/custom_skeleton.dart';
 import 'package:islamic_app/features/quran/presentation/cubit/daily_wird_cubit.dart';
 import 'package:islamic_app/features/settings/data/datasources/settings_audio_store.dart';
 import 'package:islamic_app/features/settings/data/datasources/settings_local_data_source.dart';
+import 'package:islamic_app/features/settings/domain/entities/audio_reminder_prefs.dart';
 import 'package:islamic_app/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:islamic_app/features/settings/presentation/models/muadhin_option.dart';
 import 'package:islamic_app/features/settings/presentation/views/widgets/location_gps_tile.dart';
@@ -57,6 +58,12 @@ void main() {
 
     await cubit.setPrayerNotification(false);
     expect(cubit.state.prayerNotification, isFalse);
+
+    await cubit.patchAudioPrefs((p) => p.copyWith(prePrayerOffsetMinutes: 10));
+    await cubit.patchAudioPrefs((p) => p.copyWith(prePrayerTone: PreAdhanTone.silent));
+    expect(cubit.state.audioPrefs.prePrayerOffsetMinutes, 10);
+    expect(cubit.state.audioPrefs.prePrayerTone, PreAdhanTone.silent);
+    expect(SettingsAudioStore(prefs).load().prePrayerOffsetMinutes, 10);
     await cubit.close();
   });
 
@@ -127,7 +134,7 @@ void main() {
         expect(find.textContaining('Makkah'), findsAtLeastNWidgets(1));
         expect(find.text('All systems ready'), findsOneWidget);
         expect(find.text('3/4 active'), findsOneWidget);
-        final prePrayerFinder = find.text('5-Minute Pre-Prayer Alert');
+        final prePrayerFinder = find.text('Pre-Prayer Alert');
         await tester.scrollUntilVisible(
           prePrayerFinder,
           150,
@@ -136,9 +143,15 @@ void main() {
         await tester.tap(prePrayerFinder);
         await tester.pumpAndSettle();
         expect(find.byType(PreAdhanToneSheet), findsOneWidget);
+        await tester.tap(find.text('10m'));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Vibrate Only'));
+        await tester.tap(find.text('Vibrate Only'));
+        await tester.pumpAndSettle();
         await tester.ensureVisible(find.text('Confirm Selection'));
         await tester.tap(find.text('Confirm Selection'));
         await tester.pumpAndSettle();
+        expect(find.text('10m before • Vibrate Only'), findsOneWidget);
 
         final salawatFinder = find.text('Reminder: Salli ala Muhammad ﷺ');
         await tester.scrollUntilVisible(

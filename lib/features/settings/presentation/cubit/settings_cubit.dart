@@ -33,30 +33,26 @@ class SettingsCubit extends Cubit<SettingsState> {
         super(_createInitialState(_localDataSource, audioStore));
 
   static SettingsState _createInitialState(
-    SettingsLocalDataSource dataSource,
+    SettingsLocalDataSource ds,
     SettingsAudioStore? audioStore,
   ) {
-    final loc = dataSource.getLocation();
-    final savedMuadhinId = dataSource.getMuadhinVoice();
+    final loc = ds.getLocation();
+    final savedMuadhinId = ds.getMuadhinVoice();
     final selectedMuadhin = MuadhinOption.defaultList.firstWhere(
       (m) => m.id == savedMuadhinId,
       orElse: () => MuadhinOption.defaultList.first,
     );
-
     return SettingsState(
-      prayerNotification: dataSource.getPrayerNotification(),
-      prePrayerNotification: dataSource.getPrePrayerNotification(),
-      azkarNotification: dataSource.getAzkarNotification(),
-      athanSound: dataSource.getAthanSound(),
-      adhanLockscreen: dataSource.getAdhanLockscreen(),
+      prayerNotification: ds.getPrayerNotification(),
+      prePrayerNotification: ds.getPrePrayerNotification(),
+      azkarNotification: ds.getAzkarNotification(),
+      athanSound: ds.getAthanSound(),
+      adhanLockscreen: ds.getAdhanLockscreen(),
       selectedMuadhin: selectedMuadhin,
-      locationNameAr: loc.nameAr,
-      locationNameEn: loc.nameEn,
-      latitude: loc.lat,
-      longitude: loc.lng,
-      isManualLocation: loc.isManual,
-      languageCode: dataSource.getLanguageCode(),
-      seasonalModePreference: dataSource.getSeasonalModePreference(),
+      locationNameAr: loc.nameAr, locationNameEn: loc.nameEn,
+      latitude: loc.lat, longitude: loc.lng, isManualLocation: loc.isManual,
+      languageCode: ds.getLanguageCode(),
+      seasonalModePreference: ds.getSeasonalModePreference(),
       audioPrefs: audioStore?.load() ?? const AudioReminderPrefs(),
     );
   }
@@ -80,47 +76,43 @@ class SettingsCubit extends Cubit<SettingsState> {
     await refreshReliability();
   }
 
-  Future<void> previewNativeAdhan() => _alarmScheduler?.triggerPreviewAdhan(
-        muadhin: state.selectedMuadhin,
-        languageCode: state.languageCode,
-        cityAr: state.locationNameAr,
-        cityEn: state.locationNameEn,
-      ) ??
+  Future<void> previewNativeAdhan() =>
+      _alarmScheduler?.triggerPreviewAdhan(
+        muadhin: state.selectedMuadhin, languageCode: state.languageCode,
+        cityAr: state.locationNameAr, cityEn: state.locationNameEn,
+      ) ?? Future.value();
+
+  Future<void> previewNativeAzkar() =>
+      _azkarScheduler?.triggerPreviewAzkar(categoryId: 'morning', languageCode: state.languageCode) ??
       Future.value();
 
-  Future<void> previewNativeAzkar() => _azkarScheduler?.triggerPreviewAzkar(
-        categoryId: 'morning',
-        languageCode: state.languageCode,
-      ) ??
-      Future.value();
-
-  Future<void> setPrayerNotification(bool value) async {
-    emit(state.copyWith(prayerNotification: value));
-    await _localDataSource.setPrayerNotification(value);
+  Future<void> setPrayerNotification(bool v) async {
+    emit(state.copyWith(prayerNotification: v));
+    await _localDataSource.setPrayerNotification(v);
     _rescheduleAlarms();
   }
 
-  Future<void> setPrePrayerNotification(bool value) async {
-    emit(state.copyWith(prePrayerNotification: value));
-    await _localDataSource.setPrePrayerNotification(value);
+  Future<void> setPrePrayerNotification(bool v) async {
+    emit(state.copyWith(prePrayerNotification: v));
+    await _localDataSource.setPrePrayerNotification(v);
     _rescheduleAlarms();
   }
 
-  Future<void> setAzkarNotification(bool value) async {
-    emit(state.copyWith(azkarNotification: value));
-    await _localDataSource.setAzkarNotification(value);
-    _azkarScheduler?.scheduleDailyAzkar(enabled: value, languageCode: state.languageCode);
+  Future<void> setAzkarNotification(bool v) async {
+    emit(state.copyWith(azkarNotification: v));
+    await _localDataSource.setAzkarNotification(v);
+    _azkarScheduler?.scheduleDailyAzkar(enabled: v, languageCode: state.languageCode);
   }
 
-  Future<void> setAthanSound(bool value) async {
-    emit(state.copyWith(athanSound: value));
-    await _localDataSource.setAthanSound(value);
+  Future<void> setAthanSound(bool v) async {
+    emit(state.copyWith(athanSound: v));
+    await _localDataSource.setAthanSound(v);
     _rescheduleAlarms();
   }
 
-  Future<void> setAdhanLockscreen(bool value) async {
-    emit(state.copyWith(adhanLockscreen: value));
-    await _localDataSource.setAdhanLockscreen(value);
+  Future<void> setAdhanLockscreen(bool v) async {
+    emit(state.copyWith(adhanLockscreen: v));
+    await _localDataSource.setAdhanLockscreen(v);
     _rescheduleAlarms();
   }
 
@@ -144,13 +136,27 @@ class SettingsCubit extends Cubit<SettingsState> {
     _audioScheduler?.syncSeasonalAudio(prefs: state.audioPrefs);
   }
 
+  /// Atomically transforms live [SettingsState.audioPrefs] so modal sheets never clobber updates.
+  Future<void> patchAudioPrefs(
+    AudioReminderPrefs Function(AudioReminderPrefs current) transform, {
+    bool reschedulePrayers = false,
+    bool syncSalawat = false,
+    bool syncSeasonal = false,
+  }) =>
+      updateAudioPrefs(
+        transform(state.audioPrefs),
+        reschedulePrayers: reschedulePrayers,
+        syncSalawat: syncSalawat,
+        syncSeasonal: syncSeasonal,
+      );
+
   Future<void> updateAudioPrefs(
     AudioReminderPrefs next, {
     bool reschedulePrayers = false,
     bool syncSalawat = false,
     bool syncSeasonal = false,
   }) async {
-    emit(state.copyWith(audioPrefs: next));
+    if (!isClosed) emit(state.copyWith(audioPrefs: next));
     await _audioStore?.save(next);
     if (reschedulePrayers) _rescheduleAlarms();
     if (syncSalawat) _audioScheduler?.syncSalawat(prefs: next);
@@ -158,42 +164,26 @@ class SettingsCubit extends Cubit<SettingsState> {
   }
 
   Future<void> setManualLocation({
-    required double lat,
-    required double lng,
-    required String nameAr,
-    required String nameEn,
+    required double lat, required double lng, required String nameAr, required String nameEn,
   }) async {
-    emit(state.copyWith(
-      latitude: lat, longitude: lng, locationNameAr: nameAr, locationNameEn: nameEn, isManualLocation: true,
-    ));
+    emit(state.copyWith(latitude: lat, longitude: lng, locationNameAr: nameAr, locationNameEn: nameEn, isManualLocation: true));
     await _localDataSource.setManualLocation(lat: lat, lng: lng, nameAr: nameAr, nameEn: nameEn);
     _rescheduleAlarms();
   }
 
   Future<void> resetToGps({
-    required double lat,
-    required double lng,
-    required String nameAr,
-    required String nameEn,
+    required double lat, required double lng, required String nameAr, required String nameEn,
   }) async {
-    emit(state.copyWith(
-      latitude: lat, longitude: lng, locationNameAr: nameAr, locationNameEn: nameEn, isManualLocation: false,
-    ));
+    emit(state.copyWith(latitude: lat, longitude: lng, locationNameAr: nameAr, locationNameEn: nameEn, isManualLocation: false));
     await _localDataSource.resetToGps();
     _rescheduleAlarms();
   }
 
-  void _rescheduleAlarms() {
-    _alarmScheduler?.schedulePrayerAlarms(
-      latitude: state.latitude,
-      longitude: state.longitude,
-      adhanEnabled: state.prayerNotification && state.athanSound,
-      preAlertEnabled: state.prayerNotification && state.prePrayerNotification,
-      lockscreenEnabled: state.adhanLockscreen,
-      languageCode: state.languageCode,
-      muadhin: state.selectedMuadhin,
-      cityAr: state.locationNameAr,
-      cityEn: state.locationNameEn,
-    );
-  }
+  void _rescheduleAlarms() => _alarmScheduler?.schedulePrayerAlarms(
+        latitude: state.latitude, longitude: state.longitude,
+        adhanEnabled: state.prayerNotification && state.athanSound,
+        preAlertEnabled: state.prayerNotification && state.prePrayerNotification,
+        lockscreenEnabled: state.adhanLockscreen, languageCode: state.languageCode,
+        muadhin: state.selectedMuadhin, cityAr: state.locationNameAr, cityEn: state.locationNameEn,
+      );
 }

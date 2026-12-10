@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/responsive/responsive_content_frame.dart';
 import '../../../../core/responsive/window_size_class.dart';
+import '../../../../core/services/location_preference_service.dart';
 import '../../../../core/services/native/permission_readiness_cubit.dart';
 import '../../../azkar/presentation/cubit/timed_azkar_cubit.dart';
 import '../../../hadith/data/datasources/hadith_local_data_source.dart';
@@ -74,11 +75,17 @@ class _HomePrayerContentState extends State<_HomePrayerContent> {
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+    LocationPreferenceService.locationVersion.addListener(_onLocationChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => _measureHeroThreshold());
+  }
+
+  void _onLocationChanged() {
+    if (mounted) context.read<PrayerTimesCubit>().loadPrayerTimes();
   }
 
   @override
   void dispose() {
+    LocationPreferenceService.locationVersion.removeListener(_onLocationChanged);
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _showPinnedHero.dispose();
@@ -132,11 +139,8 @@ class _HomePrayerContentState extends State<_HomePrayerContent> {
           (prev is! PrayerTimesLoaded || prev.schedule != curr.schedule),
       listener: (context, state) {
         if (state is PrayerTimesLoaded) {
-          context
-              .read<TimedAzkarCubit>()
-              .loadForCurrentTime(schedule: state.schedule);
-          WidgetsBinding.instance
-              .addPostFrameCallback((_) => _measureHeroThreshold());
+          context.read<TimedAzkarCubit>().loadForCurrentTime(schedule: state.schedule);
+          WidgetsBinding.instance.addPostFrameCallback((_) => _measureHeroThreshold());
         }
       },
       child: Stack(
@@ -164,20 +168,15 @@ class _HomePrayerContentState extends State<_HomePrayerContent> {
                   buildWhen: (prev, curr) =>
                       visible || prev.runtimeType != curr.runtimeType,
                   builder: (context, state) {
-                    if (state is! PrayerTimesLoaded) {
-                      return const SizedBox.shrink();
-                    }
+                    if (state is! PrayerTimesLoaded) return const SizedBox.shrink();
                     final schedule = state.schedule;
                     final lang = context.locale.languageCode;
                     final isAr = lang == 'ar';
                     return CompactPinnedHeroCard(
                       visible: visible,
                       location: schedule.getLocalizedLocation(lang),
-                      nextPrayerName: isAr
-                          ? schedule.nextPrayer.nameAr
-                          : schedule.nextPrayer.nameEn,
-                      nextPrayerTime: DateFormat('hh:mm a', lang)
-                          .format(schedule.nextPrayer.time),
+                      nextPrayerName: isAr ? schedule.nextPrayer.nameAr : schedule.nextPrayer.nameEn,
+                      nextPrayerTime: DateFormat('hh:mm a', lang).format(schedule.nextPrayer.time),
                       remainingTime: state.formattedRemainingTime,
                       intervalProgress: state.intervalProgress,
                       isManualLocation: state.isManualLocation,

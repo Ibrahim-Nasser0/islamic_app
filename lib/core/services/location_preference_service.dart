@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../features/home/data/datasources/location_service.dart';
 import '../utils/constants.dart';
@@ -12,6 +13,7 @@ typedef SavedLocationRecord = ({
 
 /// Manages manual location overrides and cached last-known GPS coordinates.
 class LocationPreferenceService {
+  static final ValueNotifier<int> locationVersion = ValueNotifier<int>(0);
   static const String _lastGpsLatKey = 'last_gps_lat';
   static const String _lastGpsLngKey = 'last_gps_lng';
   static const String _lastGpsNameArKey = 'last_gps_name_ar';
@@ -116,6 +118,7 @@ class LocationPreferenceService {
       prefs.setString(AppConstants.customLocationNameArKey, nameAr),
       prefs.setString(AppConstants.customLocationNameEnKey, nameEn),
     ]);
+    locationVersion.value++;
   }
 
   static Future<void> resetToGps() async {
@@ -127,6 +130,7 @@ class LocationPreferenceService {
       prefs.remove(AppConstants.customLocationNameArKey),
       prefs.remove(AppConstants.customLocationNameEnKey),
     ]);
+    locationVersion.value++;
   }
 
   static Future<bool> isManual() async {

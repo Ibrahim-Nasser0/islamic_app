@@ -68,12 +68,12 @@ class SettingsWorshipSection extends StatelessWidget {
           onAzkarChanged: cubit.setAzkarNotification,
           onAthanChanged: cubit.setAthanSound,
           onMuadhinChanged: cubit.setMuadhinVoice,
-          onPrePrayerOffsetChanged: (m) => cubit.updateAudioPrefs(
-            p.copyWith(prePrayerOffsetMinutes: m),
+          onPrePrayerOffsetChanged: (m) => cubit.patchAudioPrefs(
+            (cur) => cur.copyWith(prePrayerOffsetMinutes: m),
             reschedulePrayers: true,
           ),
-          onPrePrayerToneChanged: (t) => cubit.updateAudioPrefs(
-            p.copyWith(prePrayerTone: t),
+          onPrePrayerToneChanged: (t) => cubit.patchAudioPrefs(
+            (cur) => cur.copyWith(prePrayerTone: t),
             reschedulePrayers: true,
           ),
         ),
@@ -81,7 +81,18 @@ class SettingsWorshipSection extends StatelessWidget {
         SettingsSalawatCard(
           prefs: p,
           useBottomSheet: true,
-          onChanged: (next) => cubit.updateAudioPrefs(next, syncSalawat: true),
+          onChanged: (next) => cubit.patchAudioPrefs(
+            (cur) => cur.copyWith(
+              salawatEnabled: next.salawatEnabled,
+              salawatIntervalMinutes: next.salawatIntervalMinutes,
+              salawatQuietEnabled: next.salawatQuietEnabled,
+              salawatQuietStartMinutes: next.salawatQuietStartMinutes,
+              salawatQuietEndMinutes: next.salawatQuietEndMinutes,
+              salawatSoundMode: next.salawatSoundMode,
+              salawatQuickActionEnabled: next.salawatQuickActionEnabled,
+            ),
+            syncSalawat: true,
+          ),
         ),
         Gap(10.h),
         SettingsLockscreenCard(
@@ -103,8 +114,15 @@ class SettingsWorshipSection extends StatelessWidget {
           currentPrefKey: state.seasonalModePreference,
           onPrefChanged: cubit.setSeasonalModePreference,
           audioPrefs: p,
-          onAudioPrefsChanged: (next) => cubit.updateAudioPrefs(
-            next,
+          onAudioPrefsChanged: (next) => cubit.patchAudioPrefs(
+            (cur) => cur.copyWith(
+              ramadanSuhoorEnabled: next.ramadanSuhoorEnabled,
+              ramadanSuhoorOffsetMin: next.ramadanSuhoorOffsetMin,
+              ramadanTarawihEnabled: next.ramadanTarawihEnabled,
+              ramadanTarawihOffsetMin: next.ramadanTarawihOffsetMin,
+              ramadanQadrEnabled: next.ramadanQadrEnabled,
+              eidMorningTakbeerEnabled: next.eidMorningTakbeerEnabled,
+            ),
             syncSeasonal: true,
           ),
         ),

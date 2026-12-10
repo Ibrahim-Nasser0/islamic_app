@@ -22,6 +22,7 @@ class CustomFilterDropdown<T> extends StatefulWidget {
   final List<CustomFilterDropdownItem<T>> items;
   final ValueChanged<T> onSelected;
   final Widget? trigger;
+  final bool allowReselect;
 
   const CustomFilterDropdown({
     super.key,
@@ -29,6 +30,7 @@ class CustomFilterDropdown<T> extends StatefulWidget {
     required this.items,
     required this.onSelected,
     this.trigger,
+    this.allowReselect = false,
   });
 
   @override
@@ -45,16 +47,17 @@ class _CustomFilterDropdownState<T> extends State<CustomFilterDropdown<T>> {
         _triggerKey.currentContext?.findRenderObject() as RenderBox?;
     if (renderBox == null) return;
 
-    final offset = renderBox.localToGlobal(Offset.zero);
+    final overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox?;
+    if (overlay == null) return;
+    final offset = renderBox.localToGlobal(Offset.zero, ancestor: overlay);
     final size = renderBox.size;
     final theme = Theme.of(context);
     final appColors = context.appColors;
 
-    final position = RelativeRect.fromLTRB(
-      offset.dx,
-      offset.dy + size.height + 4.h,
-      offset.dx + size.width,
-      offset.dy + size.height + 4.h,
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(offset.dx, offset.dy + size.height + 4.h, size.width, 0),
+      Offset.zero & overlay.size,
     );
 
     showMenu<T>(
@@ -111,7 +114,7 @@ class _CustomFilterDropdownState<T> extends State<CustomFilterDropdown<T>> {
         );
       }).toList(),
     ).then((val) {
-      if (val != null && val != widget.selectedValue) {
+      if (val != null && (widget.allowReselect || val != widget.selectedValue)) {
         AppHaptics.selection();
         widget.onSelected(val);
       }
