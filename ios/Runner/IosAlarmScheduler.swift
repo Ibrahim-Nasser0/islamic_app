@@ -24,11 +24,12 @@ enum IosAlarmScheduler {
       if savePayload, let data = try? JSONSerialization.data(withJSONObject: payload) {
         sharedDefaults.set(data, forKey: "prayer_payload_json")
       }
-      cancelRequests(withPrefixes: ["zad_pre_", "zad_adhan_"]) {
+      cancelRequests(withPrefixes: ["zad_pre_", "zad_adhan_", "zad_post_"]) {
         let adhanOn = payload["adhanEnabled"] as? Bool ?? false
         let preOn = payload["preAlertEnabled"] as? Bool ?? false
-        guard adhanOn || preOn else { completion?(true); return }
-        let slots = buildPrayerSlots(payload: payload, adhanOn: adhanOn, preOn: preOn)
+        let postOn = payload["postCheckinEnabled"] as? Bool ?? false
+        guard adhanOn || preOn || postOn else { completion?(true); return }
+        let slots = buildPrayerSlots(payload: payload, adhanOn: adhanOn, preOn: preOn, postOn: postOn)
         let center = UNUserNotificationCenter.current()
         let prayerBudget = dynamicPrayerLimit()
         for slot in slots.sorted(by: { $0.date < $1.date }).prefix(prayerBudget) {
@@ -133,14 +134,45 @@ enum IosAlarmScheduler {
   }
 
   private static func isPrayerEnabled(_ p: [String: Any]) -> Bool {
-    (p["adhanEnabled"] as? Bool ?? false) || (p["preAlertEnabled"] as? Bool ?? false)
+    (p["adhanEnabled"] as? Bool ?? false) || (p["preAlertEnabled"] as? Bool ?? false) || (p["postCheckinEnabled"] as? Bool ?? false)
   }
 
-  private static func buildPrayerSlots(payload: [String: Any], adhanOn: Bool, preOn: Bool) -> [PendingSlot] {
+  static func recordPrayerCheckin(dateKey: String, prayerKey: String) {
+    var list = (sharedDefaults.array(forKey: "pending_prayer_checkins") as? [[String: String]]) ?? []
+    if !list.contains(where: { $0["dateKey"] == dateKey && $0["prayerKey"] == prayerKey }) {
+      list.append(["dateKey": dateKey, "prayerKey": prayerKey])
+      sharedDefaults.set(list, forKey: "pending_prayer_checkins")
+    }
+  }
+
+  static func consumePrayerCheckins() -> [[String: String]] {
+    let list = (sharedDefaults.array(forKey: "pending_prayer_checkins") as? [[String: String]]) ?? []
+    if !list.isEmpty { sharedDefaults.removeObject(forKey: "pending_prayer_checkins") }
+    return list
+  }
+
+  static func setPostPrayerSuppressed(dateKey: String, prayerKey: String, suppressed: Bool) {
+    if suppressed {
+      let id = "zad_post_\(dateKey)_\(prayerKey)"
+      let snoozeId = "zad_post_snooze_\(prayerKey)"
+      UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id, snoozeId])
+      UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [id, snoozeId])
+    }
+  }
+
+  private static func formatDateKey(_ date: Date) -> String {
+    let comps = Calendar.current.dateComponents([.year, .month, .day], from: date)
+    return String(format: "%04d-%02d-%02d", comps.year ?? 2026, comps.month ?? 1, comps.day ?? 1)
+  }
+
+  private static func buildPrayerSlots(payload: [String: Any], adhanOn: Bool, preOn: Bool, postOn: Bool) -> [PendingSlot] {
     let now = Date(), cutoff = now.addingTimeInterval(bufferSeconds), lang = payload["languageCode"] as? String ?? "ar", isAr = lang == "ar"
     let mAr = payload["muezzinNameAr"] as? String ?? "", mEn = payload["muezzinNameEn"] as? String ?? ""
     let preOffsetMin = max(1, payload["preAlertOffsetMinutes"] as? Int ?? 5)
     let preTone = payload["preAlertTone"] as? String ?? "prayer_voice"
+    let postDelayMin = min(120, max(5, payload["postCheckinDelayMinutes"] as? Int ?? 30))
+    let postSnoozeMin = min(45, max(5, payload["postCheckinSnoozeMinutes"] as? Int ?? 15))
+    let postSilent = payload["postCheckinSilent"] as? Bool ?? false
     let regRaw = payload["regularRawSound"] as? String ?? "al_harram_regular", fajrRaw = payload["fajrRawSound"] as? String ?? "al_harram_fajr"
     var slots: [PendingSlot] = []
 
@@ -154,6 +186,17 @@ enum IosAlarmScheduler {
           let preRaw = preTone == "silent" ? "" : (preTone == "chime" ? "pre_adhan_chime" : "pre_adhan_\(item.key)")
           if preOn && preDate > cutoff { slots.append(PendingSlot(id: "zad_pre_\(1000 + dayOffset * 10 + idx)", date: preDate, content: makePreContent(item.titleAr, item.titleEn, preOffsetMin, isAr, preTone, preRaw))) }
           if adhanOn && item.date > cutoff { slots.append(PendingSlot(id: "zad_adhan_\(2000 + dayOffset * 10 + idx)", date: item.date, content: makeAdhanContent(item.key, item.titleAr, item.titleEn, item.date, mAr, mEn, item.key == "fajr" ? fajrRaw : regRaw, lang, isAr))) }
+          if postOn {
+            var postDate = item.date.addingTimeInterval(Double(postDelayMin * 60))
+            if idx + 1 < day.times.count {
+              let maxAllowed = day.times[idx + 1].date.addingTimeInterval(-5 * 60)
+              if postDate > maxAllowed { postDate = maxAllowed }
+            }
+            if postDate > cutoff {
+              let dk = formatDateKey(item.date)
+              slots.append(PendingSlot(id: "zad_post_\(dk)_\(item.key)", date: postDate, content: makePostContent(item.key, dk, item.titleAr, item.titleEn, postDelayMin, postSnoozeMin, postSilent, lang, isAr)))
+            }
+          }
         }
       }
       if !slots.isEmpty { return slots }
@@ -192,6 +235,17 @@ enum IosAlarmScheduler {
     c.userInfo = ["mode": "adhan", "prayerKey": key, "titleAr": tAr, "titleEn": tEn, "prayerTimeMillis": date.timeIntervalSince1970 * 1000.0, "muezzinNameAr": mAr, "muezzinNameEn": mEn, "rawSound": raw, "languageCode": lang]
     let base = raw.replacingOccurrences(of: ".caf", with: "")
     c.sound = (!base.isEmpty && Bundle.main.url(forResource: base, withExtension: "caf") != nil) ? UNNotificationSound(named: UNNotificationSoundName(rawValue: "\(base).caf")) : .default
+    if #available(iOS 15.0, *) { c.interruptionLevel = .timeSensitive }
+    return c
+  }
+
+  private static func makePostContent(_ key: String, _ dateKey: String, _ tAr: String, _ tEn: String, _ delay: Int, _ snooze: Int, _ silent: Bool, _ lang: String, _ isAr: Bool) -> UNMutableNotificationContent {
+    let c = UNMutableNotificationContent()
+    c.title = isAr ? "هل صلّيت \(tAr)؟" : "Did you pray \(tEn)?"
+    c.body = isAr ? "مرّت \(delay) دقيقة على أذان \(tAr) • سجّل صلاتك بلمسة واحدة" : "\(delay)m since \(tEn) Adhan • Log your prayer in one tap"
+    c.categoryIdentifier = "POST_PRAYER_CHECKIN"
+    c.userInfo = ["mode": "post_checkin", "prayerKey": key, "dateKey": dateKey, "titleAr": tAr, "titleEn": tEn, "snoozeMinutes": snooze, "silent": silent, "languageCode": lang]
+    c.sound = IosPeriodicRemindersScheduler.resolveNotificationSound(raw: silent ? "" : "pre_adhan_chime", silent: silent)
     if #available(iOS 15.0, *) { c.interruptionLevel = .timeSensitive }
     return c
   }

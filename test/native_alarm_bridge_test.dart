@@ -54,6 +54,8 @@ void main() {
           ];
         case 'consumeSalawatCount':
           return 0;
+        case 'consumePrayerCheckins':
+          return const <Map<String, String>>[];
         case 'consumePendingLaunchRoute':
           return {
             'route': '/azkar-category',
@@ -106,6 +108,7 @@ void main() {
     expect(calls.map((c) => c.method), [
       'consumeDhikrUpdates',
       'consumeSalawatCount',
+      'consumePrayerCheckins',
       'consumePendingLaunchRoute',
     ]);
   });

@@ -16,6 +16,8 @@ object NativeScheduleStore {
     private const val KEY_SALAWAT_PAYLOAD = "salawat_payload_json"
     private const val KEY_SEASONAL_PAYLOAD = "seasonal_payload_json"
     private const val KEY_SALAWAT_COUNT = "pending_salawat_count"
+    private const val KEY_PRAYER_CHECKINS = "pending_prayer_checkins_json"
+    private const val KEY_SUPPRESSED_PRAYERS = "suppressed_post_prayers_set"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -161,5 +163,47 @@ object NativeScheduleStore {
         val count = p.getInt(KEY_SALAWAT_COUNT, 0)
         if (count > 0) p.edit().remove(KEY_SALAWAT_COUNT).apply()
         return count
+    }
+
+    fun recordPrayerCheckin(context: Context, dateKey: String, prayerKey: String) {
+        val raw = prefs(context).getString(KEY_PRAYER_CHECKINS, "[]") ?: "[]"
+        val arr = runCatching { JSONArray(raw) }.getOrElse { JSONArray() }
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            if (o.optString("dateKey") == dateKey && o.optString("prayerKey") == prayerKey) return
+        }
+        arr.put(JSONObject().apply {
+            put("dateKey", dateKey)
+            put("prayerKey", prayerKey)
+        })
+        prefs(context).edit().putString(KEY_PRAYER_CHECKINS, arr.toString()).apply()
+    }
+
+    fun consumePrayerCheckins(context: Context): List<Map<String, String>> {
+        val raw = prefs(context).getString(KEY_PRAYER_CHECKINS, null) ?: return emptyList()
+        prefs(context).edit().remove(KEY_PRAYER_CHECKINS).apply()
+        val arr = runCatching { JSONArray(raw) }.getOrNull() ?: return emptyList()
+        val list = mutableListOf<Map<String, String>>()
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val d = o.optString("dateKey")
+            val p = o.optString("prayerKey")
+            if (d.isNotEmpty() && p.isNotEmpty()) list.add(mapOf("dateKey" to d, "prayerKey" to p))
+        }
+        return list
+    }
+
+    fun setPrayerSuppressed(context: Context, dateKey: String, prayerKey: String, suppressed: Boolean) {
+        val token = "${dateKey}_$prayerKey"
+        val current = (prefs(context).getStringSet(KEY_SUPPRESSED_PRAYERS, emptySet()) ?: emptySet())
+            .filter { it.startsWith("${dateKey}_") }
+            .toMutableSet()
+        if (suppressed) current.add(token) else current.remove(token)
+        prefs(context).edit().putStringSet(KEY_SUPPRESSED_PRAYERS, current).apply()
+    }
+
+    fun isPrayerSuppressed(context: Context, dateKey: String, prayerKey: String): Boolean {
+        val set = prefs(context).getStringSet(KEY_SUPPRESSED_PRAYERS, emptySet()) ?: return false
+        return set.contains("${dateKey}_$prayerKey")
     }
 }

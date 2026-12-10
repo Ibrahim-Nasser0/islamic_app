@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_initializing_formals
+
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
@@ -62,6 +64,22 @@ class NativeAlarmBridgeService {
       return 0;
     }
   }
+
+  Future<List<Map<String, String>>> consumePrayerCheckins() async {
+    if (!isSupportedPlatform) return const [];
+    try {
+      final raw = await _channel.invokeMethod<dynamic>('consumePrayerCheckins');
+      if (raw is List) {
+        return raw.whereType<Map>().map((e) => e.map((k, v) => MapEntry(k.toString(), v.toString()))).toList();
+      }
+    } catch (e) {
+      debugPrint('NativeAlarmBridgeService consumePrayerCheckins error: $e');
+    }
+    return const [];
+  }
+
+  Future<void> setPostPrayerSuppressed({required String dateKey, required String prayerKey, required bool suppressed}) =>
+      _invokeVoid('setPostPrayerSuppressed', {'dateKey': dateKey, 'prayerKey': prayerKey, 'suppressed': suppressed});
 
   Future<Map<String, dynamic>?> consumePendingLaunchRoute() async {
     if (!isSupportedPlatform) return null;

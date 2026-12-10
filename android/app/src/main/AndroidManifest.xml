@@ -80,6 +80,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".alarm.PostPrayerCheckinReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".alarm.AzkarAlarmReceiver"
             android:exported="false" />
 

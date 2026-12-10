@@ -8,6 +8,7 @@ import 'package:islamic_app/core/widgets/custom_switcher_tile.dart';
 import '../../../domain/entities/audio_reminder_prefs.dart';
 import '../../models/muadhin_option.dart';
 import 'muadhin_selector_sheet.dart';
+import 'post_prayer_checkin_sheet.dart';
 import 'pre_adhan_tone_sheet.dart';
 import 'settings_configurable_switcher_row.dart';
 
@@ -20,6 +21,7 @@ class SettingsNotificationCard extends StatelessWidget {
   final MuadhinOption selectedMuadhin;
   final int prePrayerOffsetMinutes;
   final PreAdhanTone prePrayerTone;
+  final AudioReminderPrefs audioPrefs;
   final ValueChanged<bool> onPrayerChanged;
   final ValueChanged<bool> onPrePrayerChanged;
   final ValueChanged<bool> onAzkarChanged;
@@ -27,6 +29,7 @@ class SettingsNotificationCard extends StatelessWidget {
   final ValueChanged<MuadhinOption> onMuadhinChanged;
   final ValueChanged<int> onPrePrayerOffsetChanged;
   final ValueChanged<PreAdhanTone> onPrePrayerToneChanged;
+  final ValueChanged<AudioReminderPrefs>? onPostPrayerChanged;
 
   const SettingsNotificationCard({
     super.key,
@@ -37,6 +40,7 @@ class SettingsNotificationCard extends StatelessWidget {
     required this.selectedMuadhin,
     this.prePrayerOffsetMinutes = 5,
     this.prePrayerTone = PreAdhanTone.prayerVoice,
+    this.audioPrefs = const AudioReminderPrefs(),
     required this.onPrayerChanged,
     required this.onPrePrayerChanged,
     required this.onAzkarChanged,
@@ -44,6 +48,7 @@ class SettingsNotificationCard extends StatelessWidget {
     required this.onMuadhinChanged,
     required this.onPrePrayerOffsetChanged,
     required this.onPrePrayerToneChanged,
+    this.onPostPrayerChanged,
   });
 
   @override
@@ -61,6 +66,17 @@ class SettingsNotificationCard extends StatelessWidget {
     final athanSubtitle = athanSound
         ? '${selectedMuadhin.nameKey.tr()} (${selectedMuadhin.location.tr()})'
         : 'athan_audio_desc'.tr();
+
+    final postOn = audioPrefs.postPrayerCheckinEnabled;
+    final postSubtitle = postOn
+        ? 'post_prayer_checkin_summary'.tr(namedArgs: {
+            'min': '${audioPrefs.postPrayerDelayMinutes}',
+            'sound': (audioPrefs.postPrayerSilent
+                    ? 'post_prayer_sound_silent'
+                    : 'post_prayer_sound_chime')
+                .tr(),
+          })
+        : 'post_prayer_checkin_desc'.tr();
 
     return Container(
       decoration: BoxDecoration(
@@ -101,6 +117,25 @@ class SettingsNotificationCard extends StatelessWidget {
                 onSelected: onPrePrayerToneChanged,
                 offsetMinutes: prePrayerOffsetMinutes,
                 onOffsetChanged: onPrePrayerOffsetChanged,
+              ),
+            ),
+          ),
+          Divider(color: appColors.cardBorder, height: 1),
+          SettingsConfigurableSwitcherRow(
+            title: 'post_prayer_checkin_title'.tr(),
+            subtitle: postSubtitle,
+            icon: postOn ? Icons.task_alt_rounded : Icons.check_circle_outline_rounded,
+            value: postOn,
+            activeSwitchIcon: Icons.task_alt_rounded,
+            inactiveSwitchIcon: Icons.check_circle_outline_rounded,
+            onChanged: (v) => onPostPrayerChanged?.call(
+              audioPrefs.copyWith(postPrayerCheckinEnabled: v),
+            ),
+            onConfigure: () => showCustomBottomSheet(
+              context: context,
+              child: PostPrayerCheckinSheet(
+                prefs: audioPrefs,
+                onChanged: (next) => onPostPrayerChanged?.call(next),
               ),
             ),
           ),

@@ -19,6 +19,10 @@ class SettingsAudioStore {
   static const _kTarawihOffset = 'audio_ramadan_tarawih_offset_min';
   static const _kQadrEnabled = 'audio_ramadan_qadr_enabled';
   static const _kEidTakbeerEnabled = 'audio_eid_takbeer_enabled';
+  static const _kPostEnabled = 'audio_post_prayer_enabled';
+  static const _kPostDelay = 'audio_post_prayer_delay_min';
+  static const _kPostSnooze = 'audio_post_prayer_snooze_min';
+  static const _kPostSilent = 'audio_post_prayer_silent';
 
   final SharedPreferences _prefs;
 
@@ -44,6 +48,10 @@ class SettingsAudioStore {
           (_prefs.getInt(_kTarawihOffset) ?? 20).clamp(10, 45),
       ramadanQadrEnabled: _prefs.getBool(_kQadrEnabled) ?? true,
       eidMorningTakbeerEnabled: _prefs.getBool(_kEidTakbeerEnabled) ?? true,
+      postPrayerCheckinEnabled: _prefs.getBool(_kPostEnabled) ?? false,
+      postPrayerDelayMinutes: (_prefs.getInt(_kPostDelay) ?? 30).clamp(5, 120),
+      postPrayerSnoozeMinutes: (_prefs.getInt(_kPostSnooze) ?? 15).clamp(5, 45),
+      postPrayerSilent: _prefs.getBool(_kPostSilent) ?? false,
     );
   }
 
@@ -63,5 +71,9 @@ class SettingsAudioStore {
     await _prefs.setInt(_kTarawihOffset, p.ramadanTarawihOffsetMin);
     await _prefs.setBool(_kQadrEnabled, p.ramadanQadrEnabled);
     await _prefs.setBool(_kEidTakbeerEnabled, p.eidMorningTakbeerEnabled);
+    await _prefs.setBool(_kPostEnabled, p.postPrayerCheckinEnabled);
+    await _prefs.setInt(_kPostDelay, p.postPrayerDelayMinutes);
+    await _prefs.setInt(_kPostSnooze, p.postPrayerSnoozeMinutes);
+    await _prefs.setBool(_kPostSilent, p.postPrayerSilent);
   }
 }
