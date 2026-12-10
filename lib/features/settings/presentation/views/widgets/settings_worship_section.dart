@@ -63,6 +63,7 @@ class SettingsWorshipSection extends StatelessWidget {
           selectedMuadhin: state.selectedMuadhin,
           prePrayerOffsetMinutes: p.prePrayerOffsetMinutes,
           prePrayerTone: p.prePrayerTone,
+          audioPrefs: p,
           onPrayerChanged: cubit.setPrayerNotification,
           onPrePrayerChanged: cubit.setPrePrayerNotification,
           onAzkarChanged: cubit.setAzkarNotification,
@@ -74,6 +75,15 @@ class SettingsWorshipSection extends StatelessWidget {
           ),
           onPrePrayerToneChanged: (t) => cubit.patchAudioPrefs(
             (cur) => cur.copyWith(prePrayerTone: t),
+            reschedulePrayers: true,
+          ),
+          onPostPrayerChanged: (next) => cubit.patchAudioPrefs(
+            (cur) => cur.copyWith(
+              postPrayerCheckinEnabled: next.postPrayerCheckinEnabled,
+              postPrayerDelayMinutes: next.postPrayerDelayMinutes,
+              postPrayerSnoozeMinutes: next.postPrayerSnoozeMinutes,
+              postPrayerSilent: next.postPrayerSilent,
+            ),
             reschedulePrayers: true,
           ),
         ),

@@ -96,6 +96,27 @@ class NativeMethodChannelHandler(
             "consumeSalawatCount" -> {
                 result.success(NativeScheduleStore.consumeSalawatCount(context))
             }
+            "consumePrayerCheckins" -> {
+                result.success(NativeScheduleStore.consumePrayerCheckins(context))
+            }
+            "setPostPrayerSuppressed" -> {
+                val args = call.arguments as? Map<*, *>
+                val dateKey = args?.get("dateKey") as? String
+                val prayerKey = args?.get("prayerKey") as? String
+                val suppressed = args?.get("suppressed") as? Boolean ?: true
+                if (dateKey != null && prayerKey != null) {
+                    NativeScheduleStore.setPrayerSuppressed(context, dateKey, prayerKey, suppressed)
+                    if (suppressed) {
+                        val pIdx = listOf("fajr", "dhuhr", "asr", "maghrib", "isha").indexOf(prayerKey)
+                        if (pIdx >= 0) {
+                            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+                            nm.cancel(PostPrayerCheckinReceiver.BASE_ALARM_ID + pIdx)
+                            nm.cancel(PostPrayerCheckinReceiver.BASE_SNOOZE_ID + pIdx)
+                        }
+                    }
+                }
+                result.success(null)
+            }
             "cancelPrayerAlarms" -> {
                 NativeAlarmScheduler.cancelAllPrayerAlarms(context)
                 result.success(null)

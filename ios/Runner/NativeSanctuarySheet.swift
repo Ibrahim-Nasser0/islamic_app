@@ -76,7 +76,7 @@ struct NativeSanctuarySheet: View {
       Button(isArabic ? "اتجاه القبلة" : "Qibla") { onOpenRoute("/qibla", nil) }
         .frame(maxWidth: .infinity).frame(height: 46)
         .background(Color.white.opacity(0.12)).foregroundColor(.white).cornerRadius(23)
-      Button(isArabic ? "فتح زاد المسلم" : "Open App") { onOpenRoute("/home", nil) }
+      Button(isArabic ? "فتح نُورَك" : "Open Noorak") { onOpenRoute("/home", nil) }
         .frame(maxWidth: .infinity).frame(height: 46)
         .background(Color.white.opacity(0.12)).foregroundColor(.white).cornerRadius(23)
     }

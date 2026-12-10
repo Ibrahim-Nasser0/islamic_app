@@ -66,7 +66,10 @@ import UserNotifications
     let snoozeAzkar = UNNotificationAction(identifier: "SNOOZE_AZKAR", title: "تأجيل ٣٠ د • Snooze 30m", options: [])
     let azkarCat = UNNotificationCategory(identifier: "AZKAR_CATEGORY", actions: [startAzkar, snoozeAzkar], intentIdentifiers: [], options: [])
     let salawatCat = IosPeriodicRemindersScheduler.registerSalawatCategory()
-    center.setNotificationCategories([adhanCat, azkarCat, salawatCat])
+    let postDone = UNNotificationAction(identifier: "POST_PRAYER_DONE", title: "صلّيت ✓ • Prayed ✓", options: [])
+    let postSnooze = UNNotificationAction(identifier: "POST_PRAYER_SNOOZE", title: "لم أصلِّ بعد (ذكّرني) • Remind Later", options: [])
+    let postCat = UNNotificationCategory(identifier: "POST_PRAYER_CHECKIN", actions: [postDone, postSnooze], intentIdentifiers: [], options: [])
+    center.setNotificationCategories([adhanCat, azkarCat, salawatCat, postCat])
   }
 
   private func handleMethodCall(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
@@ -84,8 +87,16 @@ import UserNotifications
       guard let args = call.arguments as? [String: Any] else { result(false); return }
       IosPeriodicRemindersScheduler.syncSeasonalAudio(args) { ok in DispatchQueue.main.async { result(ok) } }
     case "consumeSalawatCount": result(IosPeriodicRemindersScheduler.consumeSalawatCount())
+    case "consumePrayerCheckins": result(IosAlarmScheduler.consumePrayerCheckins())
+    case "setPostPrayerSuppressed":
+      if let args = call.arguments as? [String: Any],
+         let dateKey = args["dateKey"] as? String,
+         let prayerKey = args["prayerKey"] as? String {
+        IosAlarmScheduler.setPostPrayerSuppressed(dateKey: dateKey, prayerKey: prayerKey, suppressed: args["suppressed"] as? Bool ?? true)
+      }
+      result(nil)
     case "cancelPrayerAlarms":
-      IosAlarmScheduler.cancelRequests(withPrefixes: ["zad_pre_", "zad_adhan_"]) { DispatchQueue.main.async { result(nil) } }
+      IosAlarmScheduler.cancelRequests(withPrefixes: ["zad_pre_", "zad_adhan_", "zad_post_"]) { DispatchQueue.main.async { result(nil) } }
     case "cancelAzkarAlarms":
       IosAlarmScheduler.cancelRequests(withPrefixes: ["zad_azkar_"]) { DispatchQueue.main.async { result(nil) } }
     case "consumePendingLaunchRoute": result(consumePendingRoute())
@@ -195,6 +206,23 @@ import UserNotifications
     let userInfo = response.notification.request.content.userInfo
     if response.actionIdentifier == "STOP_ADHAN" { stopAudio() }
     else if response.actionIdentifier == "MARK_SALAWAT" { IosPeriodicRemindersScheduler.incrementSalawatCount() }
+    else if response.actionIdentifier == "POST_PRAYER_DONE" {
+      if let dk = userInfo["dateKey"] as? String, let pk = userInfo["prayerKey"] as? String {
+        IosAlarmScheduler.recordPrayerCheckin(dateKey: dk, prayerKey: pk)
+      }
+    } else if response.actionIdentifier == "POST_PRAYER_SNOOZE" {
+      let pk = userInfo["prayerKey"] as? String ?? "fajr", dk = userInfo["dateKey"] as? String ?? ""
+      let tAr = userInfo["titleAr"] as? String ?? "الصلاة", tEn = userInfo["titleEn"] as? String ?? "Prayer"
+      let lang = userInfo["languageCode"] as? String ?? "ar", snooze = userInfo["snoozeMinutes"] as? Int ?? 15
+      let c = UNMutableNotificationContent()
+      c.title = lang == "ar" ? "هل صلّيت \(tAr)؟" : "Did you pray \(tEn)?"
+      c.body = lang == "ar" ? "تذكير لطيف بأداء صلاة \(tAr)" : "Gentle reminder for \(tEn) Prayer"
+      c.categoryIdentifier = "POST_PRAYER_CHECKIN"
+      c.userInfo = ["mode": "post_checkin", "prayerKey": pk, "dateKey": dk, "titleAr": tAr, "titleEn": tEn, "languageCode": lang]
+      center.add(UNNotificationRequest(identifier: "zad_post_snooze_\(pk)", content: c, trigger: UNTimeIntervalNotificationTrigger(timeInterval: Double(snooze * 60), repeats: false)))
+    } else if (userInfo["mode"] as? String) == "post_checkin" {
+      dispatchOrStoreRoute("/worship-stats", args: nil)
+    }
     else if response.actionIdentifier == "OPEN_QIBLA" { dispatchOrStoreRoute("/qibla", args: nil) }
     else if let route = userInfo["route"] as? String { dispatchOrStoreRoute(route, args: nil) }
     else if response.actionIdentifier == "START_AZKAR" || (userInfo["mode"] as? String) == "azkar" {

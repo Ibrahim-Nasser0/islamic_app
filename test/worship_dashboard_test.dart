@@ -78,6 +78,8 @@ class _FakeWorshipStatsRepo implements WorshipStatsRepository {
   @override
   Future<Either<Failure, bool>> togglePrayer(String dateKey, PrayerType type) async => const Right(true);
   @override
+  Future<Either<Failure, void>> setPrayerDone(String dateKey, PrayerType type, bool done) async => const Right(null);
+  @override
   Future<Either<Failure, bool>> toggleFasting(String dateKey) async => const Right(true);
 }
 

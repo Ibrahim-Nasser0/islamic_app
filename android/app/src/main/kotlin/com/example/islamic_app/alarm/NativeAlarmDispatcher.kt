@@ -91,6 +91,41 @@ object NativeAlarmDispatcher {
         scheduleExactOrFallback(context, am, id, atMs, intent, useAlarmClock = false)
     }
 
+    fun schedulePostCheckin(
+        context: Context,
+        am: AlarmManager,
+        id: Int,
+        atMs: Long,
+        key: String,
+        prayerIndex: Int,
+        dateKey: String,
+        titleAr: String,
+        titleEn: String,
+        lang: String,
+        delayMin: Int,
+        snoozeMin: Int,
+        silent: Boolean,
+        nextPrayerAtMs: Long,
+        isSnoozed: Boolean = false,
+    ) {
+        val intent = Intent(context, PostPrayerCheckinReceiver::class.java).apply {
+            action = PostPrayerCheckinReceiver.ACTION_POST_CHECKIN
+            putExtra("alarmId", id)
+            putExtra("prayerKey", key)
+            putExtra("prayerIndex", prayerIndex)
+            putExtra("dateKey", dateKey)
+            putExtra("titleAr", titleAr)
+            putExtra("titleEn", titleEn)
+            putExtra("languageCode", lang)
+            putExtra("delayMinutes", delayMin)
+            putExtra("snoozeMinutes", snoozeMin)
+            putExtra("silent", silent)
+            putExtra("nextPrayerAtMillis", nextPrayerAtMs)
+            putExtra("isSnoozed", isSnoozed)
+        }
+        scheduleExactOrFallback(context, am, id, atMs, intent, useAlarmClock = false)
+    }
+
     fun cancelReceiver(
         context: Context,
         am: AlarmManager,

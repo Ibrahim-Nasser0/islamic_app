@@ -10,6 +10,7 @@ import '../../../features/settings/presentation/models/muadhin_option.dart';
 import '../../di/injection_container.dart' as di;
 import '../native/native_alarm_bridge_service.dart';
 import 'notification_service.dart';
+import 'post_prayer_schedule_calculator.dart';
 
 class PrayerAlarmScheduler {
   static const int bridgeWindowDays = 7;
@@ -38,15 +39,19 @@ class PrayerAlarmScheduler {
     await _cancelLegacyPrayerNotifications();
     if (!_nativeBridge.isSupportedPlatform) return;
 
-    if (!adhanEnabled && !preAlertEnabled) {
+    final ds = _trySettingsDs();
+    final audioPrefs = _tryAudioStore()?.load() ?? const AudioReminderPrefs();
+    final postCheckinEnabled = audioPrefs.postPrayerCheckinEnabled;
+    if (!adhanEnabled && !preAlertEnabled && !postCheckinEnabled) {
       await _nativeBridge.cancelAllPrayerAlarms();
       return;
     }
 
-    final ds = _trySettingsDs();
-    final audioPrefs = _tryAudioStore()?.load() ?? const AudioReminderPrefs();
     final preOffsetMin = audioPrefs.prePrayerOffsetMinutes;
     final preToneKey = audioPrefs.prePrayerTone.key;
+    final postDelayMin = audioPrefs.postPrayerDelayMinutes;
+    final postSnoozeMin = audioPrefs.postPrayerSnoozeMinutes;
+    final postSilent = audioPrefs.postPrayerSilent;
     final savedLoc = ds?.getLocation();
     final resolvedCityAr = (cityAr ?? savedLoc?.nameAr ?? '').trim();
     final resolvedCityEn = (cityEn ?? savedLoc?.nameEn ?? '').trim();
@@ -78,15 +83,26 @@ class PrayerAlarmScheduler {
         final prayer = adhanPrayers[i];
         final isFajr = prayer.type == PrayerType.fajr;
         final preTime = prayer.time.subtract(Duration(minutes: preOffsetMin));
+        final nextPrayerTime = i + 1 < adhanPrayers.length ? adhanPrayers[i + 1].time : null;
+        final postTime = PostPrayerScheduleCalculator.computeCheckinTime(
+          adhanTime: prayer.time,
+          delayMinutes: postDelayMin,
+          nextPrayerTime: nextPrayerTime,
+        );
 
         entries.add({
           'adhanId': 2000 + (dayOffset * 10) + i,
           'preId': 1000 + (dayOffset * 10) + i,
+          'postId': 4000 + (dayOffset * 10) + i,
+          'prayerIndex': i,
           'prayerKey': prayer.type.name,
+          'dateKey': PostPrayerScheduleCalculator.formatDateKey(prayer.time),
           'titleAr': prayer.nameAr,
           'titleEn': prayer.nameEn,
           'adhanAtMillis': prayer.time.millisecondsSinceEpoch,
           'preAtMillis': preTime.millisecondsSinceEpoch,
+          'postAtMillis': postTime?.millisecondsSinceEpoch ?? 0,
+          'nextPrayerAtMillis': nextPrayerTime?.millisecondsSinceEpoch ?? 0,
           'preRawSound': audioPrefs.prePrayerTone.rawNameForPrayer(prayer.type.name),
           'rawSound': chosenMuadhin.getRawSound(isFajr: isFajr),
           'iosSound': chosenMuadhin.getIosCafSound(isFajr: isFajr),
@@ -102,6 +118,10 @@ class PrayerAlarmScheduler {
       'preAlertEnabled': preAlertEnabled,
       'preAlertOffsetMinutes': preOffsetMin,
       'preAlertTone': preToneKey,
+      'postCheckinEnabled': postCheckinEnabled,
+      'postCheckinDelayMinutes': postDelayMin,
+      'postCheckinSnoozeMinutes': postSnoozeMin,
+      'postCheckinSilent': postSilent,
       'lockscreenEnabled': useLockscreen,
       'languageCode': lang,
       'latitude': latitude,
@@ -120,37 +140,21 @@ class PrayerAlarmScheduler {
     });
   }
 
-  Future<void> triggerPreviewAdhan({
-    MuadhinOption? muadhin,
-    String? languageCode,
-    String? cityAr,
-    String? cityEn,
-  }) async {
+  Future<void> triggerPreviewAdhan({MuadhinOption? muadhin, String? languageCode, String? cityAr, String? cityEn}) async {
     final ds = _trySettingsDs();
     final savedLoc = ds?.getLocation();
     final resolvedCityAr = (cityAr ?? savedLoc?.nameAr ?? '').trim();
     final resolvedCityEn = (cityEn ?? savedLoc?.nameEn ?? '').trim();
     final chosen = muadhin ?? _resolveMuadhin(ds);
     final lang = languageCode ?? (ds?.getLanguageCode() ?? 'ar');
-    final hijri = HijriDateHelper.getHijriDate(
-      DateTime.now(),
-      dayOffset: ds?.getHijriDayOffset() ?? 0,
-    );
+    final hijri = HijriDateHelper.getHijriDate(DateTime.now(), dayOffset: ds?.getHijriDayOffset() ?? 0);
     await _nativeBridge.previewNativeAdhan({
-      'prayerKey': 'fajr',
-      'titleAr': 'الفجر',
-      'titleEn': 'Fajr',
+      'prayerKey': 'fajr', 'titleAr': 'الفجر', 'titleEn': 'Fajr',
       'prayerTimeMillis': DateTime.now().millisecondsSinceEpoch,
-      'rawSound': chosen.getRawSound(isFajr: true),
-      'iosSound': chosen.getIosCafSound(isFajr: true),
-      'muezzinNameAr': chosen.nameAr,
-      'muezzinNameEn': chosen.nameEn,
-      'muezzinLocation': chosen.location,
-      'hijriDateAr': hijri.formattedAr,
-      'hijriDateEn': hijri.formattedEn,
-      'cityAr': resolvedCityAr,
-      'cityEn': resolvedCityEn,
-      'languageCode': lang,
+      'rawSound': chosen.getRawSound(isFajr: true), 'iosSound': chosen.getIosCafSound(isFajr: true),
+      'muezzinNameAr': chosen.nameAr, 'muezzinNameEn': chosen.nameEn, 'muezzinLocation': chosen.location,
+      'hijriDateAr': hijri.formattedAr, 'hijriDateEn': hijri.formattedEn,
+      'cityAr': resolvedCityAr, 'cityEn': resolvedCityEn, 'languageCode': lang,
     });
   }
 

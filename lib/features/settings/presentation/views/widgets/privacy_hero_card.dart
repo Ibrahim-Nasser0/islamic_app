@@ -7,7 +7,7 @@ import '../../../../../core/theme/typography.dart';
 import '../../../../../core/utils/extensions.dart';
 import '../../../../../core/widgets/islamic/octagonal_icon_frame.dart';
 
-/// Top sanctuary summary banner explaining Zad Al-Muslim's privacy commitment.
+/// Top sanctuary summary banner explaining Noorak's privacy commitment.
 class PrivacyHeroCard extends StatelessWidget {
   const PrivacyHeroCard({super.key});
 

@@ -16,5 +16,11 @@ abstract class WorshipStatsRepository {
 
   Future<Either<Failure, bool>> togglePrayer(String dateKey, PrayerType type);
 
+  Future<Either<Failure, void>> setPrayerDone(
+    String dateKey,
+    PrayerType type,
+    bool done,
+  );
+
   Future<Either<Failure, bool>> toggleFasting(String dateKey);
 }

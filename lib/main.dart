@@ -165,7 +165,7 @@ class MyApp extends StatelessWidget {
             builder: (context, themeMode) {
               return MaterialApp(
                 navigatorKey: AppRouter.navigatorKey,
-                title: 'Zad Al-Muslim',
+                title: 'Noorak',
                 debugShowCheckedModeBanner: false,
                 theme: AppTheme.lightTheme,
                 darkTheme: AppTheme.darkTheme,

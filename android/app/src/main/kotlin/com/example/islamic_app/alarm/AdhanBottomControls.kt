@@ -56,7 +56,7 @@ class AdhanBottomControls(
         }
         val openBtn = SanctuaryButtonView(context).apply {
             configure(
-                label = if (isArabic) "فتح زاد المسلم" else "Open App",
+                label = if (isArabic) "فتح نُورَك" else "Open Noorak",
                 iconResId = R.drawable.ic_sanctuary_open,
                 iconTint = SanctuaryDesignTokens.GOLD,
                 textColor = SanctuaryDesignTokens.IVORY,
