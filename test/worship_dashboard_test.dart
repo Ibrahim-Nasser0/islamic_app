@@ -15,6 +15,7 @@ import 'package:islamic_app/features/worship_stats/domain/entities/worship_dashb
 import 'package:islamic_app/features/worship_stats/domain/repositories/worship_stats_repository.dart';
 import 'package:islamic_app/features/worship_stats/presentation/cubit/worship_checkin_cubit.dart';
 import 'package:islamic_app/features/worship_stats/presentation/cubit/worship_stats_cubit.dart';
+import 'package:islamic_app/features/worship_stats/views/widgets/worship_consistency_rhythm.dart';
 import 'package:islamic_app/features/worship_stats/views/worship_dashboard_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -57,28 +58,27 @@ class _FakeWorshipStatsRepo implements WorshipStatsRepository {
   );
 
   @override
-  Future<Either<Failure, WorshipDashboardSummary>> getSummary({
-    int windowDays = 30,
-    DateTime? now,
-  }) async =>
-      Right(summary);
+  Future<Either<Failure, WorshipDashboardSummary>> getSummary({int windowDays = 30, DateTime? now}) async {
+    final ref = now ?? DateTime(2026, 12, 8);
+    return Right(WorshipDashboardSummary(
+      todayDateKey: summary.todayDateKey, todayCompletedPrayers: summary.todayCompletedPrayers,
+      morningAzkarDone: summary.morningAzkarDone, wirdDoneToday: summary.wirdDoneToday,
+      todayTasbeeh: summary.todayTasbeeh, todayQuranAyahs: summary.todayQuranAyahs,
+      windowDays: windowDays, windowPrayersDone: summary.windowPrayersDone,
+      windowExpectedPrayers: windowDays * 5, perPrayerCounts: summary.perPrayerCounts,
+      dailyActivity: List.generate(windowDays, (i) => WorshipDailyActivity(date: DateTime(ref.year, ref.month, ref.day - (windowDays - 1 - i)), prayersDone: i % 6, hasExtraActivity: i.isEven)),
+      windowTasbeehTotal: summary.windowTasbeehTotal, windowQuranAyahsTotal: summary.windowQuranAyahsTotal,
+      windowAzkarSessions: summary.windowAzkarSessions, windowFastingDays: 4,
+      currentStreak: summary.currentStreak, bestStreak: summary.bestStreak, khatma: summary.khatma,
+    ));
+  }
 
   @override
-  Future<Either<Failure, Set<PrayerType>>> getCompletedPrayersForDate(
-    String dateKey,
-  ) async =>
-      Right(summary.todayCompletedPrayers);
-
+  Future<Either<Failure, Set<PrayerType>>> getCompletedPrayersForDate(String dateKey) async => Right(summary.todayCompletedPrayers);
   @override
-  Future<Either<Failure, bool>> togglePrayer(
-    String dateKey,
-    PrayerType type,
-  ) async =>
-      const Right(true);
-
+  Future<Either<Failure, bool>> togglePrayer(String dateKey, PrayerType type) async => const Right(true);
   @override
-  Future<Either<Failure, bool>> toggleFasting(String dateKey) async =>
-      const Right(true);
+  Future<Either<Failure, bool>> toggleFasting(String dateKey) async => const Right(true);
 }
 
 void main() {
@@ -97,37 +97,22 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final db = AppDatabase.forTesting(NativeDatabase.memory());
-    final settingsDs = SettingsLocalDataSourceImpl(
-      prefs,
-      quranDao: db.quranDao,
-      tasbeehDao: db.tasbeehDao,
-    );
-
+    final settingsDs = SettingsLocalDataSourceImpl(prefs, quranDao: db.quranDao, tasbeehDao: db.tasbeehDao);
     final ref = DateTime(2026, 12, 8, 12);
     final todayKey = WorshipSummaryCalculator.formatDateKey(ref);
-    final yestKey = WorshipSummaryCalculator.formatDateKey(
-      DateTime(2026, 12, 7, 12),
-    );
+    final yestKey = WorshipSummaryCalculator.formatDateKey(DateTime(2026, 12, 7, 12));
 
     await db.worshipStatsDao.togglePrayer(todayKey, PrayerType.fajr);
     await db.worshipStatsDao.togglePrayer(todayKey, PrayerType.dhuhr);
     await db.worshipStatsDao.togglePrayer(yestKey, PrayerType.fajr);
     await db.worshipStatsDao.markAzkarDone(todayKey, categoryId: 'morning');
     await db.worshipStatsDao.toggleFasting(todayKey);
-    await db.tasbeehDao.recordDailyLog(
-      dateKey: todayKey,
-      tasbeehDelta: 99,
-      quranAyahsDelta: 10,
-    );
+    await db.tasbeehDao.recordDailyLog(dateKey: todayKey, tasbeehDelta: 99, quranAyahsDelta: 10);
     await settingsDs.setDailyWirdCount(10);
     await settingsDs.setDailyWirdCursor(300);
 
-    final repo = WorshipStatsRepositoryImpl(
-      dao: db.worshipStatsDao,
-      settingsDs: settingsDs,
-    );
-    final summary = (await repo.getSummary(windowDays: 30, now: ref))
-        .getOrElse(() => throw AssertionError('expected summary'));
+    final repo = WorshipStatsRepositoryImpl(dao: db.worshipStatsDao, settingsDs: settingsDs);
+    final summary = (await repo.getSummary(windowDays: 30, now: ref)).getOrElse(() => throw AssertionError('expected summary'));
 
     expect(summary.todayCompletedPrayers, {PrayerType.fajr, PrayerType.dhuhr});
     expect(summary.morningAzkarDone, true);
@@ -136,6 +121,8 @@ void main() {
     expect(summary.currentStreak, 2);
     expect(summary.khatma.completedAyahs, 299);
     expect(summary.khatma.dailyTargetAyahs, 10);
+    expect(summary.khatma.currentAyahInSurah, greaterThan(0));
+    expect(summary.dailyActivity.length, 30);
 
     final checkinCubit = WorshipCheckinCubit(repository: repo);
     await checkinCubit.loadToday(now: ref);
@@ -186,11 +173,15 @@ void main() {
       );
 
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump(const Duration(milliseconds: 600));
       expect(find.byType(WorshipDashboardScreen), findsOneWidget);
+      expect(find.byType(WorshipConsistencyRhythm), findsOneWidget);
       if (cfg.locale.languageCode == 'en') {
         expect(find.text('Fajr'), findsAtLeastNWidgets(1));
         expect(find.bySemanticsLabel(RegExp(r"Today's worship balance")), findsOneWidget);
+        await tester.tap(find.text('Weekly (7d)'));
+        await tester.pumpAndSettle();
+        expect(find.text('Weekly Rhythm (Last 7 Days)'), findsOneWidget);
       }
       expect(tester.takeException(), isNull);
     }

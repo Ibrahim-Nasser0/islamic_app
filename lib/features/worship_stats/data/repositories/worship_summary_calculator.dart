@@ -59,25 +59,37 @@ class WorshipSummaryCalculator {
     };
     int windowPrayers = 0, windowTasbeeh = 0, windowQuran = 0;
     int windowAzkar = 0, windowFasting = 0;
+    final activity = <WorshipDailyActivity>[];
 
-    for (int i = 0; i < windowDays; i++) {
-      final key = formatDateKey(DateTime(now.year, now.month, now.day - i));
+    for (int i = windowDays - 1; i >= 0; i--) {
+      final date = DateTime(now.year, now.month, now.day - i);
+      final key = formatDateKey(date);
       final p = prayerByDay[key];
+      int dayPrayers = 0;
+      bool dayExtra = false;
       if (p != null) {
-        if (p.fajrDone) { counts[PrayerType.fajr] = counts[PrayerType.fajr]! + 1; windowPrayers++; }
-        if (p.dhuhrDone) { counts[PrayerType.dhuhr] = counts[PrayerType.dhuhr]! + 1; windowPrayers++; }
-        if (p.asrDone) { counts[PrayerType.asr] = counts[PrayerType.asr]! + 1; windowPrayers++; }
-        if (p.maghribDone) { counts[PrayerType.maghrib] = counts[PrayerType.maghrib]! + 1; windowPrayers++; }
-        if (p.ishaDone) { counts[PrayerType.isha] = counts[PrayerType.isha]! + 1; windowPrayers++; }
-        if (p.azkarMorningDone) windowAzkar++;
-        if (p.azkarEveningDone) windowAzkar++;
-        if (p.sunnahFasting) windowFasting++;
+        if (p.fajrDone) { counts[PrayerType.fajr] = counts[PrayerType.fajr]! + 1; windowPrayers++; dayPrayers++; }
+        if (p.dhuhrDone) { counts[PrayerType.dhuhr] = counts[PrayerType.dhuhr]! + 1; windowPrayers++; dayPrayers++; }
+        if (p.asrDone) { counts[PrayerType.asr] = counts[PrayerType.asr]! + 1; windowPrayers++; dayPrayers++; }
+        if (p.maghribDone) { counts[PrayerType.maghrib] = counts[PrayerType.maghrib]! + 1; windowPrayers++; dayPrayers++; }
+        if (p.ishaDone) { counts[PrayerType.isha] = counts[PrayerType.isha]! + 1; windowPrayers++; dayPrayers++; }
+        if (p.azkarMorningDone) { windowAzkar++; dayExtra = true; }
+        if (p.azkarEveningDone) { windowAzkar++; dayExtra = true; }
+        if (p.sunnahFasting) { windowFasting++; dayExtra = true; }
       }
       final t = tasbeehByDay[key];
       if (t != null) {
         windowTasbeeh += t.tasbeehCount;
         windowQuran += t.quranAyahsRead;
+        if (t.tasbeehCount > 0 || t.quranAyahsRead > 0 || t.allWirdCompleted) {
+          dayExtra = true;
+        }
       }
+      activity.add(WorshipDailyActivity(
+        date: date,
+        prayersDone: dayPrayers,
+        hasExtraActivity: dayExtra,
+      ));
     }
 
     final streaks = _computeStreaks(now, prayerByDay, tasbeehByDay);
@@ -96,6 +108,7 @@ class WorshipSummaryCalculator {
       windowPrayersDone: windowPrayers,
       windowExpectedPrayers: windowDays * 5,
       perPrayerCounts: counts,
+      dailyActivity: activity,
       windowTasbeehTotal: windowTasbeeh,
       windowQuranAyahsTotal: windowQuran,
       windowAzkarSessions: windowAzkar,
@@ -160,6 +173,7 @@ class WorshipSummaryCalculator {
       completedAyahs: completed,
       totalAyahs: total,
       currentSurahNumber: coords.surah,
+      currentAyahInSurah: coords.ayah,
       currentSurahNameAr: quran.getSurahNameArabic(coords.surah),
       currentSurahNameEn: quran.getSurahName(coords.surah),
       currentJuz: quran.getJuzNumber(coords.surah, coords.ayah),
