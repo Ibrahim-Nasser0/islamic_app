@@ -103,10 +103,10 @@ class _MosquesMapViewState extends State<MosquesMapView> {
               markers: [
                 Marker(
                   point: userPos,
-                  width: 28.r,
-                  height: 28.r,
+                  width: 28,
+                  height: 28,
                   child: Container(
-                    padding: EdgeInsets.all(4.r),
+                    padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
                       color: theme.colorScheme.primary.withValues(alpha: 0.22),
                       shape: BoxShape.circle,
@@ -124,8 +124,8 @@ class _MosquesMapViewState extends State<MosquesMapView> {
                   final m = entry.value;
                   return Marker(
                     point: LatLng(m.latitude, m.longitude),
-                    width: 46.r,
-                    height: 54.r,
+                    width: 48,
+                    height: 56,
                     child: MosqueMarkerWidget(
                       mosque: m,
                       isSelected: widget.selectedMosque?.id == m.id,

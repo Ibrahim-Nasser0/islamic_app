@@ -8,40 +8,44 @@ import '../../../../core/theme/app_theme_colors.dart';
 class QiblaCompassNeedle extends StatelessWidget {
   final AppThemeColors appColors;
   final bool isAligned;
+  final double? diameter;
 
   const QiblaCompassNeedle({
     super.key,
     required this.appColors,
     required this.isAligned,
+    this.diameter,
   });
 
   @override
   Widget build(BuildContext context) {
     final activeColor =
         isAligned ? appColors.statusSuccess : appColors.accentGold;
+    final size = diameter ?? 290.w.clamp(210.0, 315.0);
+    final scale = size / 290.0;
 
     return SizedBox(
-      width: 290.w,
-      height: 290.w,
+      width: size,
+      height: size,
       child: Stack(
         alignment: Alignment.center,
         children: [
           Positioned(
-            top: 22.h,
+            top: 22 * scale,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
                   Icons.navigation_rounded,
-                  size: 26.sp,
+                  size: (26 * scale).clamp(18.0, 28.0),
                   color: activeColor,
                 ),
                 Container(
-                  width: 3.5.w,
-                  height: 44.h,
+                  width: 3.5 * scale,
+                  height: 44 * scale,
                   decoration: BoxDecoration(
                     color: activeColor,
-                    borderRadius: BorderRadius.circular(2.r),
+                    borderRadius: BorderRadius.circular(2 * scale),
                     boxShadow: [
                       BoxShadow(
                         color: activeColor.withValues(alpha: 0.18),
@@ -54,13 +58,13 @@ class QiblaCompassNeedle extends StatelessWidget {
             ),
           ),
           Positioned(
-            bottom: 30.h,
+            bottom: 30 * scale,
             child: Container(
-              width: 8.w,
-              height: 22.h,
+              width: 8 * scale,
+              height: 22 * scale,
               decoration: BoxDecoration(
                 color: appColors.textMuted.withValues(alpha: 0.4),
-                borderRadius: BorderRadius.circular(4.r),
+                borderRadius: BorderRadius.circular(4 * scale),
               ),
             ),
           ),

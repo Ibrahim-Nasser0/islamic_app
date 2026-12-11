@@ -19,6 +19,8 @@ class QiblaCubit extends Cubit<QiblaState> {
   DateTime? _lastEmissionAt;
   double _qiblaBearing = 0;
   double _distanceKm = 0;
+  double _latitude = 30.0444;
+  double _longitude = 31.2357;
   String _cityNameAr = '';
   String _cityNameEn = '';
 
@@ -45,6 +47,8 @@ class QiblaCubit extends Cubit<QiblaState> {
         final coordinates = adhan.Coordinates(loc.latitude, loc.longitude);
         _qiblaBearing = adhan.Qibla(coordinates).direction;
         _distanceKm = calculateDistanceKm(loc.latitude, loc.longitude);
+        _latitude = loc.latitude;
+        _longitude = loc.longitude;
         _cityNameAr = loc.nameAr;
         _cityNameEn = loc.nameEn;
 
@@ -56,6 +60,8 @@ class QiblaCubit extends Cubit<QiblaState> {
                 qiblaDirection: _qiblaBearing,
                 deviceHeading: 0,
                 distanceKm: _distanceKm,
+                latitude: _latitude,
+                longitude: _longitude,
                 locationName: _cityNameAr,
                 locationNameEn: _cityNameEn,
                 hasCompass: false,
@@ -87,6 +93,8 @@ class QiblaCubit extends Cubit<QiblaState> {
       qiblaDirection: _qiblaBearing,
       deviceHeading: normalizedHeading,
       distanceKm: _distanceKm,
+      latitude: _latitude,
+      longitude: _longitude,
       locationName: _cityNameAr,
       locationNameEn: _cityNameEn,
       hasCompass: true,

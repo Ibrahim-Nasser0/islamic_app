@@ -10,8 +10,9 @@ import 'qibla_compass_needle.dart';
 /// Astrolabe Qibla compass with shortest-arc angle unwrapping and cached dial paint.
 class QiblaCompassDial extends StatefulWidget {
   final QiblaData data;
+  final double? dialSize;
 
-  const QiblaCompassDial({super.key, required this.data});
+  const QiblaCompassDial({super.key, required this.data, this.dialSize});
 
   @override
   State<QiblaCompassDial> createState() => _QiblaCompassDialState();
@@ -95,9 +96,13 @@ class _QiblaCompassDialState extends State<QiblaCompassDial>
       'qibla': widget.data.qiblaDirection.toStringAsFixed(0),
     });
 
+    final containerSize = widget.dialSize ?? 300.w.clamp(220.0, 320.0);
+    final dialDiameter = containerSize * (290.0 / 300.0);
+    final haloDiameter = containerSize * (294.0 / 300.0);
+
     final cachedDial = RepaintBoundary(
       child: CustomPaint(
-        size: Size(290.w, 290.w),
+        size: Size(dialDiameter, dialDiameter),
         painter: QiblaAstrolabePainter(
           primaryColor: theme.colorScheme.primary,
           accentGold: appColors.accentGold,
@@ -108,19 +113,24 @@ class _QiblaCompassDialState extends State<QiblaCompassDial>
       ),
     );
     final cachedNeedle = RepaintBoundary(
-      child: QiblaCompassNeedle(appColors: appColors, isAligned: isAligned),
+      child: QiblaCompassNeedle(
+        appColors: appColors,
+        isAligned: isAligned,
+        diameter: dialDiameter,
+      ),
     );
 
     return Semantics(
       label: semanticsLabel,
       child: SizedBox(
-        width: 300.w,
-        height: 300.w,
+        width: containerSize,
+        height: containerSize,
         child: Stack(
           alignment: Alignment.center,
           children: [
-            _buildAlignmentHalo(appColors, isAligned, disableAnimations),
-            _buildAstrolabeRim(theme, appColors, isAligned),
+            if (!disableAnimations && isAligned)
+              _buildAlignmentHalo(appColors, haloDiameter),
+            _buildAstrolabeRim(theme, appColors, isAligned, dialDiameter),
             TweenAnimationBuilder<double>(
               tween: Tween<double>(end: _continuousDialRad),
               duration: animDuration,
@@ -146,17 +156,12 @@ class _QiblaCompassDialState extends State<QiblaCompassDial>
     );
   }
 
-  Widget _buildAlignmentHalo(
-    AppThemeColors appColors,
-    bool isAligned,
-    bool disableAnimations,
-  ) {
-    if (disableAnimations || !isAligned) return const SizedBox.shrink();
+  Widget _buildAlignmentHalo(AppThemeColors appColors, double haloDiameter) {
     return AnimatedBuilder(
       animation: _pulseAnimation,
       builder: (_, _) => Container(
-        width: 294.w * _pulseAnimation.value,
-        height: 294.w * _pulseAnimation.value,
+        width: haloDiameter * _pulseAnimation.value,
+        height: haloDiameter * _pulseAnimation.value,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: appColors.statusSuccess.withValues(alpha: 0.05),
@@ -172,21 +177,16 @@ class _QiblaCompassDialState extends State<QiblaCompassDial>
     ThemeData theme,
     AppThemeColors appColors,
     bool isAligned,
+    double dialDiameter,
   ) =>
       Container(
-        width: 290.w,
-        height: 290.w,
+        width: dialDiameter,
+        height: dialDiameter,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: theme.colorScheme.surface,
           boxShadow: isAligned
-              ? [
-                  BoxShadow(
-                    color: appColors.statusSuccess.withValues(alpha: 0.14),
-                    blurRadius: 16,
-                    spreadRadius: 1,
-                  ),
-                ]
+              ? [BoxShadow(color: appColors.statusSuccess.withValues(alpha: 0.14), blurRadius: 16, spreadRadius: 1)]
               : appColors.cardShadow,
         ),
       );

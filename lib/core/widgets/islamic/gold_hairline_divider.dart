@@ -35,9 +35,9 @@ class GoldHairlineDivider extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 10.w),
+            padding: EdgeInsets.symmetric(horizontal: 10.w.clamp(8.0, 14.0)),
             child: RubElHizbMark(
-              size: jewelSize.w,
+              size: jewelSize.w.clamp(jewelSize * 0.85, jewelSize * 1.25),
               color: gold.withValues(alpha: 0.85),
             ),
           ),
