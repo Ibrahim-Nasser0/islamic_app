@@ -14,6 +14,7 @@ import 'widgets/ahadith_tab_view.dart';
 import 'widgets/azkar_tab_view.dart';
 import 'widgets/home_prayer_view.dart';
 import 'widgets/quran_tab_view.dart';
+import 'widgets/worship_tab_view.dart';
 
 /// Main Application Shell Screen delegating 3-tier navigation to [AdaptiveNavScaffold].
 class HomeScreen extends StatefulWidget {
@@ -25,12 +26,12 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
-  late final List<Widget> _tabs;
+  late final List<Widget> _primaryTabs;
 
   @override
   void initState() {
     super.initState();
-    _tabs = [
+    _primaryTabs = [
       HomePrayerView(onOpenAzkarTab: () => _selectTab(2)),
       const QuranTabView(),
       const AzkarTabView(),
@@ -73,6 +74,16 @@ class _HomeScreenState extends State<HomeScreen> {
         activeIcon: FlutterIslamicIcons.solidMohammad,
         label: 'ahadeth'.tr(),
       ),
+      NavItem(
+        icon: FlutterIslamicIcons.solidSajadah,
+        activeIcon: FlutterIslamicIcons.solidSajadah,
+        label: 'nav_worship_stats'.tr(),
+      ),
+    ];
+
+    final tabs = [
+      ..._primaryTabs,
+      WorshipTabView(isActive: _currentIndex == 4),
     ];
 
     final desktopCubit =
@@ -88,7 +99,7 @@ class _HomeScreenState extends State<HomeScreen> {
           currentIndex: _currentIndex,
           onTap: _selectTab,
           items: items,
-          tabs: _tabs,
+          tabs: tabs,
           desktopNavOverride: _mapOverride(prefs.navStyle),
         ),
       );
@@ -98,7 +109,7 @@ class _HomeScreenState extends State<HomeScreen> {
       currentIndex: _currentIndex,
       onTap: _selectTab,
       items: items,
-      tabs: _tabs,
+      tabs: tabs,
     );
   }
 }

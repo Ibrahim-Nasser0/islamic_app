@@ -7,8 +7,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:islamic_app/core/responsive/responsive.dart';
+import 'package:islamic_app/core/routes/routes.dart';
 import 'package:islamic_app/core/theme/app_theme.dart';
 import 'package:islamic_app/core/widgets/navbar/adaptive_nav_scaffold.dart';
+import 'package:islamic_app/core/widgets/navbar/desktop/desktop_bismillah_strip.dart';
+import 'package:islamic_app/core/widgets/navbar/desktop/desktop_nav_pill_group.dart';
+import 'package:islamic_app/core/widgets/navbar/desktop/desktop_top_actions.dart';
 import 'package:islamic_app/core/widgets/navbar/desktop/sanctuary_top_nav_bar.dart';
 import 'package:islamic_app/core/widgets/navbar/mobile/morphing_nav_bar.dart';
 import 'package:islamic_app/core/widgets/navbar/tablet/sanctuary_nav_rail.dart';
@@ -252,6 +256,89 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(SanctuaryTopNavBar), findsOneWidget);
       expect(find.text('TAB_1_ACTIVE'), findsOneWidget);
+    });
+
+    testWidgets('Web-style SanctuaryTopNavBar shows Bismillah, 5 capsule pills (incl. Worship Stats), lang toggle, and Settings CTA',
+        (tester) async {
+      int activeTab = 0;
+      String? pushedRoute;
+
+      Future<void> pumpAtWidth(double width, Locale locale) async {
+        tester.view.physicalSize = Size(width, 820);
+        tester.view.devicePixelRatio = 1.0;
+
+        await tester.pumpWidget(
+          EasyLocalization(
+            key: ValueKey('${width}_$locale'),
+            supportedLocales: const [Locale('ar'), Locale('en')],
+            path: 'assets/lang',
+            startLocale: locale,
+            fallbackLocale: const Locale('ar'),
+            saveLocale: false,
+            assetLoader: const FileJsonAssetLoader(),
+            child: Builder(
+              builder: (context) => ScreenUtilInit(
+                designSize: Size(width, 820),
+                builder: (_, _) => MaterialApp(
+                  theme: AppTheme.darkTheme,
+                  locale: locale,
+                  supportedLocales: context.supportedLocales,
+                  localizationsDelegates: [
+                    EasyLocalization.of(context)!.delegate,
+                    ...GlobalMaterialLocalizations.delegates,
+                  ],
+                  onGenerateRoute: (settings) {
+                    pushedRoute = settings.name;
+                    return MaterialPageRoute(
+                      builder: (_) => const SizedBox.shrink(),
+                    );
+                  },
+                  home: StatefulBuilder(
+                    builder: (_, setState) => AdaptiveNavScaffold(
+                      currentIndex: activeTab,
+                      showDesktopWindowControls: false,
+                      onTap: (i) => setState(() => activeTab = i),
+                      items: [
+                        NavItem(icon: FlutterIslamicIcons.mosque, label: 'home'.tr()),
+                        NavItem(icon: FlutterIslamicIcons.quran2, label: 'quran'.tr()),
+                        NavItem(icon: FlutterIslamicIcons.prayer, label: 'azkar'.tr()),
+                        NavItem(icon: FlutterIslamicIcons.mohammad, label: 'ahadeth'.tr()),
+                        NavItem(icon: FlutterIslamicIcons.solidSajadah, label: 'nav_worship_stats'.tr()),
+                      ],
+                      tabs: List.generate(5, (i) => Center(child: Text('TAB_$i'))),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      addTearDown(tester.view.reset);
+
+      await pumpAtWidth(1024, const Locale('ar'));
+      expect(find.byType(DesktopBismillahStrip), findsOneWidget);
+      expect(find.byType(DesktopNavPillGroup), findsOneWidget);
+      expect(find.byType(DesktopTopActions), findsOneWidget);
+      expect(find.text('إحصاءات العبادة'), findsOneWidget);
+      expect(find.text('EN'), findsOneWidget);
+      expect(find.text('الإعدادات'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.text('إحصاءات العبادة'));
+      await tester.pumpAndSettle();
+      expect(find.text('TAB_4'), findsOneWidget);
+
+      await tester.tap(find.text('الإعدادات'));
+      await tester.pumpAndSettle();
+      expect(pushedRoute, Routes.settings);
+
+      await pumpAtWidth(1440, const Locale('en'));
+      expect(find.text('Worship Stats'), findsOneWidget);
+      expect(find.text('Settings'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 }
