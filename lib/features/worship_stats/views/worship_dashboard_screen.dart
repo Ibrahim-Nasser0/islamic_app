@@ -2,22 +2,23 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:gap/gap.dart';
 
 import '../../../core/di/injection_container.dart';
-import '../../../core/responsive/responsive_content_frame.dart';
+import '../../../core/responsive/responsive.dart';
 import '../../../core/utils/extensions.dart';
 import '../../../core/utils/haptics.dart';
 import '../../../core/widgets/custom_app_bar.dart';
-import '../../../core/widgets/custom_segmented_control.dart';
 import '../presentation/cubit/worship_stats_cubit.dart';
 import '../presentation/cubit/worship_stats_state.dart';
+import 'widgets/desktop/worship_desktop_layout.dart';
+import 'widgets/mobile/worship_mobile_layout.dart';
+import 'widgets/tablet/worship_tablet_layout.dart';
 import 'widgets/worship_dashboard_skeleton.dart';
 import 'widgets/worship_khatma_progress_card.dart';
 import 'widgets/worship_prayer_breakdown_card.dart';
 import 'widgets/worship_today_balance_card.dart';
 
-/// Personal worship statistics dashboard tracking prayers, rhythm, Azkar, Tasbeeh, and Khatma.
+/// Personal worship statistics dashboard delegating layout to Mobile / Tablet / Desktop shells.
 class WorshipDashboardScreen extends StatelessWidget {
   const WorshipDashboardScreen({super.key});
 
@@ -80,58 +81,31 @@ class _WorshipDashboardView extends StatelessWidget {
           final khatmaCard =
               WorshipKhatmaProgressCard(khatma: state.summary.khatma);
 
-          return LayoutBuilder(
-            builder: (context, constraints) {
-              final isWide = constraints.maxWidth >= 840;
-              return SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: EdgeInsets.symmetric(vertical: 14.h),
-                child: ResponsiveContentFrame(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      BlocSelector<WorshipStatsCubit, WorshipStatsState, int>(
-                        selector: (s) => s.windowDays == 7 ? 0 : 1,
-                        builder: (_, selectedSegment) => CustomSegmentedControl(
-                          options: [
-                            'worship_window_weekly'.tr(),
-                            'worship_window_monthly'.tr(),
-                          ],
-                          selectedIndex: selectedSegment,
-                          onValueChanged: cubit.switchWindow,
-                        ),
-                      ),
-                      Gap(14.h),
-                      if (isWide)
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                children: [
-                                  balanceCard,
-                                  Gap(14.h),
-                                  khatmaCard,
-                                ],
-                              ),
-                            ),
-                            Gap(16.w),
-                            Expanded(child: breakdownCard),
-                          ],
-                        )
-                      else ...[
-                        balanceCard,
-                        Gap(14.h),
-                        breakdownCard,
-                        Gap(14.h),
-                        khatmaCard,
-                      ],
-                      Gap(20.h),
-                    ],
-                  ),
-                ),
-              );
-            },
+          return AdaptiveLayoutBuilder.tiered(
+            mobile: AdaptiveTierSlot.all(
+              (_, _, spec) => WorshipMobileLayout(
+                balanceCard: balanceCard,
+                breakdownCard: breakdownCard,
+                khatmaCard: khatmaCard,
+                spec: spec,
+              ),
+            ),
+            tablet: AdaptiveTierSlot.all(
+              (_, _, spec) => WorshipTabletLayout(
+                balanceCard: balanceCard,
+                breakdownCard: breakdownCard,
+                khatmaCard: khatmaCard,
+                spec: spec,
+              ),
+            ),
+            desktop: AdaptiveTierSlot.all(
+              (_, _, spec) => WorshipDesktopLayout(
+                balanceCard: balanceCard,
+                breakdownCard: breakdownCard,
+                khatmaCard: khatmaCard,
+                spec: spec,
+              ),
+            ),
           );
         },
       ),
