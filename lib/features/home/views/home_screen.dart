@@ -1,10 +1,17 @@
-import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
-import 'package:flutter/material.dart';
+import 'dart:io';
 
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
+
+import '../../../core/di/injection_container.dart';
+import '../../../core/services/windows/windows_desktop_cubit.dart';
 import '../../../core/widgets/custom_app_bar.dart';
 import '../../../core/widgets/navbar/morphing_nav_bar.dart';
 import '../../../core/widgets/navbar/sanctuary_nav_rail.dart';
+import '../../../core/widgets/navbar/sanctuary_top_nav_bar.dart';
+import '../../settings/domain/entities/windows_desktop_prefs.dart';
 import 'widgets/ahadith_tab_view.dart';
 import 'widgets/azkar_tab_view.dart';
 import 'widgets/home_prayer_view.dart';
@@ -64,8 +71,40 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     ];
 
+    final desktopCubit = Platform.isWindows && sl.isRegistered<WindowsDesktopCubit>()
+        ? sl<WindowsDesktopCubit>()
+        : null;
+
+    if (desktopCubit != null) {
+      return BlocBuilder<WindowsDesktopCubit, WindowsDesktopPrefs>(
+        bloc: desktopCubit,
+        buildWhen: (p, c) => p.navStyle != c.navStyle,
+        builder: (context, prefs) => _buildAdaptiveShell(
+          items: items,
+          useTopBar: prefs.navStyle == WindowsNavStyle.topBar,
+        ),
+      );
+    }
+    return _buildAdaptiveShell(items: items, useTopBar: false);
+  }
+
+  Widget _buildAdaptiveShell({
+    required List<NavItem> items,
+    required bool useTopBar,
+  }) {
     return LayoutBuilder(
       builder: (context, constraints) {
+        if (useTopBar && constraints.maxWidth >= 600) {
+          return Scaffold(
+            appBar: SanctuaryTopNavBar(
+              currentIndex: _currentIndex,
+              items: items,
+              onTap: _selectTab,
+            ),
+            body: IndexedStack(index: _currentIndex, children: _tabs),
+          );
+        }
+
         final useRail = constraints.maxWidth >= 600;
         final isExpanded = constraints.maxWidth >= 960;
 
@@ -79,25 +118,19 @@ class _HomeScreenState extends State<HomeScreen> {
                       currentIndex: _currentIndex,
                       items: items,
                       extended: isExpanded,
-                      onTap: (index) => setState(() => _currentIndex = index),
+                      onTap: _selectTab,
                     ),
                     Expanded(
-                      child: IndexedStack(
-                        index: _currentIndex,
-                        children: _tabs,
-                      ),
+                      child: IndexedStack(index: _currentIndex, children: _tabs),
                     ),
                   ],
                 )
-              : IndexedStack(
-                  index: _currentIndex,
-                  children: _tabs,
-                ),
+              : IndexedStack(index: _currentIndex, children: _tabs),
           bottomNavigationBar: useRail
               ? null
               : MorphingNavBar(
                   currentIndex: _currentIndex,
-                  onTap: (index) => setState(() => _currentIndex = index),
+                  onTap: _selectTab,
                   items: items,
                 ),
         );

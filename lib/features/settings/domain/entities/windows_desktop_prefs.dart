@@ -1,0 +1,93 @@
+import 'package:equatable/equatable.dart';
+
+/// Desktop navigation placement preference on Windows.
+enum WindowsNavStyle {
+  topBar('top_bar'),
+  sideRail('side_rail');
+
+  final String key;
+  const WindowsNavStyle(this.key);
+
+  static WindowsNavStyle fromKey(String? raw) =>
+      values.firstWhere((e) => e.key == raw, orElse: () => topBar);
+}
+
+/// Display policy for the native Win32/Direct2D Dynamic Island overlay.
+enum WindowsIslandMode {
+  alwaysCompact('always_compact'),
+  alertsOnly('alerts_only'),
+  off('off');
+
+  final String key;
+  const WindowsIslandMode(this.key);
+
+  static WindowsIslandMode fromKey(String? raw) =>
+      values.firstWhere((e) => e.key == raw, orElse: () => alwaysCompact);
+}
+
+/// Horizontal anchor for the Dynamic Island capsule on the primary monitor.
+enum WindowsIslandPosition {
+  topCenter('top_center'),
+  topRight('top_right'),
+  topLeft('top_left');
+
+  final String key;
+  const WindowsIslandPosition(this.key);
+
+  static WindowsIslandPosition fromKey(String? raw) =>
+      values.firstWhere((e) => e.key == raw, orElse: () => topCenter);
+}
+
+/// Immutable preferences for Noorak Windows desktop experience.
+class WindowsDesktopPrefs extends Equatable {
+  final WindowsNavStyle navStyle;
+  final WindowsIslandMode islandMode;
+  final WindowsIslandPosition islandPosition;
+  final bool hideIslandInFullscreen;
+  final bool launchAtStartup;
+  final bool minimizeToTrayOnClose;
+  final double adhanVolume;
+
+  const WindowsDesktopPrefs({
+    this.navStyle = WindowsNavStyle.topBar,
+    this.islandMode = WindowsIslandMode.alwaysCompact,
+    this.islandPosition = WindowsIslandPosition.topCenter,
+    this.hideIslandInFullscreen = true,
+    this.launchAtStartup = false,
+    this.minimizeToTrayOnClose = true,
+    this.adhanVolume = 0.85,
+  });
+
+  WindowsDesktopPrefs copyWith({
+    WindowsNavStyle? navStyle,
+    WindowsIslandMode? islandMode,
+    WindowsIslandPosition? islandPosition,
+    bool? hideIslandInFullscreen,
+    bool? launchAtStartup,
+    bool? minimizeToTrayOnClose,
+    double? adhanVolume,
+  }) {
+    return WindowsDesktopPrefs(
+      navStyle: navStyle ?? this.navStyle,
+      islandMode: islandMode ?? this.islandMode,
+      islandPosition: islandPosition ?? this.islandPosition,
+      hideIslandInFullscreen:
+          hideIslandInFullscreen ?? this.hideIslandInFullscreen,
+      launchAtStartup: launchAtStartup ?? this.launchAtStartup,
+      minimizeToTrayOnClose:
+          minimizeToTrayOnClose ?? this.minimizeToTrayOnClose,
+      adhanVolume: (adhanVolume ?? this.adhanVolume).clamp(0.1, 1.0),
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+        navStyle,
+        islandMode,
+        islandPosition,
+        hideIslandInFullscreen,
+        launchAtStartup,
+        minimizeToTrayOnClose,
+        adhanVolume,
+      ];
+}

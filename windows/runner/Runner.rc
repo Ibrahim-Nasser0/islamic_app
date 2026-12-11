@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "islamic_app" "\0"
+            VALUE "CompanyName", "Ibrahim Nasser" "\0"
+            VALUE "FileDescription", "Noorak — Daily Islamic Sanctuary" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "islamic_app" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.example. All rights reserved." "\0"
+            VALUE "InternalName", "noorak" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Ibrahim Nasser. All rights reserved." "\0"
             VALUE "OriginalFilename", "islamic_app.exe" "\0"
-            VALUE "ProductName", "islamic_app" "\0"
+            VALUE "ProductName", "Noorak" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

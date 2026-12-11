@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -5,6 +7,7 @@ import 'package:gap/gap.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/di/injection_container.dart' as di;
+import '../../../core/services/windows/windows_desktop_cubit.dart';
 import '../../../core/theme/typography.dart';
 import '../../../core/utils/extensions.dart';
 import '../../../core/widgets/custom_app_bar.dart';
@@ -18,6 +21,7 @@ import '../presentation/views/widgets/location_selector_sheet.dart';
 import '../presentation/views/widgets/muadhin_selector_sheet.dart';
 import '../presentation/views/widgets/settings_about_card.dart';
 import '../presentation/views/widgets/settings_appearance_card.dart';
+import '../presentation/views/widgets/settings_desktop_card.dart';
 import '../presentation/views/widgets/settings_hero_header.dart';
 import '../presentation/views/widgets/settings_worship_section.dart';
 
@@ -61,6 +65,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         BlocProvider.value(value: _settingsCubit),
         BlocProvider.value(value: _permCubit),
         BlocProvider.value(value: di.sl<DailyWirdCubit>()..loadWird()),
+        if (di.sl.isRegistered<WindowsDesktopCubit>())
+          BlocProvider.value(value: di.sl<WindowsDesktopCubit>()),
       ],
       child: const _SettingsView(),
     );
@@ -133,6 +139,13 @@ class _SettingsView extends StatelessWidget {
                 ),
                 Gap(16.h),
 
+                if (Platform.isWindows &&
+                    di.sl.isRegistered<WindowsDesktopCubit>()) ...[
+                  _buildSectionTitle('win_desktop_section'.tr(), appColors),
+                  Gap(10.h),
+                  const SettingsDesktopCard(),
+                  Gap(18.h),
+                ],
                 _buildSectionTitle('worship_and_alerts'.tr(), appColors),
                 Gap(10.h),
                 SettingsWorshipSection(state: state, isAr: isAr),

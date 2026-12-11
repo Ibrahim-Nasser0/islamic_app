@@ -9,6 +9,7 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/theme_cubit.dart';
 import 'core/di/injection_container.dart' as di;
 import 'core/localization/localization_manager.dart';
+import 'core/services/windows/windows_app_bootstrap.dart';
 import 'core/widgets/app_unfocus.dart';
 import 'features/notifications/data/datasources/local_notifications_service.dart';
 import 'features/notifications/data/sync/native_sync_coordinator.dart';
@@ -20,15 +21,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
 
-  // Allow all orientations; adaptive layouts handle portrait and landscape
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-    DeviceOrientation.landscapeLeft,
-    DeviceOrientation.landscapeRight,
-  ]);
-
-  // Set system UI overlay style
+  await SystemChrome.setPreferredOrientations(DeviceOrientation.values);
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -36,8 +29,9 @@ void main() async {
     ),
   );
 
-  // Initialize dependency injection
+  // Initialize dependency injection & Windows desktop window/tray chrome
   await di.init();
+  await WindowsAppBootstrap.initializeBeforeRunApp(di.sl);
 
   // Bind native lockscreen deep links & initialize notifications safely without blocking launch
   final syncCoordinator = di.sl<NativeSyncCoordinator>();
@@ -146,10 +140,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.sizeOf(context);
-    // Cap ScreenUtil scale factor on wide/tablet viewports so .w/.sp stay balanced.
-    final adaptiveDesignSize = screenSize.width > 450
-        ? Size(screenSize.width / 1.15, screenSize.height / 1.15)
-        : const Size(375, 812);
+    final adaptiveDesignSize = WindowsAppBootstrap.designSizeFor(screenSize);
 
     return BlocProvider(
       create: (_) => di.sl<ThemeCubit>(),
@@ -160,6 +151,12 @@ class MyApp extends StatelessWidget {
         builder: (context, child) {
           return BlocBuilder<ThemeCubit, ThemeMode>(
             builder: (context, themeMode) {
+              WindowsAppBootstrap.syncThemeAndLocale(
+                di.sl,
+                themeMode: themeMode,
+                locale: context.locale,
+                platformBrightness: MediaQuery.platformBrightnessOf(context),
+              );
               return MaterialApp(
                 navigatorKey: AppRouter.navigatorKey,
                 title: 'Noorak',

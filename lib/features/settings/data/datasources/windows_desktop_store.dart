@@ -1,0 +1,53 @@
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../domain/entities/windows_desktop_prefs.dart';
+
+/// SharedPreferences store for [WindowsDesktopPrefs].
+class WindowsDesktopStore {
+  static const _kNavStyle = 'win_nav_style';
+  static const _kIslandMode = 'win_island_mode';
+  static const _kIslandPos = 'win_island_position';
+  static const _kHideFullscreen = 'win_island_hide_fullscreen';
+  static const _kLaunchStartup = 'win_launch_at_startup';
+  static const _kMinToTray = 'win_minimize_to_tray';
+  static const _kAdhanVolume = 'win_adhan_volume';
+
+  final SharedPreferences _prefs;
+
+  const WindowsDesktopStore(this._prefs);
+
+  WindowsDesktopPrefs load() {
+    try {
+      return WindowsDesktopPrefs(
+        navStyle: WindowsNavStyle.fromKey(_prefs.getString(_kNavStyle)),
+        islandMode: WindowsIslandMode.fromKey(_prefs.getString(_kIslandMode)),
+        islandPosition:
+            WindowsIslandPosition.fromKey(_prefs.getString(_kIslandPos)),
+        hideIslandInFullscreen: _prefs.getBool(_kHideFullscreen) ?? true,
+        launchAtStartup: _prefs.getBool(_kLaunchStartup) ?? false,
+        minimizeToTrayOnClose: _prefs.getBool(_kMinToTray) ?? true,
+        adhanVolume: (_prefs.getDouble(_kAdhanVolume) ?? 0.85).clamp(0.1, 1.0),
+      );
+    } catch (e) {
+      debugPrint('[WindowsDesktopStore] load failed: $e');
+      return const WindowsDesktopPrefs();
+    }
+  }
+
+  Future<void> save(WindowsDesktopPrefs value) async {
+    try {
+      await Future.wait([
+        _prefs.setString(_kNavStyle, value.navStyle.key),
+        _prefs.setString(_kIslandMode, value.islandMode.key),
+        _prefs.setString(_kIslandPos, value.islandPosition.key),
+        _prefs.setBool(_kHideFullscreen, value.hideIslandInFullscreen),
+        _prefs.setBool(_kLaunchStartup, value.launchAtStartup),
+        _prefs.setBool(_kMinToTray, value.minimizeToTrayOnClose),
+        _prefs.setDouble(_kAdhanVolume, value.adhanVolume.clamp(0.1, 1.0)),
+      ]);
+    } catch (e) {
+      debugPrint('[WindowsDesktopStore] save failed: $e');
+    }
+  }
+}
