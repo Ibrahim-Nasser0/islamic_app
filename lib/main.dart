@@ -10,11 +10,9 @@ import 'core/theme/theme_cubit.dart';
 import 'core/di/injection_container.dart' as di;
 import 'core/localization/localization_manager.dart';
 import 'core/widgets/app_unfocus.dart';
-import 'core/services/native/native_sync_coordinator.dart';
-import 'core/services/notification/notification_service.dart';
-import 'core/services/notification/prayer_alarm_scheduler.dart';
-import 'core/services/notification/audio_reminders_scheduler.dart';
-import 'core/services/notification/azkar_alarm_scheduler.dart';
+import 'features/notifications/data/datasources/local_notifications_service.dart';
+import 'features/notifications/data/sync/native_sync_coordinator.dart';
+import 'features/notifications/domain/repositories/notification_scheduler_repository.dart';
 import 'features/settings/data/datasources/settings_local_data_source.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -45,7 +43,7 @@ void main() async {
   final syncCoordinator = di.sl<NativeSyncCoordinator>();
   syncCoordinator.bindForegroundRouteHandler();
 
-  final notificationService = di.sl<NotificationService>();
+  final notificationService = di.sl<LocalNotificationsService>();
   try {
     await notificationService
         .init(
@@ -105,7 +103,7 @@ void main() async {
 
 Future<void> _bootstrapPostFrameServices({
   required NativeSyncCoordinator syncCoordinator,
-  required NotificationService notificationService,
+  required LocalNotificationsService notificationService,
 }) async {
   try {
     await syncCoordinator.syncPendingDhikrUpdates();
@@ -118,13 +116,12 @@ Future<void> _bootstrapPostFrameServices({
     try {
       await notificationService.requestPermissions();
     } catch (e) {
-      debugPrint('NotificationService requestPermissions error: $e');
+      debugPrint('LocalNotificationsService requestPermissions error: $e');
     }
   }
 
   try {
-    final scheduler = di.sl<PrayerAlarmScheduler>();
-    final azkarScheduler = di.sl<AzkarAlarmScheduler>();
+    final scheduler = di.sl<NotificationSchedulerRepository>();
     final loc = settingsDs.getLocation();
     await scheduler.schedulePrayerAlarms(
       latitude: loc.lat,
@@ -134,10 +131,10 @@ Future<void> _bootstrapPostFrameServices({
       preAlertEnabled: settingsDs.getPrayerNotification() &&
           settingsDs.getPrePrayerNotification(),
     );
-    await azkarScheduler.scheduleDailyAzkar(
+    await scheduler.scheduleDailyAzkar(
       enabled: settingsDs.getAzkarNotification(),
     );
-    await di.sl<AudioRemindersScheduler>().syncAll();
+    await scheduler.syncAudioReminders();
   } catch (e) {
     debugPrint('Scheduler bootstrap error: $e');
   }

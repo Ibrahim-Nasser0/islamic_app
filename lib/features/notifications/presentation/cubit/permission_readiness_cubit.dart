@@ -2,52 +2,48 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 
-import '../../../features/settings/data/datasources/settings_local_data_source.dart';
-import '../notification/azkar_alarm_scheduler.dart';
-import '../notification/notification_service.dart';
-import '../notification/prayer_alarm_scheduler.dart';
-import 'native_alarm_bridge_service.dart';
+import '../../../settings/data/datasources/settings_local_data_source.dart';
+import '../../data/datasources/local_notifications_service.dart';
+import '../../domain/repositories/alarm_platform_gateway.dart';
+import '../../domain/repositories/notification_scheduler_repository.dart';
 import 'permission_readiness_state.dart';
 
-/// Cubit managing runtime permission checks and guided remediation for Adhan & Prayer Times.
+/// ViewModel managing runtime permission checks and guided remediation for Adhan & Prayer alerts.
 class PermissionReadinessCubit extends Cubit<PermissionReadinessState> {
-  final NativeAlarmBridgeService _bridge;
-  final NotificationService _notificationService;
-  final PrayerAlarmScheduler _prayerScheduler;
-  final AzkarAlarmScheduler _azkarScheduler;
+  final AlarmPlatformGateway _gateway;
+  final LocalNotificationsService _localNotifications;
+  final NotificationSchedulerRepository _scheduler;
   final SettingsLocalDataSource _settingsDs;
 
   PermissionReadinessCubit({
-    required NativeAlarmBridgeService bridge,
-    required NotificationService notificationService,
-    required PrayerAlarmScheduler prayerScheduler,
-    required AzkarAlarmScheduler azkarScheduler,
+    required AlarmPlatformGateway gateway,
+    required LocalNotificationsService localNotifications,
+    required NotificationSchedulerRepository scheduler,
     required SettingsLocalDataSource settingsDs,
-  })  : _bridge = bridge,
-        _notificationService = notificationService,
-        _prayerScheduler = prayerScheduler,
-        _azkarScheduler = azkarScheduler,
+  })  : _gateway = gateway,
+        _localNotifications = localNotifications,
+        _scheduler = scheduler,
         _settingsDs = settingsDs,
         super(const PermissionReadinessState());
 
   Future<void> refresh() async {
-    final rel = await _bridge.checkReliability();
-    final coverage = await _bridge.getAlarmCoverage();
+    final rel = await _gateway.checkReliability();
+    final coverage = await _gateway.getAlarmCoverage();
     var locGranted = false;
     try {
       final perm = await Geolocator.checkPermission();
       locGranted = perm == LocationPermission.always ||
           perm == LocationPermission.whileInUse;
     } catch (e) {
-      debugPrint('PermissionReadinessCubit location check error: $e');
+      debugPrint('[PermissionReadinessCubit] location check error: $e');
       locGranted = false;
     }
     if (isClosed) return;
     emit(state.copyWith(
-      notificationsGranted: rel['notifications'] ?? false,
-      exactAlarmsGranted: rel['exactAlarms'] ?? true,
-      fullScreenIntentGranted: rel['fullScreenIntent'] ?? true,
-      batteryUnrestricted: rel['batteryUnrestricted'] ?? true,
+      notificationsGranted: rel.notifications,
+      exactAlarmsGranted: rel.exactAlarms,
+      fullScreenIntentGranted: rel.fullScreenIntent,
+      batteryUnrestricted: rel.batteryUnrestricted,
       locationGranted: locGranted,
       scheduledDaysAhead: coverage.scheduledDaysAhead,
       cachedDaysRemaining: coverage.cachedDaysRemaining,
@@ -59,11 +55,11 @@ class PermissionReadinessCubit extends Cubit<PermissionReadinessState> {
   Future<void> requestNotifications() async {
     if (isClosed) return;
     emit(state.copyWith(isBusy: true));
-    final granted = await _notificationService.requestPermissions();
+    final granted = await _localNotifications.requestPermissions();
     if (!granted) {
-      final rel = await _bridge.checkReliability();
-      if (rel['notifications'] != true) {
-        await _bridge.openNotificationSettings();
+      final rel = await _gateway.checkReliability();
+      if (!rel.notifications) {
+        await _gateway.openNotificationSettings();
       }
     }
     await _rescheduleAlarms();
@@ -83,7 +79,7 @@ class PermissionReadinessCubit extends Cubit<PermissionReadinessState> {
         await Geolocator.openAppSettings();
       }
     } catch (e) {
-      debugPrint('PermissionReadinessCubit fixLocation error: $e');
+      debugPrint('[PermissionReadinessCubit] requestLocation error: $e');
     }
     await _rescheduleAlarms();
     await refresh();
@@ -91,19 +87,19 @@ class PermissionReadinessCubit extends Cubit<PermissionReadinessState> {
   }
 
   Future<void> fixExactAlarms() async {
-    await _bridge.openExactAlarmSettings();
+    await _gateway.openExactAlarmSettings();
     await _rescheduleAlarms();
     await refresh();
   }
 
   Future<void> fixFullScreenIntent() async {
-    await _bridge.openFullScreenIntentSettings();
+    await _gateway.openFullScreenIntentSettings();
     await _rescheduleAlarms();
     await refresh();
   }
 
   Future<void> fixBatteryOptimization() async {
-    await _bridge.openBatterySettings();
+    await _gateway.openBatterySettings();
     await _rescheduleAlarms();
     await refresh();
   }
@@ -112,14 +108,14 @@ class PermissionReadinessCubit extends Cubit<PermissionReadinessState> {
     if (isClosed) return;
     emit(state.copyWith(isBusy: true));
     try {
-      await _notificationService.requestPermissions();
+      await _localNotifications.requestPermissions();
       final perm = await Geolocator.checkPermission();
       if (perm == LocationPermission.denied) {
         await Geolocator.requestPermission();
       }
       await _rescheduleAlarms();
     } catch (e) {
-      debugPrint('PermissionReadinessCubit requestEssentialBatch error: $e');
+      debugPrint('[PermissionReadinessCubit] requestEssentialBatch error: $e');
     }
     await refresh();
     if (!isClosed) emit(state.copyWith(isBusy: false));
@@ -128,7 +124,7 @@ class PermissionReadinessCubit extends Cubit<PermissionReadinessState> {
   Future<void> _rescheduleAlarms() async {
     try {
       final loc = _settingsDs.getLocation();
-      await _prayerScheduler.schedulePrayerAlarms(
+      await _scheduler.schedulePrayerAlarms(
         latitude: loc.lat,
         longitude: loc.lng,
         adhanEnabled:
@@ -136,11 +132,11 @@ class PermissionReadinessCubit extends Cubit<PermissionReadinessState> {
         preAlertEnabled: _settingsDs.getPrayerNotification() &&
             _settingsDs.getPrePrayerNotification(),
       );
-      await _azkarScheduler.scheduleDailyAzkar(
+      await _scheduler.scheduleDailyAzkar(
         enabled: _settingsDs.getAzkarNotification(),
       );
     } catch (e) {
-      debugPrint('PermissionReadinessCubit _rescheduleAlarms error: $e');
+      debugPrint('[PermissionReadinessCubit] _rescheduleAlarms error: $e');
     }
   }
 }

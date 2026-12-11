@@ -1,10 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:flutter/material.dart';
 
-import '../services/native/permission_readiness_state.dart';
-import '../utils/extensions.dart';
+import '../../../../core/utils/extensions.dart';
+import '../cubit/permission_readiness_state.dart';
 
 /// Displays native self-renewing alarm coverage status inside the readiness sheet.
 class AlarmCoverageBadge extends StatelessWidget {

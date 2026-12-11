@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../../../../core/services/notification/prayer_alarm_scheduler.dart';
+import '../../../notifications/domain/repositories/notification_scheduler_repository.dart';
 import '../../../settings/data/datasources/settings_local_data_source.dart';
 
 /// Tracks last scheduled coordinates & triggers idempotent native alarm rescheduling.
@@ -10,7 +10,7 @@ class PrayerAlarmSyncHelper {
   String? _lastScheduledKey;
 
   void syncIfChanged({
-    required PrayerAlarmScheduler? scheduler,
+    required NotificationSchedulerRepository? scheduler,
     required SettingsLocalDataSource? settingsDs,
     required double lat,
     required double lng,

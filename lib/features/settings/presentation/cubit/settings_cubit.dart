@@ -1,9 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/services/native/native_alarm_bridge_service.dart';
-import '../../../../core/services/notification/audio_reminders_scheduler.dart';
-import '../../../../core/services/notification/azkar_alarm_scheduler.dart';
-import '../../../../core/services/notification/prayer_alarm_scheduler.dart';
+import '../../../notifications/domain/repositories/alarm_platform_gateway.dart';
+import '../../../notifications/domain/repositories/notification_scheduler_repository.dart';
 import '../../data/datasources/settings_audio_store.dart';
 import '../../data/datasources/settings_local_data_source.dart';
 import '../../domain/entities/audio_reminder_prefs.dart';
@@ -13,23 +11,17 @@ import 'settings_state.dart';
 class SettingsCubit extends Cubit<SettingsState> {
   final SettingsLocalDataSource _localDataSource;
   final SettingsAudioStore? _audioStore;
-  final PrayerAlarmScheduler? _alarmScheduler;
-  final AzkarAlarmScheduler? _azkarScheduler;
-  final AudioRemindersScheduler? _audioScheduler;
-  final NativeAlarmBridgeService? _nativeBridge;
+  final NotificationSchedulerRepository? _scheduler;
+  final AlarmPlatformGateway? _gateway;
 
   SettingsCubit(
     this._localDataSource, {
     SettingsAudioStore? audioStore,
-    PrayerAlarmScheduler? alarmScheduler,
-    AzkarAlarmScheduler? azkarScheduler,
-    AudioRemindersScheduler? audioScheduler,
-    NativeAlarmBridgeService? nativeBridge,
+    NotificationSchedulerRepository? scheduler,
+    AlarmPlatformGateway? gateway,
   })  : _audioStore = audioStore,
-        _alarmScheduler = alarmScheduler,
-        _azkarScheduler = azkarScheduler,
-        _audioScheduler = audioScheduler,
-        _nativeBridge = nativeBridge,
+        _scheduler = scheduler,
+        _gateway = gateway,
         super(_createInitialState(_localDataSource, audioStore));
 
   static SettingsState _createInitialState(
@@ -58,32 +50,32 @@ class SettingsCubit extends Cubit<SettingsState> {
   }
 
   Future<void> refreshReliability() async {
-    final map = await _nativeBridge?.checkReliability();
-    if (map != null && !isClosed) emit(state.copyWith(reliability: map));
+    final rel = await _gateway?.checkReliability();
+    if (rel != null && !isClosed) emit(state.copyWith(reliability: rel.toMap()));
   }
 
   Future<void> fixMissingPermissions() async {
     final rel = state.reliability;
     if (rel['notifications'] == false) {
-      await _nativeBridge?.openNotificationSettings();
+      await _gateway?.openNotificationSettings();
     } else if (rel['exactAlarms'] == false) {
-      await _nativeBridge?.openExactAlarmSettings();
+      await _gateway?.openExactAlarmSettings();
     } else if (rel['fullScreenIntent'] == false) {
-      await _nativeBridge?.openFullScreenIntentSettings();
+      await _gateway?.openFullScreenIntentSettings();
     } else {
-      await _nativeBridge?.openBatterySettings();
+      await _gateway?.openBatterySettings();
     }
     await refreshReliability();
   }
 
   Future<void> previewNativeAdhan() =>
-      _alarmScheduler?.triggerPreviewAdhan(
+      _scheduler?.triggerPreviewAdhan(
         muadhin: state.selectedMuadhin, languageCode: state.languageCode,
         cityAr: state.locationNameAr, cityEn: state.locationNameEn,
       ) ?? Future.value();
 
   Future<void> previewNativeAzkar() =>
-      _azkarScheduler?.triggerPreviewAzkar(categoryId: 'morning', languageCode: state.languageCode) ??
+      _scheduler?.triggerPreviewAzkar(categoryId: 'morning', languageCode: state.languageCode) ??
       Future.value();
 
   Future<void> setPrayerNotification(bool v) async {
@@ -101,7 +93,7 @@ class SettingsCubit extends Cubit<SettingsState> {
   Future<void> setAzkarNotification(bool v) async {
     emit(state.copyWith(azkarNotification: v));
     await _localDataSource.setAzkarNotification(v);
-    _azkarScheduler?.scheduleDailyAzkar(enabled: v, languageCode: state.languageCode);
+    _scheduler?.scheduleDailyAzkar(enabled: v, languageCode: state.languageCode);
   }
 
   Future<void> setAthanSound(bool v) async {
@@ -126,14 +118,14 @@ class SettingsCubit extends Cubit<SettingsState> {
     emit(state.copyWith(languageCode: code));
     await _localDataSource.setLanguageCode(code);
     _rescheduleAlarms();
-    _azkarScheduler?.scheduleDailyAzkar(enabled: state.azkarNotification, languageCode: code);
-    _audioScheduler?.syncAll(prefs: state.audioPrefs);
+    _scheduler?.scheduleDailyAzkar(enabled: state.azkarNotification, languageCode: code);
+    _scheduler?.syncAudioReminders(prefs: state.audioPrefs);
   }
 
   Future<void> setSeasonalModePreference(String prefKey) async {
     emit(state.copyWith(seasonalModePreference: prefKey));
     await _localDataSource.setSeasonalModePreference(prefKey);
-    _audioScheduler?.syncSeasonalAudio(prefs: state.audioPrefs);
+    _scheduler?.syncSeasonalAudio(prefs: state.audioPrefs);
   }
 
   /// Atomically transforms live [SettingsState.audioPrefs] so modal sheets never clobber updates.
@@ -159,8 +151,8 @@ class SettingsCubit extends Cubit<SettingsState> {
     if (!isClosed) emit(state.copyWith(audioPrefs: next));
     await _audioStore?.save(next);
     if (reschedulePrayers) _rescheduleAlarms();
-    if (syncSalawat) _audioScheduler?.syncSalawat(prefs: next);
-    if (syncSeasonal) _audioScheduler?.syncSeasonalAudio(prefs: next);
+    if (syncSalawat) _scheduler?.syncSalawat(prefs: next);
+    if (syncSeasonal) _scheduler?.syncSeasonalAudio(prefs: next);
   }
 
   Future<void> setManualLocation({
@@ -179,7 +171,7 @@ class SettingsCubit extends Cubit<SettingsState> {
     _rescheduleAlarms();
   }
 
-  void _rescheduleAlarms() => _alarmScheduler?.schedulePrayerAlarms(
+  void _rescheduleAlarms() => _scheduler?.schedulePrayerAlarms(
         latitude: state.latitude, longitude: state.longitude,
         adhanEnabled: state.prayerNotification && state.athanSound,
         preAlertEnabled: state.prayerNotification && state.prePrayerNotification,

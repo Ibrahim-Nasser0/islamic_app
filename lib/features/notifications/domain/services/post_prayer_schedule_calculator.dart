@@ -1,4 +1,4 @@
-import '../../../features/home/domain/entities/prayer_time_entry.dart';
+import '../../../home/domain/entities/prayer_time_entry.dart';
 
 /// Pure calculator clamping post-prayer check-in times safely before the next prayer window.
 class PostPrayerScheduleCalculator {
@@ -18,8 +18,8 @@ class PostPrayerScheduleCalculator {
     final safeDelay = delayMinutes.clamp(minDelayMinutes, maxDelayMinutes);
     var target = adhanTime.add(Duration(minutes: safeDelay));
     if (nextPrayerTime != null) {
-      final maxAllowed =
-          nextPrayerTime.subtract(const Duration(minutes: safetyGapBeforeNextMinutes));
+      final maxAllowed = nextPrayerTime
+          .subtract(const Duration(minutes: safetyGapBeforeNextMinutes));
       final minAllowed = adhanTime.add(const Duration(minutes: minDelayMinutes));
       if (maxAllowed.isBefore(minAllowed)) return null;
       if (target.isAfter(maxAllowed)) target = maxAllowed;

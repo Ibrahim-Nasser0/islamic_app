@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:islamic_app/core/di/injection_container.dart' as di;
-import 'package:islamic_app/core/services/notification/notification_service.dart';
+import 'package:islamic_app/features/notifications/data/datasources/local_notifications_service.dart';
 import 'package:islamic_app/features/adhan/data/datasources/adhan_audio_service.dart';
 import 'package:islamic_app/features/adhan/data/repositories/adhan_repository_impl.dart';
 import 'package:islamic_app/features/adhan/domain/repositories/adhan_repository.dart';
@@ -50,7 +50,7 @@ class _FakeAdhanAudioService implements AdhanAudioService {
   }
 }
 
-class _FakeNotificationService implements NotificationService {
+class _FakeNotificationService implements LocalNotificationsService {
   final List<int> cancelledIds = [];
 
   @override

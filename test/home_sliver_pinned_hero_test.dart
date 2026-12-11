@@ -2,7 +2,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_app/core/di/injection_container.dart' as di;
-import 'package:islamic_app/core/services/native/permission_readiness_cubit.dart';
 import 'package:islamic_app/core/theme/app_theme.dart';
 import 'package:islamic_app/features/azkar/data/datasources/azkar_local_data_source.dart';
 import 'package:islamic_app/features/azkar/presentation/cubit/timed_azkar_cubit.dart';
@@ -10,6 +9,7 @@ import 'package:islamic_app/features/home/domain/repositories/prayer_repository.
 import 'package:islamic_app/features/home/presentation/cubit/prayer_times_cubit.dart';
 import 'package:islamic_app/features/home/views/home_screen.dart';
 import 'package:islamic_app/features/home/views/widgets/compact_pinned_hero_card.dart';
+import 'package:islamic_app/features/notifications/presentation/cubit/permission_readiness_cubit.dart';
 import 'package:islamic_app/features/quran/data/datasources/quran_local_data_source.dart';
 import 'package:islamic_app/features/quran/data/repositories/quran_repository_impl.dart';
 import 'package:islamic_app/features/quran/domain/repositories/quran_repository.dart';

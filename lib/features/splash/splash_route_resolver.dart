@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/routes/routes.dart';
-import '../../core/services/native/native_sync_coordinator.dart';
-import '../../core/services/notification/notification_service.dart';
+import '../notifications/data/datasources/local_notifications_service.dart';
+import '../notifications/data/sync/native_sync_coordinator.dart';
 import '../settings/data/datasources/settings_local_data_source.dart';
 
 /// Resolved initial navigation instructions for [SplashScreen].
@@ -15,12 +15,12 @@ typedef SplashLaunchDestination = ({
 /// Separates launch-route & pending-notification inspection from [SplashScreen] UI.
 class SplashRouteResolver {
   final NativeSyncCoordinator? _nativeSync;
-  final NotificationService? _notifications;
+  final LocalNotificationsService? _notifications;
   final SettingsLocalDataSource _settingsDs;
 
   SplashRouteResolver({
     NativeSyncCoordinator? nativeSync,
-    NotificationService? notifications,
+    LocalNotificationsService? notifications,
     required SettingsLocalDataSource settingsDs,
   })  : _nativeSync = nativeSync,
         _notifications = notifications,
@@ -33,12 +33,10 @@ class SplashRouteResolver {
           ?.consumeInitialLaunchRoute()
           .timeout(const Duration(seconds: 2), onTimeout: () => null);
       if (nativeRoute != null) {
-        final route = nativeRoute['route'] as String;
-        final args = nativeRoute['args'] as Map<String, dynamic>?;
         return (
           baseRoute: Routes.home,
-          pushRoute: route == Routes.home ? null : route,
-          pushArgs: args,
+          pushRoute: nativeRoute.route == Routes.home ? null : nativeRoute.route,
+          pushArgs: nativeRoute.args,
         );
       }
 

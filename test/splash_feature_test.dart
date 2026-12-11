@@ -5,8 +5,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_app/core/di/injection_container.dart' as di;
 import 'package:islamic_app/core/routes/routes.dart';
-import 'package:islamic_app/core/services/notification/notification_service.dart';
 import 'package:islamic_app/core/theme/app_theme.dart';
+import 'package:islamic_app/features/notifications/data/datasources/local_notifications_service.dart';
+import 'package:islamic_app/features/notifications/data/datasources/mobile_alarm_channel_gateway.dart';
 import 'package:islamic_app/features/settings/data/datasources/settings_local_data_source.dart';
 import 'package:islamic_app/features/splash/splash_route_resolver.dart';
 import 'package:islamic_app/features/splash/splash_screen.dart';
@@ -29,7 +30,10 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final ds = SettingsLocalDataSourceImpl(prefs);
     final resolver = SplashRouteResolver(
-      notifications: NotificationService(),
+      notifications: LocalNotificationsService(
+        gateway: const MobileAlarmChannelGateway(platformSupportedOverride: false),
+        prefs: prefs,
+      ),
       settingsDs: ds,
     );
 

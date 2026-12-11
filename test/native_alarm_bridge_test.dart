@@ -1,11 +1,16 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:islamic_app/core/services/native/native_alarm_bridge_service.dart';
-import 'package:islamic_app/core/services/native/native_sync_coordinator.dart';
-import 'package:islamic_app/core/services/notification/azkar_alarm_scheduler.dart';
-import 'package:islamic_app/core/services/notification/prayer_alarm_scheduler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:islamic_app/features/azkar/data/datasources/azkar_local_data_source.dart';
 import 'package:islamic_app/features/azkar/domain/entities/azkar_category.dart';
+import 'package:islamic_app/features/home/data/datasources/prayer_calculation_service.dart';
+import 'package:islamic_app/features/notifications/data/builders/azkar_schedule_payload_builder.dart';
+import 'package:islamic_app/features/notifications/data/datasources/local_notifications_service.dart';
+import 'package:islamic_app/features/notifications/data/datasources/mobile_alarm_channel_gateway.dart';
+import 'package:islamic_app/features/notifications/data/repositories/notification_scheduler_repository_impl.dart';
+import 'package:islamic_app/features/notifications/data/sync/native_sync_coordinator.dart';
+import 'package:islamic_app/features/settings/data/datasources/settings_audio_store.dart';
+import 'package:islamic_app/features/settings/data/datasources/settings_local_data_source.dart';
 import 'package:islamic_app/features/settings/presentation/models/muadhin_option.dart';
 
 class _FakeAzkarLocalDataSource implements AzkarLocalDataSource {
@@ -92,10 +97,10 @@ void main() {
   });
 
   test('NativeSyncCoordinator merges native lockscreen dhikr updates', () async {
-    const bridge = NativeAlarmBridgeService(platformSupportedOverride: true);
+    const gateway = MobileAlarmChannelGateway(platformSupportedOverride: true);
     final ds = _FakeAzkarLocalDataSource();
     final coordinator = NativeSyncCoordinator(
-      bridge: bridge,
+      gateway: gateway,
       azkarLocalDataSource: ds,
     );
 
@@ -103,8 +108,8 @@ void main() {
 
     expect(ds.saved['morning:m_1'], 0);
     expect(ds.saved['evening:e_4'], 2);
-    expect(launch?['route'], '/azkar-category');
-    expect((launch?['args'] as Map)['categoryId'], 'morning');
+    expect(launch?.route, '/azkar-category');
+    expect(launch?.args?['categoryId'], 'morning');
     expect(calls.map((c) => c.method), [
       'consumeDhikrUpdates',
       'consumeSalawatCount',
@@ -113,9 +118,17 @@ void main() {
     ]);
   });
 
-  test('PrayerAlarmScheduler sends 7-day native schedule excluding sunrise', () async {
-    const bridge = NativeAlarmBridgeService(platformSupportedOverride: true);
-    final scheduler = PrayerAlarmScheduler(nativeBridge: bridge);
+  test('NotificationSchedulerRepository sends 7-day native schedule excluding sunrise', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    const gateway = MobileAlarmChannelGateway(platformSupportedOverride: true);
+    final scheduler = NotificationSchedulerRepositoryImpl(
+      gateway: gateway,
+      localNotifications: LocalNotificationsService(gateway: gateway, prefs: prefs),
+      settingsDs: SettingsLocalDataSourceImpl(prefs),
+      audioStore: SettingsAudioStore(prefs),
+      calculationService: PrayerCalculationService(),
+    );
 
     await scheduler.schedulePrayerAlarms(
       latitude: 30.0444,
@@ -162,30 +175,38 @@ void main() {
     expect(previewArgs['hijriDateEn'], isNotEmpty);
   });
 
-  test('AzkarAlarmScheduler sends morning and evening items cleanly', () async {
-    const bridge = NativeAlarmBridgeService(platformSupportedOverride: true);
-    final scheduler = AzkarAlarmScheduler(nativeBridge: bridge);
+  test('NotificationSchedulerRepository sends morning and evening azkar cleanly', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    const gateway = MobileAlarmChannelGateway(platformSupportedOverride: true);
+    final scheduler = NotificationSchedulerRepositoryImpl(
+      gateway: gateway,
+      localNotifications: LocalNotificationsService(gateway: gateway, prefs: prefs),
+      settingsDs: SettingsLocalDataSourceImpl(prefs),
+      audioStore: SettingsAudioStore(prefs),
+      calculationService: PrayerCalculationService(),
+    );
 
     await scheduler.scheduleDailyAzkar(enabled: true, languageCode: 'ar');
 
     final syncCall = calls.singleWhere((c) => c.method == 'syncAzkarSchedule');
     final args = syncCall.arguments as Map;
     expect(args['enabled'], true);
-    expect(args['morningHour'], AzkarAlarmScheduler.morningHour);
-    expect(args['eveningHour'], AzkarAlarmScheduler.eveningHour);
+    expect(args['morningHour'], AzkarSchedulePayloadBuilder.morningHour);
+    expect(args['eveningHour'], AzkarSchedulePayloadBuilder.eveningHour);
     expect((args['morningItems'] as List), isNotEmpty);
     expect((args['eveningItems'] as List), isNotEmpty);
     expect((args['triggers'] as List), isNotEmpty);
   });
 
-  test('NativeAlarmBridgeService dispatches openNotificationSettings cleanly', () async {
-    const bridge = NativeAlarmBridgeService(platformSupportedOverride: true);
-    await bridge.openNotificationSettings();
-    await bridge.openExactAlarmSettings();
-    await bridge.openFullScreenIntentSettings();
-    await bridge.openBatterySettings();
-    final granted = await bridge.requestNotificationPermission();
-    final coverage = await bridge.getAlarmCoverage();
+  test('MobileAlarmChannelGateway dispatches openNotificationSettings cleanly', () async {
+    const gateway = MobileAlarmChannelGateway(platformSupportedOverride: true);
+    await gateway.openNotificationSettings();
+    await gateway.openExactAlarmSettings();
+    await gateway.openFullScreenIntentSettings();
+    await gateway.openBatterySettings();
+    final granted = await gateway.requestNotificationPermission();
+    final coverage = await gateway.getAlarmCoverage();
 
     expect(granted, true);
     expect(coverage.scheduledDaysAhead, 14);

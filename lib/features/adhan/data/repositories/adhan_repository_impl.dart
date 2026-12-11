@@ -2,7 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/errors/failure.dart';
-import '../../../../core/services/notification/notification_service.dart';
+import '../../../notifications/data/datasources/local_notifications_service.dart';
 import '../../../settings/data/datasources/settings_local_data_source.dart';
 import '../../../settings/presentation/models/muadhin_option.dart';
 import '../../domain/repositories/adhan_repository.dart';
@@ -12,12 +12,12 @@ import '../datasources/adhan_audio_service.dart';
 class AdhanRepositoryImpl implements AdhanRepository {
   final SettingsLocalDataSource _settingsDataSource;
   final AdhanAudioService _audioService;
-  final NotificationService _notificationService;
+  final LocalNotificationsService _notificationService;
 
   AdhanRepositoryImpl({
     required SettingsLocalDataSource settingsDataSource,
     required AdhanAudioService audioService,
-    required NotificationService notificationService,
+    required LocalNotificationsService notificationService,
   })  : _settingsDataSource = settingsDataSource,
         _audioService = audioService,
         _notificationService = notificationService;

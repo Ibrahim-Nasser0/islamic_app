@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// Immutable diagnostics describing the native rolling alarm window and offline calculation state.
+/// Immutable diagnostics describing the rolling alarm window and offline calculation state.
 class AlarmCoverageStatus extends Equatable {
   final int scheduledDaysAhead;
   final int cachedDaysRemaining;

@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gap/gap.dart';
 import 'package:islamic_app/core/di/injection_container.dart' as di;
-import 'package:islamic_app/core/services/notification/salawat_schedule_calculator.dart';
+import 'package:islamic_app/features/notifications/domain/services/salawat_schedule_calculator.dart';
 import 'package:islamic_app/core/theme/app_theme.dart';
 import 'package:islamic_app/features/seasonal/domain/entities/seasonal_entities.dart';
 import 'package:islamic_app/features/seasonal/data/repositories/seasonal_repository_impl.dart';

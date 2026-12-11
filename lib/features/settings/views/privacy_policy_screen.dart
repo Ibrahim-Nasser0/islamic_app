@@ -4,9 +4,9 @@ import 'package:gap/gap.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/di/injection_container.dart' as di;
-import '../../../core/services/native/permission_readiness_cubit.dart';
 import '../../../core/widgets/custom_app_bar.dart';
-import '../../../core/widgets/permissions_checklist_sheet.dart';
+import '../../notifications/presentation/cubit/permission_readiness_cubit.dart';
+import '../../notifications/presentation/widgets/permissions_checklist_sheet.dart';
 import '../presentation/views/widgets/privacy_actions_card.dart';
 import '../presentation/views/widgets/privacy_hero_card.dart';
 import '../presentation/views/widgets/privacy_section_card.dart';

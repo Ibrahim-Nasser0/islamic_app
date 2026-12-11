@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/di/injection_container.dart';
 import '../../../core/responsive/responsive_content_frame.dart';
-import '../../../core/services/native/native_sync_coordinator.dart';
 import '../../../core/theme/colors.dart';
+import '../../notifications/data/sync/native_sync_coordinator.dart';
 import '../../../core/utils/extensions.dart';
 import '../../../core/utils/haptics.dart';
 import '../../../core/widgets/custom_app_bar.dart';

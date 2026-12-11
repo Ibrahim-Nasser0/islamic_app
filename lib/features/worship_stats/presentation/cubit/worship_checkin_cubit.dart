@@ -1,21 +1,21 @@
 import 'package:bloc/bloc.dart';
 import 'package:flutter/foundation.dart';
 
-import '../../../../core/services/native/native_alarm_bridge_service.dart';
 import '../../../home/domain/entities/prayer_time_entry.dart';
+import '../../../notifications/domain/repositories/alarm_platform_gateway.dart';
 import '../../data/repositories/worship_summary_calculator.dart';
 import '../../domain/repositories/worship_stats_repository.dart';
 
 /// Home cubit tracking today's 5 Fard prayer check-ins & coordinating smart notification suppression.
 class WorshipCheckinCubit extends Cubit<Set<PrayerType>> {
   final WorshipStatsRepository? _repository;
-  final NativeAlarmBridgeService? _nativeBridge;
+  final AlarmPlatformGateway? _gateway;
 
   WorshipCheckinCubit({
     WorshipStatsRepository? repository,
-    NativeAlarmBridgeService? nativeBridge,
+    AlarmPlatformGateway? gateway,
   })  : _repository = repository,
-        _nativeBridge = nativeBridge,
+        _gateway = gateway,
         super(const {});
 
   Future<void> loadToday({DateTime? now}) async {
@@ -43,7 +43,7 @@ class WorshipCheckinCubit extends Cubit<Set<PrayerType>> {
     emit(optimistic);
 
     final key = WorshipSummaryCalculator.formatDateKey(now ?? DateTime.now());
-    await _nativeBridge?.setPostPrayerSuppressed(
+    await _gateway?.setPostPrayerSuppressed(
       dateKey: key,
       prayerKey: type.name,
       suppressed: nextDone,

@@ -2,7 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/errors/failure.dart';
-import '../../../../core/services/notification/audio_reminders_scheduler.dart';
+import '../../../notifications/domain/repositories/notification_scheduler_repository.dart';
 import '../../../settings/data/datasources/settings_audio_store.dart';
 import '../../../settings/data/datasources/settings_local_data_source.dart';
 import '../../../settings/domain/entities/audio_reminder_prefs.dart';
@@ -13,15 +13,15 @@ import '../../domain/repositories/seasonal_repository.dart';
 class SeasonalRepositoryImpl implements SeasonalRepository {
   final SettingsLocalDataSource _settingsDs;
   final SettingsAudioStore? _audioStore;
-  final AudioRemindersScheduler? _audioScheduler;
+  final NotificationSchedulerRepository? _scheduler;
 
   SeasonalRepositoryImpl({
     required SettingsLocalDataSource settingsDs,
     SettingsAudioStore? audioStore,
-    AudioRemindersScheduler? audioScheduler,
+    NotificationSchedulerRepository? scheduler,
   })  : _settingsDs = settingsDs,
         _audioStore = audioStore,
-        _audioScheduler = audioScheduler;
+        _scheduler = scheduler;
 
   @override
   Either<Failure, SeasonalPreferencesSnapshot> loadPreferences() {
@@ -77,7 +77,7 @@ class SeasonalRepositoryImpl implements SeasonalRepository {
   ) async {
     try {
       await _audioStore?.save(prefs);
-      await _audioScheduler?.syncSeasonalAudio(prefs: prefs);
+      await _scheduler?.syncSeasonalAudio(prefs: prefs);
       return const Right(null);
     } catch (e, stackTrace) {
       debugPrint('[SeasonalRepo] saveAndSyncAudio failed: $e\n$stackTrace');

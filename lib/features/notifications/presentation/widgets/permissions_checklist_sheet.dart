@@ -1,19 +1,19 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:flutter/material.dart';
 
-import '../../features/onboarding/presentation/views/widgets/onboarding_permission_tile.dart';
-import '../services/native/permission_readiness_cubit.dart';
-import '../services/native/permission_readiness_state.dart';
-import '../theme/typography.dart';
-import '../utils/extensions.dart';
-import '../utils/haptics.dart';
+import '../../../../core/theme/typography.dart';
+import '../../../../core/utils/extensions.dart';
+import '../../../../core/utils/haptics.dart';
+import '../../../../core/widgets/custom_bottom_sheet.dart';
+import '../../../../core/widgets/custom_button.dart';
+import '../../../../core/widgets/islamic/octagonal_icon_frame.dart';
+import '../../../onboarding/presentation/views/widgets/onboarding_permission_tile.dart';
+import '../cubit/permission_readiness_cubit.dart';
+import '../cubit/permission_readiness_state.dart';
 import 'alarm_coverage_badge.dart';
-import 'custom_bottom_sheet.dart';
-import 'custom_button.dart';
-import 'islamic/octagonal_icon_frame.dart';
 
 /// Guided interactive sheet listing all 5 Adhan, alert & location permissions.
 class PermissionsChecklistSheet extends StatefulWidget {
@@ -70,6 +70,7 @@ class _PermissionsChecklistSheetState extends State<PermissionsChecklistSheet> {
       padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 24.h),
       child: SingleChildScrollView(
         child: BlocBuilder<PermissionReadinessCubit, PermissionReadinessState>(
+          buildWhen: (p, c) => p != c,
           builder: (context, state) {
             final cubit = context.read<PermissionReadinessCubit>();
             return Column(
@@ -125,10 +126,7 @@ class _PermissionsChecklistSheetState extends State<PermissionsChecklistSheet> {
                   title: 'perm_notif_title'.tr(),
                   desc: 'perm_notif_desc'.tr(),
                   granted: state.notificationsGranted,
-                  onTap: () {
-                    AppHaptics.medium();
-                    cubit.requestNotifications();
-                  },
+                  onTap: () { AppHaptics.medium(); cubit.requestNotifications(); },
                 ),
                 Gap(10.h),
                 OnboardingPermissionTile(
@@ -136,10 +134,7 @@ class _PermissionsChecklistSheetState extends State<PermissionsChecklistSheet> {
                   title: 'perm_loc_title'.tr(),
                   desc: 'perm_loc_desc'.tr(),
                   granted: state.locationGranted,
-                  onTap: () {
-                    AppHaptics.medium();
-                    cubit.requestLocation();
-                  },
+                  onTap: () { AppHaptics.medium(); cubit.requestLocation(); },
                 ),
                 Gap(10.h),
                 OnboardingPermissionTile(
@@ -147,10 +142,7 @@ class _PermissionsChecklistSheetState extends State<PermissionsChecklistSheet> {
                   title: 'perm_exact_title'.tr(),
                   desc: 'perm_exact_desc'.tr(),
                   granted: state.exactAlarmsGranted,
-                  onTap: () {
-                    AppHaptics.light();
-                    cubit.fixExactAlarms();
-                  },
+                  onTap: () { AppHaptics.light(); cubit.fixExactAlarms(); },
                 ),
                 Gap(10.h),
                 OnboardingPermissionTile(
@@ -158,10 +150,7 @@ class _PermissionsChecklistSheetState extends State<PermissionsChecklistSheet> {
                   title: 'perm_fullscreen_title'.tr(),
                   desc: 'perm_fullscreen_desc'.tr(),
                   granted: state.fullScreenIntentGranted,
-                  onTap: () {
-                    AppHaptics.light();
-                    cubit.fixFullScreenIntent();
-                  },
+                  onTap: () { AppHaptics.light(); cubit.fixFullScreenIntent(); },
                 ),
                 Gap(10.h),
                 OnboardingPermissionTile(
