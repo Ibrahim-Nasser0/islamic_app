@@ -60,6 +60,7 @@ class SettingsDesktopCard extends StatelessWidget {
               Gap(6.h),
               CustomSegmentedControl(
                 options: [
+                  'win_nav_auto'.tr(),
                   'win_nav_top_bar'.tr(),
                   'win_nav_side_rail'.tr(),
                 ],

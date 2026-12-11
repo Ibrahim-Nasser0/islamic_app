@@ -6,18 +6,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 
 import '../../../core/di/injection_container.dart';
+import '../../../core/responsive/window_size_class.dart';
 import '../../../core/services/windows/windows_desktop_cubit.dart';
-import '../../../core/widgets/custom_app_bar.dart';
-import '../../../core/widgets/navbar/morphing_nav_bar.dart';
-import '../../../core/widgets/navbar/sanctuary_nav_rail.dart';
-import '../../../core/widgets/navbar/sanctuary_top_nav_bar.dart';
+import '../../../core/widgets/navbar/adaptive_nav_scaffold.dart';
 import '../../settings/domain/entities/windows_desktop_prefs.dart';
 import 'widgets/ahadith_tab_view.dart';
 import 'widgets/azkar_tab_view.dart';
 import 'widgets/home_prayer_view.dart';
 import 'widgets/quran_tab_view.dart';
 
-/// Main Application Shell Screen with Custom AppBar and adaptive Navigation.
+/// Main Application Shell Screen delegating 3-tier navigation to [AdaptiveNavScaffold].
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -46,6 +44,12 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  AdaptiveNavMode? _mapOverride(WindowsNavStyle style) => switch (style) {
+        WindowsNavStyle.auto => null,
+        WindowsNavStyle.topBar => AdaptiveNavMode.topBar,
+        WindowsNavStyle.sideRail => AdaptiveNavMode.sideRail,
+      };
+
   @override
   Widget build(BuildContext context) {
     final items = [
@@ -71,70 +75,30 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     ];
 
-    final desktopCubit = Platform.isWindows && sl.isRegistered<WindowsDesktopCubit>()
-        ? sl<WindowsDesktopCubit>()
-        : null;
+    final desktopCubit =
+        Platform.isWindows && sl.isRegistered<WindowsDesktopCubit>()
+            ? sl<WindowsDesktopCubit>()
+            : null;
 
     if (desktopCubit != null) {
       return BlocBuilder<WindowsDesktopCubit, WindowsDesktopPrefs>(
         bloc: desktopCubit,
         buildWhen: (p, c) => p.navStyle != c.navStyle,
-        builder: (context, prefs) => _buildAdaptiveShell(
+        builder: (_, prefs) => AdaptiveNavScaffold(
+          currentIndex: _currentIndex,
+          onTap: _selectTab,
           items: items,
-          useTopBar: prefs.navStyle == WindowsNavStyle.topBar,
+          tabs: _tabs,
+          desktopNavOverride: _mapOverride(prefs.navStyle),
         ),
       );
     }
-    return _buildAdaptiveShell(items: items, useTopBar: false);
-  }
 
-  Widget _buildAdaptiveShell({
-    required List<NavItem> items,
-    required bool useTopBar,
-  }) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (useTopBar && constraints.maxWidth >= 600) {
-          return Scaffold(
-            appBar: SanctuaryTopNavBar(
-              currentIndex: _currentIndex,
-              items: items,
-              onTap: _selectTab,
-            ),
-            body: IndexedStack(index: _currentIndex, children: _tabs),
-          );
-        }
-
-        final useRail = constraints.maxWidth >= 600;
-        final isExpanded = constraints.maxWidth >= 960;
-
-        return Scaffold(
-          extendBody: !useRail,
-          appBar: const CustomAppBar(),
-          body: useRail
-              ? Row(
-                  children: [
-                    SanctuaryNavRail(
-                      currentIndex: _currentIndex,
-                      items: items,
-                      extended: isExpanded,
-                      onTap: _selectTab,
-                    ),
-                    Expanded(
-                      child: IndexedStack(index: _currentIndex, children: _tabs),
-                    ),
-                  ],
-                )
-              : IndexedStack(index: _currentIndex, children: _tabs),
-          bottomNavigationBar: useRail
-              ? null
-              : MorphingNavBar(
-                  currentIndex: _currentIndex,
-                  onTap: _selectTab,
-                  items: items,
-                ),
-        );
-      },
+    return AdaptiveNavScaffold(
+      currentIndex: _currentIndex,
+      onTap: _selectTab,
+      items: items,
+      tabs: _tabs,
     );
   }
 }

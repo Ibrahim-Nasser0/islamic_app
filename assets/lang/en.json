@@ -658,6 +658,7 @@
   "win_desktop_section": "Desktop Experience (Windows)",
   "win_desktop_card_title": "Dynamic Island & Navigation",
   "win_nav_style_label": "Navigation Bar Placement",
+  "win_nav_auto": "Auto",
   "win_nav_top_bar": "Top Bar",
   "win_nav_side_rail": "Side Rail",
   "win_island_mode_label": "Dynamic Island Mode",

@@ -4,7 +4,11 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_app/core/di/injection_container.dart' as di;
+import 'package:islamic_app/core/responsive/window_size_class.dart';
 import 'package:islamic_app/core/theme/app_theme.dart';
+import 'package:islamic_app/core/widgets/navbar/desktop/sanctuary_top_nav_bar.dart';
+import 'package:islamic_app/core/widgets/navbar/mobile/morphing_nav_bar.dart';
+import 'package:islamic_app/core/widgets/navbar/tablet/sanctuary_nav_rail.dart';
 import 'package:islamic_app/features/azkar/data/datasources/azkar_local_data_source.dart';
 import 'package:islamic_app/features/azkar/presentation/cubit/timed_azkar_cubit.dart';
 import 'package:islamic_app/features/home/domain/repositories/prayer_repository.dart';
@@ -65,7 +69,7 @@ void main() {
     required Size size,
     required Locale locale,
     double textScale = 1.0,
-    required bool expectNavRail,
+    required AdaptiveNavMode expectedNav,
   }) async {
     final capturedErrors = <FlutterErrorDetails>[];
     final previousOnError = FlutterError.onError;
@@ -123,8 +127,16 @@ void main() {
       );
 
       expect(
-        find.byType(NavigationRail),
-        expectNavRail ? findsOneWidget : findsNothing,
+        find.byType(MorphingNavBar),
+        expectedNav == AdaptiveNavMode.bottomBar ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.byType(SanctuaryNavRail),
+        expectedNav == AdaptiveNavMode.sideRail ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.byType(SanctuaryTopNavBar),
+        expectedNav == AdaptiveNavMode.topBar ? findsOneWidget : findsNothing,
       );
 
       // Clear widget tree cleanly so timers (e.g. PrayerTimesCubit) dispose.
@@ -138,10 +150,11 @@ void main() {
   }
 
   const viewports = [
-    (name: 'compact narrow 320x568', size: Size(320, 568), scale: 1.0, rail: false),
-    (name: 'compact 375x812 @ 1.25x', size: Size(375, 812), scale: 1.25, rail: false),
-    (name: 'medium portrait 768x1024', size: Size(768, 1024), scale: 1.0, rail: true),
-    (name: 'expanded landscape 1024x768', size: Size(1024, 768), scale: 1.0, rail: true),
+    (name: 'compact narrow 320x568', size: Size(320, 568), scale: 1.0, nav: AdaptiveNavMode.bottomBar),
+    (name: 'compact 375x812 @ 1.25x', size: Size(375, 812), scale: 1.25, nav: AdaptiveNavMode.bottomBar),
+    (name: 'tablet portrait 768x1024', size: Size(768, 1024), scale: 1.0, nav: AdaptiveNavMode.sideRail),
+    (name: 'desktop landscape 1024x768', size: Size(1024, 768), scale: 1.0, nav: AdaptiveNavMode.topBar),
+    (name: 'desktop wide 1280x800', size: Size(1280, 800), scale: 1.0, nav: AdaptiveNavMode.topBar),
   ];
 
   for (final vp in viewports) {
@@ -154,7 +167,7 @@ void main() {
             size: vp.size,
             locale: locale,
             textScale: vp.scale,
-            expectNavRail: vp.rail,
+            expectedNav: vp.nav,
           );
         },
       );

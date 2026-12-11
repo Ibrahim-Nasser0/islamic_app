@@ -1,26 +1,18 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:gap/gap.dart';
+
 import '../../../../core/di/injection_container.dart';
-import '../../../../core/responsive/responsive_card_grid.dart';
-import '../../../../core/responsive/responsive_content_frame.dart';
-import '../../../../core/responsive/window_size_class.dart';
+import '../../../../core/responsive/responsive.dart';
 import '../../../../core/routes/routes.dart';
 import '../../../../core/utils/dialogs.dart';
-import '../../../../core/utils/extensions.dart';
-import '../../../../core/widgets/custom_segmented_control.dart';
 import '../../../quran/domain/entities/quran_bookmark.dart';
 import '../../../quran/presentation/cubit/quran_cubit.dart';
-import '../../../quran/presentation/cubit/quran_state.dart';
-import '../../../quran/views/widgets/bookmark_card_item.dart';
-import '../../../quran/views/widgets/juz_card_item.dart';
-import '../../../quran/views/widgets/quran_last_read_card.dart';
-import '../../../quran/views/widgets/quran_search_field.dart';
-import '../../../quran/views/widgets/surah_card_item.dart';
+import '../../../quran/views/widgets/desktop/quran_desktop_tab_layout.dart';
+import '../../../quran/views/widgets/mobile/quran_mobile_tab_layout.dart';
+import '../../../quran/views/widgets/tablet/quran_tablet_tab_layout.dart';
 
-/// Tab 1: Holy Quran Overview with full Surahs, Juz index, and safe bookmark deletion.
+/// Tab 1: Holy Quran Overview delegating cleanly to Mobile, Tablet, and Desktop layouts.
 class QuranTabView extends StatelessWidget {
   const QuranTabView({super.key});
 
@@ -44,14 +36,9 @@ class _QuranTabContent extends StatelessWidget {
     Navigator.pushNamed(
       context,
       Routes.quranReader,
-      arguments: {
-        'surahNumber': surahNumber,
-        'initialAyah': ayahNumber ?? 1,
-      },
+      arguments: {'surahNumber': surahNumber, 'initialAyah': ayahNumber ?? 1},
     ).then((_) {
-      if (context.mounted) {
-        context.read<QuranCubit>().loadQuranData();
-      }
+      if (context.mounted) context.read<QuranCubit>().loadQuranData();
     });
   }
 
@@ -81,104 +68,31 @@ class _QuranTabContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final appColors = context.appColors;
-    final bottomPad = context.bottomNavClearance();
-    final cubit = context.read<QuranCubit>();
-
-    return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: EdgeInsets.only(top: 14.h, bottom: bottomPad),
-      child: ResponsiveContentFrame(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            BlocSelector<QuranCubit, QuranState, QuranBookmark?>(
-              selector: (s) => s.lastRead,
-              builder: (context, lastRead) => QuranLastReadCard(
-                lastRead: lastRead,
-                onResume: () => _openReader(
-                  context,
-                  surahNumber: lastRead?.surahNumber ?? 18,
-                  ayahNumber: lastRead?.ayahNumber ?? 1,
-                ),
-              ),
-            ),
-            Gap(14.h),
-            QuranSearchField(onChanged: cubit.search),
-            Gap(12.h),
-            BlocBuilder<QuranCubit, QuranState>(
-              buildWhen: (prev, curr) =>
-                  prev.currentTab != curr.currentTab ||
-                  prev.bookmarks.length != curr.bookmarks.length,
-              builder: (context, state) => CustomSegmentedControl(
-                options: [
-                  '${"surahs".tr()} (114)',
-                  '${"ajzaa".tr()} (30)',
-                  '${"bookmarks".tr()} (${state.bookmarks.length})',
-                ],
-                selectedIndex: state.currentTab.index,
-                onValueChanged: (i) => cubit.setTab(QuranTab.values[i]),
-              ),
-            ),
-            Gap(12.h),
-            BlocBuilder<QuranCubit, QuranState>(
-              buildWhen: (prev, curr) =>
-                  prev.currentTab != curr.currentTab ||
-                  prev.filteredSurahs != curr.filteredSurahs ||
-                  prev.ajzaa != curr.ajzaa ||
-                  prev.bookmarks != curr.bookmarks,
-              builder: (context, state) =>
-                  _buildTabContent(context, state, appColors),
-            ),
-          ],
+    return AdaptiveLayoutBuilder.tiered(
+      mobile: AdaptiveTierSlot.all(
+        (ctx, _, spec) => QuranMobileTabLayout(
+          spec: spec,
+          onOpenReader: ({required surahNumber, ayahNumber}) =>
+              _openReader(ctx, surahNumber: surahNumber, ayahNumber: ayahNumber),
+          onConfirmRemoveBookmark: (b) => _confirmRemoveBookmark(ctx, b),
+        ),
+      ),
+      tablet: AdaptiveTierSlot.all(
+        (ctx, _, spec) => QuranTabletTabLayout(
+          spec: spec,
+          onOpenReader: ({required surahNumber, ayahNumber}) =>
+              _openReader(ctx, surahNumber: surahNumber, ayahNumber: ayahNumber),
+          onConfirmRemoveBookmark: (b) => _confirmRemoveBookmark(ctx, b),
+        ),
+      ),
+      desktop: AdaptiveTierSlot.all(
+        (ctx, _, spec) => QuranDesktopTabLayout(
+          spec: spec,
+          onOpenReader: ({required surahNumber, ayahNumber}) =>
+              _openReader(ctx, surahNumber: surahNumber, ayahNumber: ayahNumber),
+          onConfirmRemoveBookmark: (b) => _confirmRemoveBookmark(ctx, b),
         ),
       ),
     );
   }
-
-  Widget _buildTabContent(
-    BuildContext context,
-    QuranState state,
-    AppThemeColors appColors,
-  ) {
-    if (state.currentTab == QuranTab.surahs) {
-      if (state.filteredSurahs.isEmpty) {
-        return _emptyState('no_search_results'.tr(), appColors);
-      }
-      return ResponsiveCardGrid(
-        children: state.filteredSurahs
-            .map((s) => SurahCardItem(
-                surah: s, onTap: () => _openReader(context, surahNumber: s.number)))
-            .toList(),
-      );
-    }
-    if (state.currentTab == QuranTab.ajzaa) {
-      return ResponsiveCardGrid(
-        children: state.ajzaa
-            .map((j) => JuzCardItem(
-                juz: j,
-                onTap: () => _openReader(context,
-                    surahNumber: j.startSurahNumber, ayahNumber: j.startVerseNumber)))
-            .toList(),
-      );
-    }
-    if (state.bookmarks.isEmpty) {
-      return _emptyState('no_bookmarks_yet'.tr(), appColors);
-    }
-    return ResponsiveCardGrid(
-      children: state.bookmarks
-          .map((b) => BookmarkCardItem(
-              bookmark: b,
-              onTap: () => _openReader(context,
-                  surahNumber: b.surahNumber, ayahNumber: b.ayahNumber),
-              onDelete: () => _confirmRemoveBookmark(context, b)))
-          .toList(),
-    );
-  }
-
-  Widget _emptyState(String text, AppThemeColors appColors) => Padding(
-        padding: EdgeInsets.symmetric(vertical: 30.h),
-        child: Center(child: Text(text, style: TextStyle(color: appColors.textMuted))),
-      );
 }

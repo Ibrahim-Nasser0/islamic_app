@@ -4,10 +4,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 
-import '../../utils/extensions.dart';
-import '../../utils/haptics.dart';
+import '../../../utils/extensions.dart';
+import '../../../utils/haptics.dart';
 
-/// Compact icon button used inside [SanctuaryTopNavBar].
+/// Compact icon button used inside Desktop [SanctuaryTopNavBar].
 class TopNavActionIcon extends StatelessWidget {
   final IconData icon;
   final String tooltip;

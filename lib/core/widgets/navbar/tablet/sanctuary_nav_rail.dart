@@ -1,12 +1,12 @@
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../utils/extensions.dart';
-import '../../utils/haptics.dart';
-import '../islamic/octagonal_icon_frame.dart';
-import 'morphing_nav_bar_item.dart';
+import '../../../utils/extensions.dart';
+import '../../../utils/haptics.dart';
+import '../../islamic/octagonal_icon_frame.dart';
+import '../nav_item.dart';
 
-/// Adaptive Celestial Sanctuary NavigationRail for medium and expanded viewports.
+/// Tablet (600 – 1023 dp) Celestial Sanctuary side NavigationRail.
 class SanctuaryNavRail extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -80,17 +80,19 @@ class SanctuaryNavRail extends StatelessWidget {
             AppHaptics.selection();
             onTap(index);
           },
-          destinations: items.map((item) {
-            return NavigationRailDestination(
-              icon: Icon(item.icon),
-              selectedIcon: Icon(item.activeIcon ?? item.icon),
-              label: Text(
-                item.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            );
-          }).toList(),
+          destinations: items
+              .map(
+                (item) => NavigationRailDestination(
+                  icon: Icon(item.icon),
+                  selectedIcon: Icon(item.activeIcon ?? item.icon),
+                  label: Text(
+                    item.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              )
+              .toList(),
         ),
       ),
     );

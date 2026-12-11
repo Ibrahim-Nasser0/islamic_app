@@ -658,6 +658,7 @@
   "win_desktop_section": "إعدادات سطح المكتب (Windows)",
   "win_desktop_card_title": "الجزيرة التفاعلية وشريط التنقل",
   "win_nav_style_label": "موضع شريط التنقل",
+  "win_nav_auto": "تلقائي",
   "win_nav_top_bar": "شريط علوي",
   "win_nav_side_rail": "شريط جانبي",
   "win_island_mode_label": "وضع الجزيرة العلوية (Dynamic Island)",

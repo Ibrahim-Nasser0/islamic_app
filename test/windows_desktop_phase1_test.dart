@@ -9,8 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:islamic_app/core/services/windows/windows_desktop_cubit.dart';
 import 'package:islamic_app/core/theme/app_theme.dart';
-import 'package:islamic_app/core/widgets/navbar/morphing_nav_bar_item.dart';
-import 'package:islamic_app/core/widgets/navbar/sanctuary_top_nav_bar.dart';
+import 'package:islamic_app/core/widgets/navbar/desktop/sanctuary_top_nav_bar.dart';
+import 'package:islamic_app/core/widgets/navbar/nav_item.dart';
 import 'package:islamic_app/features/home/domain/entities/prayer_time_entry.dart';
 import 'package:islamic_app/features/notifications/data/datasources/windows_alarm_gateway.dart';
 import 'package:islamic_app/features/notifications/data/datasources/windows_alarm_runtime.dart';
@@ -126,7 +126,7 @@ void main() {
       );
       addTearDown(cubit.close);
 
-      expect(cubit.state.navStyle, WindowsNavStyle.topBar);
+      expect(cubit.state.navStyle, WindowsNavStyle.auto);
       expect(cubit.state.islandMode, WindowsIslandMode.alwaysCompact);
       expect(cubit.state.islandPosition, WindowsIslandPosition.topCenter);
 

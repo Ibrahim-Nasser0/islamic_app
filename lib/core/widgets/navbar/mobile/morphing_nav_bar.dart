@@ -1,16 +1,18 @@
 import 'dart:ui';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter/material.dart';
 
-import '../../utils/constants.dart';
-import '../../utils/extensions.dart';
-import '../../utils/haptics.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../../../utils/constants.dart';
+import '../../../utils/extensions.dart';
+import '../../../utils/haptics.dart';
+import '../nav_item.dart';
 import 'morphing_nav_bar_item.dart';
 
+export '../nav_item.dart';
 export 'morphing_nav_bar_item.dart';
 
-/// A floating luxury navigation bar with morphing capsule pill indicators,
-/// gesture scrubbing, and tactile haptic interactions for the Islamic App.
+/// Mobile (< 600 dp) floating bottom capsule navigation bar with gesture scrubbing.
 class MorphingNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -50,8 +52,7 @@ class MorphingNavBar extends StatelessWidget {
     final index = isRtl
         ? ((1.0 - ratio) * items.length).floor()
         : (ratio * items.length).floor();
-    final clampedIndex = index.clamp(0, items.length - 1);
-    _selectIndex(clampedIndex);
+    _selectIndex(index.clamp(0, items.length - 1));
   }
 
   @override
@@ -84,16 +85,15 @@ class MorphingNavBar extends StatelessWidget {
                   child: LayoutBuilder(
                     builder: (context, constraints) {
                       final totalWidth = constraints.maxWidth;
-
                       return GestureDetector(
                         behavior: HitTestBehavior.opaque,
-                        onHorizontalDragStart: (details) => _handleScrub(
-                          localPosition: details.localPosition,
+                        onHorizontalDragStart: (d) => _handleScrub(
+                          localPosition: d.localPosition,
                           totalWidth: totalWidth,
                           isRtl: isRtl,
                         ),
-                        onHorizontalDragUpdate: (details) => _handleScrub(
-                          localPosition: details.localPosition,
+                        onHorizontalDragUpdate: (d) => _handleScrub(
+                          localPosition: d.localPosition,
                           totalWidth: totalWidth,
                           isRtl: isRtl,
                         ),
@@ -113,13 +113,14 @@ class MorphingNavBar extends StatelessWidget {
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            children: List.generate(items.length, (i) {
-                              return MorphingNavBarItem(
+                            children: List.generate(
+                              items.length,
+                              (i) => MorphingNavBarItem(
                                 item: items[i],
                                 isSelected: i == currentIndex,
                                 onTap: () => _handleItemTap(i),
-                              );
-                            }),
+                              ),
+                            ),
                           ),
                         ),
                       );

@@ -1,23 +1,10 @@
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../utils/extensions.dart';
+import '../../../utils/extensions.dart';
+import '../nav_item.dart';
 
-/// Data class for a navigation tab item.
-class NavItem {
-  final IconData icon;
-  final IconData? activeIcon;
-  final String label;
-
-  const NavItem({
-    required this.icon,
-    this.activeIcon,
-    required this.label,
-  });
-}
-
-/// An individual interactive navigation item with morphing pill animation,
-/// tactile press feedback, and bidirectional (RTL/LTR) support.
+/// Individual interactive pill tab inside the Mobile [MorphingNavBar].
 class MorphingNavBarItem extends StatefulWidget {
   final NavItem item;
   final bool isSelected;
@@ -45,8 +32,6 @@ class _MorphingNavBarItemState extends State<MorphingNavBarItem> {
   Widget build(BuildContext context) {
     final appColors = context.appColors;
     final isNarrow = MediaQuery.sizeOf(context).width < 360;
-
-    final activePillBg = appColors.navActivePillBg;
     final activeColor = appColors.accentGold;
     final inactiveColor = appColors.textMuted;
 
@@ -70,7 +55,9 @@ class _MorphingNavBarItemState extends State<MorphingNavBarItem> {
             vertical: 8.h,
           ),
           decoration: BoxDecoration(
-            color: widget.isSelected ? activePillBg : Colors.transparent,
+            color: widget.isSelected
+                ? appColors.navActivePillBg
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(30.r),
             border: Border.all(
               color: widget.isSelected

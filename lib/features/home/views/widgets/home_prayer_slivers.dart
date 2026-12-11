@@ -3,19 +3,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 
-import '../../../../core/responsive/responsive_content_frame.dart';
+import '../../../../core/responsive/responsive.dart';
 import '../../../seasonal/views/widgets/home_seasonal_banner.dart';
 import '../../presentation/cubit/prayer_times_cubit.dart';
-import 'daily_hadith_highlight_card.dart';
-import 'home_daily_wird_card.dart';
-import 'home_hero_card_slot.dart';
+import 'desktop/home_desktop_prayer_layout.dart';
 import 'home_permission_banner.dart';
-import 'home_prayers_list_slot.dart';
-import 'home_quick_actions_bar.dart';
-import 'home_staggered_entry.dart';
-import 'home_timed_azkar_card.dart';
+import 'mobile/home_mobile_prayer_layout.dart';
+import 'tablet/home_tablet_prayer_layout.dart';
 
-/// Builds adaptive Slivers for [HomePrayerView]'s [CustomScrollView].
+/// Builds adaptive Slivers for [HomePrayerView] delegating to Mobile / Tablet / Desktop shells.
 class HomePrayerSlivers {
   const HomePrayerSlivers._();
 
@@ -43,77 +39,30 @@ class HomePrayerSlivers {
           ),
         ),
       ),
-      SliverLayoutBuilder(
-        builder: (context, sliverConstraints) {
-          final twoColumns = sliverConstraints.crossAxisExtent >= 720;
-          if (twoColumns) {
-            return SliverToBoxAdapter(
-              child: ResponsiveContentFrame(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 6,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          HomeStaggeredEntry(
-                            index: 0,
-                            child: KeyedSubtree(key: heroKey, child: const HomeHeroCardSlot()),
-                          ),
-                          Gap(20.h),
-                          const HomeStaggeredEntry(index: 1, child: HomePrayersListSlot()),
-                          Gap(20.h),
-                          const HomeStaggeredEntry(index: 5, child: DailyHadithHighlightCard()),
-                        ],
-                      ),
-                    ),
-                    Gap(20.w),
-                    Expanded(
-                      flex: 5,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const HomeStaggeredEntry(index: 2, child: HomeQuickActionsBar()),
-                          Gap(20.h),
-                          HomeStaggeredEntry(index: 3, child: HomeTimedAzkarCard(onOpenAllAzkar: onOpenAzkarTab)),
-                          Gap(20.h),
-                          const HomeStaggeredEntry(index: 4, child: HomeDailyWirdCard()),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
-
-          return SliverList(
-            delegate: SliverChildListDelegate.fixed([
-              ResponsiveContentFrame(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    HomeStaggeredEntry(
-                      index: 0,
-                      child: KeyedSubtree(key: heroKey, child: const HomeHeroCardSlot()),
-                    ),
-                    Gap(20.h),
-                    const HomeStaggeredEntry(index: 1, child: HomePrayersListSlot()),
-                    Gap(24.h),
-                    const HomeStaggeredEntry(index: 2, child: HomeQuickActionsBar()),
-                    Gap(24.h),
-                    HomeStaggeredEntry(index: 3, child: HomeTimedAzkarCard(onOpenAllAzkar: onOpenAzkarTab)),
-                    Gap(24.h),
-                    const HomeStaggeredEntry(index: 4, child: HomeDailyWirdCard()),
-                    Gap(24.h),
-                    const HomeStaggeredEntry(index: 5, child: DailyHadithHighlightCard()),
-                  ],
-                ),
-              ),
-            ]),
-          );
-        },
+      SliverToBoxAdapter(
+        child: AdaptiveLayoutBuilder.tiered(
+          mobile: AdaptiveTierSlot.all(
+            (_, _, spec) => HomeMobilePrayerLayout(
+              heroKey: heroKey,
+              spec: spec,
+              onOpenAzkarTab: onOpenAzkarTab,
+            ),
+          ),
+          tablet: AdaptiveTierSlot.all(
+            (_, _, spec) => HomeTabletPrayerLayout(
+              heroKey: heroKey,
+              spec: spec,
+              onOpenAzkarTab: onOpenAzkarTab,
+            ),
+          ),
+          desktop: AdaptiveTierSlot.all(
+            (_, _, spec) => HomeDesktopPrayerLayout(
+              heroKey: heroKey,
+              spec: spec,
+              onOpenAzkarTab: onOpenAzkarTab,
+            ),
+          ),
+        ),
       ),
       SliverGap(bottomClearance),
     ];

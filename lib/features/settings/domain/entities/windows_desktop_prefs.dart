@@ -2,6 +2,8 @@ import 'package:equatable/equatable.dart';
 
 /// Desktop navigation placement preference on Windows.
 enum WindowsNavStyle {
+  /// Automatically adapts by viewport width (<600 bottom, 600–1023 rail, >=1024 top bar).
+  auto('auto'),
   topBar('top_bar'),
   sideRail('side_rail');
 
@@ -9,7 +11,7 @@ enum WindowsNavStyle {
   const WindowsNavStyle(this.key);
 
   static WindowsNavStyle fromKey(String? raw) =>
-      values.firstWhere((e) => e.key == raw, orElse: () => topBar);
+      values.firstWhere((e) => e.key == raw, orElse: () => auto);
 }
 
 /// Display policy for the native Win32/Direct2D Dynamic Island overlay.
@@ -49,7 +51,7 @@ class WindowsDesktopPrefs extends Equatable {
   final double adhanVolume;
 
   const WindowsDesktopPrefs({
-    this.navStyle = WindowsNavStyle.topBar,
+    this.navStyle = WindowsNavStyle.auto,
     this.islandMode = WindowsIslandMode.alwaysCompact,
     this.islandPosition = WindowsIslandPosition.topCenter,
     this.hideIslandInFullscreen = true,
