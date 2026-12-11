@@ -33,15 +33,15 @@ class DesktopNavPillGroup extends StatelessWidget {
           width: 0.9,
         ),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             for (int i = 0; i < items.length; i++) ...[
               if (i > 0)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
                   child: RubElHizbMark(
                     size: 7,
                     color: appColors.accentGold.withValues(alpha: 0.42),

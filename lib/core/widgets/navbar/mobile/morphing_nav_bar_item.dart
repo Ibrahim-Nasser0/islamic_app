@@ -50,8 +50,8 @@ class _MorphingNavBarItemState extends State<MorphingNavBarItem> {
           curve: Curves.easeOutCubic,
           padding: EdgeInsetsDirectional.symmetric(
             horizontal: widget.isSelected
-                ? (isNarrow ? 10.w : 14.w)
-                : (isNarrow ? 7.w : 10.w),
+                ? (isNarrow ? 8.w : 11.w)
+                : (isNarrow ? 4.5.w : 6.5.w),
             vertical: 8.h,
           ),
           decoration: BoxDecoration(
@@ -97,18 +97,21 @@ class _MorphingNavBarItemState extends State<MorphingNavBarItem> {
                       ),
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
-                          maxWidth: isNarrow ? 78 : 110,
+                          maxWidth: isNarrow ? 68 : 94,
                         ),
-                        child: Text(
-                          widget.item.label,
-                          style: TextStyle(
-                            fontSize: isNarrow ? 11.5.sp : 12.5.sp,
-                            fontWeight: FontWeight.bold,
-                            color: activeColor,
-                            letterSpacing: 0.2,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            widget.item.label,
+                            style: TextStyle(
+                              fontSize: isNarrow ? 11.5.sp : 12.sp,
+                              fontWeight: FontWeight.bold,
+                              color: activeColor,
+                              letterSpacing: 0.2,
+                            ),
+                            maxLines: 1,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ),

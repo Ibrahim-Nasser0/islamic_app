@@ -65,7 +65,7 @@ class MorphingNavBar extends StatelessWidget {
     final hPadding = isWide
         ? ((screenWidth - 460) / 2)
             .clamp(AppConstants.spacingLG.w, screenWidth * 0.3)
-        : (isNarrow ? 12.w : AppConstants.spacingLG.w);
+        : (isNarrow ? 10.w : 14.w);
 
     return SafeArea(
       top: false,

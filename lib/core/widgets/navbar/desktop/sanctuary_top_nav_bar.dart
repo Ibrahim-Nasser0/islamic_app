@@ -37,7 +37,7 @@ class SanctuaryTopNavBar extends StatelessWidget implements PreferredSizeWidget 
     final appColors = context.appColors;
     final hasWinChrome = showWindowControls && Platform.isWindows;
     final width = MediaQuery.sizeOf(context).width;
-    final showTagline = width >= 1120;
+    final showTagline = width >= 1240;
     final hPad = width >= 1400 ? 28.0 : 18.0;
 
     final bar = DecoratedBox(
