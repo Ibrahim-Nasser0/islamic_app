@@ -681,5 +681,16 @@
   "win_preview_island_btn": "Preview Dynamic Island Now",
   "win_minimize": "Minimize",
   "win_maximize": "Maximize / Restore",
-  "win_close_to_tray": "Minimize to Tray"
+  "win_close_to_tray": "Minimize to Tray",
+  "win_island_azkar_title": "Show Azkar until completed",
+  "win_island_azkar_sub": "Keep current period Azkar visible in the Island until finished",
+  "win_island_spotlight_title": "Periodic Hadith & Daily Wird",
+  "win_island_spotlight_sub": "Alternate showing a Hadith and Daily Wird ayah on the Island",
+  "win_island_spotlight_interval": "Show every",
+  "win_interval_15m": "15m",
+  "win_interval_30m": "30m",
+  "win_interval_60m": "60m",
+  "win_interval_120m": "2h",
+  "win_island_mini_title": "Mini Rub el-Hizb badge (۞)",
+  "win_island_mini_sub": "Keep Island collapsed to a small emblem until tapped"
 }

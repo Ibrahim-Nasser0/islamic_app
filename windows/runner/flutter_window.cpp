@@ -123,7 +123,8 @@ void FlutterWindow::SetupIslandChannel() {
           island_window_->Configure(
               mode, pos, GetBoolArg(*args, "hideInFullscreen", true),
               GetBoolArg(*args, "isDark", true),
-              GetBoolArg(*args, "isRtl", true));
+              GetBoolArg(*args, "isRtl", true),
+              GetBoolArg(*args, "isMinimized", false));
         } else if (call.method_name() == "updateCompact" && args) {
           island_window_->UpdateCompact(
               noorak::Utf8ToWide(GetStringArg(*args, "prayerName")),
@@ -131,7 +132,13 @@ void FlutterWindow::SetupIslandChannel() {
               noorak::Utf8ToWide(GetStringArg(*args, "timeText")),
               static_cast<float>(GetDoubleArg(*args, "progress", 0.0)),
               noorak::Utf8ToWide(GetStringArg(*args, "openAppLabel")),
-              noorak::Utf8ToWide(GetStringArg(*args, "salawatLabel")));
+              noorak::Utf8ToWide(GetStringArg(*args, "salawatLabel")),
+              GetBoolArg(*args, "azkarActive", false),
+              noorak::Utf8ToWide(GetStringArg(*args, "azkarHeader")),
+              noorak::Utf8ToWide(GetStringArg(*args, "azkarText")),
+              noorak::Utf8ToWide(GetStringArg(*args, "compactAzkarSnippet")),
+              noorak::Utf8ToWide(GetStringArg(*args, "azkarActionLabel")),
+              static_cast<float>(GetDoubleArg(*args, "azkarProgress", 0.0)));
         } else if (call.method_name() == "showAlert" && args) {
           std::map<std::string, std::string> meta;
           for (const auto& kv : *args) {

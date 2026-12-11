@@ -36,13 +36,15 @@ class NoorakIslandRenderer {
                      float phase, ID2D1Brush* brush);
   void DrawButton(ID2D1RenderTarget* rt, const IslandButtonHitbox& btn,
                   bool hovered, bool is_dark, float scale,
-                  IDWriteTextFormat* fmt);
+                  IDWriteTextFormat* fmt, ID2D1Brush* gold_brush);
+  void ConfigureWrappingEllipsis(IDWriteTextFormat* fmt);
 
   Microsoft::WRL::ComPtr<ID2D1Factory> d2d_factory_;
   Microsoft::WRL::ComPtr<ID2D1DCRenderTarget> dc_target_;
   Microsoft::WRL::ComPtr<IDWriteFactory> dwrite_factory_;
   Microsoft::WRL::ComPtr<IDWriteTextFormat> title_format_;
   Microsoft::WRL::ComPtr<IDWriteTextFormat> subtitle_format_;
+  Microsoft::WRL::ComPtr<IDWriteTextFormat> body_wrap_format_;
   Microsoft::WRL::ComPtr<IDWriteTextFormat> button_format_;
   std::wstring font_family_ = L"Segoe UI";
   std::vector<std::wstring> loaded_font_paths_;

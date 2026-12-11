@@ -4,18 +4,24 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../../features/azkar/presentation/cubit/timed_azkar_cubit.dart';
+import '../../../features/hadith/presentation/cubit/daily_hadith_cubit.dart';
 import '../../../features/notifications/data/datasources/local_notifications_service.dart';
 import '../../../features/notifications/data/datasources/windows_alarm_runtime.dart';
 import '../../../features/notifications/data/datasources/windows_island_bridge.dart';
+import '../../../features/quran/presentation/cubit/daily_wird_cubit.dart';
 import '../../../features/worship_stats/domain/repositories/worship_stats_repository.dart';
 import '../../../features/worship_stats/presentation/cubit/daily_salawat_cubit.dart';
 import '../../../features/worship_stats/presentation/cubit/worship_checkin_cubit.dart';
 import 'windows_desktop_cubit.dart';
+import 'windows_island_content_provider.dart';
 import 'windows_shell_service.dart';
 
 /// Bootstraps Windows desktop window chrome, System Tray, Island bridge, and alarm callbacks.
 class WindowsAppBootstrap {
   const WindowsAppBootstrap._();
+
+  static StreamSubscription<dynamic>? _azkarSub;
 
   static Future<void> initializeBeforeRunApp(GetIt sl) async {
     if (!Platform.isWindows) return;
@@ -53,6 +59,37 @@ class WindowsAppBootstrap {
       onAdhanStarted: () => unawaited(shell.rebuildTrayMenu()),
       onTrayTooltipChanged: (tip) => unawaited(shell.updateTooltip(tip)),
       onOpenApp: () => unawaited(shell.showAndFocusWindow()),
+      azkarSnapshotProvider: ({required bool isAr}) =>
+          WindowsIslandContentProvider.buildAzkarSnapshot(sl, isAr: isAr),
+      spiritualCardProvider: ({required bool preferHadith, required bool isAr}) =>
+          WindowsIslandContentProvider.buildSpiritualCard(
+        sl,
+        preferHadith: preferHadith,
+        isAr: isAr,
+      ),
+      onDhikrCountStepAction: () async {
+        if (sl.isRegistered<TimedAzkarCubit>()) {
+          await sl<TimedAzkarCubit>().decrementActiveDhikr();
+        }
+      },
+      onWirdMarkDoneAction: () async {
+        if (sl.isRegistered<DailyWirdCubit>()) {
+          await sl<DailyWirdCubit>().markCompleted();
+        }
+      },
+      onHadithNextAction: () async {
+        if (sl.isRegistered<DailyHadithCubit>()) {
+          await sl<DailyHadithCubit>().shuffleHadith();
+        }
+      },
+      onToggleMiniAction: (minimized) async {
+        if (sl.isRegistered<WindowsDesktopCubit>()) {
+          await sl<WindowsDesktopCubit>().setIslandMinimized(
+            minimized,
+            pushConfig: false,
+          );
+        }
+      },
       onSalawatAction: () async {
         if (sl.isRegistered<DailySalawatCubit>()) {
           await sl<DailySalawatCubit>().increment();
@@ -67,6 +104,13 @@ class WindowsAppBootstrap {
         }
       },
     );
+
+    if (sl.isRegistered<TimedAzkarCubit>()) {
+      unawaited(_azkarSub?.cancel());
+      _azkarSub = sl<TimedAzkarCubit>().stream.listen((_) {
+        runtime.refreshCompactStatus();
+      });
+    }
 
     island.bindCallbacks(
       onAction: runtime.handleIslandAction,

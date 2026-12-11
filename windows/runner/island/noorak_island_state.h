@@ -11,7 +11,13 @@ namespace noorak {
 
 enum class IslandMode { kAlwaysCompact, kAlertsOnly, kOff };
 enum class IslandPosition { kTopCenter, kTopRight, kTopLeft };
-enum class IslandVisualState { kHidden, kCompact, kHoverPeek, kAlert };
+enum class IslandVisualState {
+  kHidden,
+  kMiniOrb,
+  kCompact,
+  kHoverPeek,
+  kAlert,
+};
 
 struct IslandButtonHitbox {
   D2D1_RECT_F rect;
@@ -19,6 +25,7 @@ struct IslandButtonHitbox {
   std::wstring label;
   bool is_primary = false;
   bool is_danger = false;
+  bool is_icon_only = false;
 };
 
 struct IslandModel {
@@ -27,8 +34,9 @@ struct IslandModel {
   bool hide_in_fullscreen = true;
   bool is_dark = true;
   bool is_rtl = true;
+  bool is_minimized = false;
 
-  // Compact & Hover Peek content
+  // Compact & Hover Peek content (Prayer fallback + continuous Azkar HUD)
   std::wstring prayer_name = L"\u0646\u064f\u0648\u0631\u064e\u0643";
   std::wstring countdown = L"--:--";
   std::wstring time_text = L"";
@@ -36,7 +44,15 @@ struct IslandModel {
   std::wstring open_app_label = L"\u0641\u062a\u062d \u0646\u064f\u0648\u0631\u064e\u0643";
   std::wstring salawat_label = L"+1 \ufdfa";
 
-  // Active Alert content
+  // Continuous incomplete Azkar HUD
+  bool azkar_active = false;
+  std::wstring azkar_header;
+  std::wstring azkar_text;
+  std::wstring compact_azkar_snippet;
+  std::wstring azkar_action_label;
+  float azkar_progress = 0.0f;
+
+  // Active Alert / Spotlight (Adhan, Pre-Adhan, Salawat, Hadith, Daily Wird)
   bool alert_active = false;
   std::string alert_type;
   std::wstring alert_title;

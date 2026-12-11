@@ -53,6 +53,24 @@ class WindowsDesktopCubit extends Cubit<WindowsDesktopPrefs> {
   Future<void> setHideInFullscreen(bool hide) =>
       _update(state.copyWith(hideIslandInFullscreen: hide), syncIsland: true);
 
+  Future<void> setIslandMinimized(bool minimized, {bool pushConfig = true}) =>
+      _update(state.copyWith(islandMinimized: minimized), syncIsland: pushConfig);
+
+  Future<void> setIslandShowAzkar(bool enabled) async {
+    await _update(state.copyWith(islandShowAzkar: enabled));
+    _runtime?.refreshCompactStatus();
+  }
+
+  Future<void> setIslandShowSpiritualSpotlight(bool enabled) async {
+    await _update(state.copyWith(islandShowSpiritualSpotlight: enabled));
+    _runtime?.resyncSpiritualSpotlight();
+  }
+
+  Future<void> setIslandSpotlightIntervalMinutes(int minutes) async {
+    await _update(state.copyWith(islandSpotlightIntervalMinutes: minutes));
+    _runtime?.resyncSpiritualSpotlight();
+  }
+
   Future<void> setMinimizeToTray(bool enabled) =>
       _update(state.copyWith(minimizeToTrayOnClose: enabled));
 
@@ -87,6 +105,11 @@ class WindowsDesktopCubit extends Cubit<WindowsDesktopPrefs> {
     if (state.islandMode == WindowsIslandMode.off) {
       await setIslandMode(WindowsIslandMode.alwaysCompact);
     }
+    if (state.islandMinimized) {
+      await setIslandMinimized(false);
+    }
+    // Prefer a live Hadith/Wird card; fall back to the Salawat preview when none is available.
+    if (await _runtime?.triggerSpiritualSpotlightNow() ?? false) return;
     await _island.showAlert(
       alertType: 'salawat',
       title: isAr ? 'صلِّ على محمد ﷺ' : 'Send blessings upon the Prophet ﷺ',

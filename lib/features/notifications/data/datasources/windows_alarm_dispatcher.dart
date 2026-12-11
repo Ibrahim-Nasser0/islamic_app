@@ -182,20 +182,12 @@ class WindowsAlarmDispatcher {
     final preOffset = (payload['prePrayerOffsetMinutes'] as num?)?.toInt() ?? 5;
     final preAt = at.subtract(Duration(minutes: preOffset));
     if (payload['preAlertEnabled'] == true && preAt.isAfter(now)) {
-      enqueue(preAt.difference(now), () => firePreAdhan(
-        prayerName: name, offsetMin: preOffset, isAr: isAr,
-        rawSound: entry['preRawSound']?.toString() ?? 'pre_adhan_chime',
-      ));
+      enqueue(preAt.difference(now), () => firePreAdhan(prayerName: name, offsetMin: preOffset, isAr: isAr, rawSound: entry['preRawSound']?.toString() ?? 'pre_adhan_chime'));
     }
     final postMs = (entry['postCheckinEpochMillis'] as num?)?.toInt() ?? 0;
     final postAt = postMs > 0 ? DateTime.fromMillisecondsSinceEpoch(postMs) : null;
     if (payload['postPrayerCheckinEnabled'] == true && postAt != null && postAt.isAfter(now)) {
-      enqueue(postAt.difference(now), () => firePostPrayerCheckin(
-        dateKey: dateKey, prayerKey: key, prayerName: name, isAr: isAr,
-        silent: payload['postPrayerSilent'] == true,
-        snoozeMin: (payload['postPrayerSnoozeMinutes'] as num?)?.toInt() ?? 15,
-        suppressedKeys: suppressedKeys,
-      ));
+      enqueue(postAt.difference(now), () => firePostPrayerCheckin(dateKey: dateKey, prayerKey: key, prayerName: name, isAr: isAr, silent: payload['postPrayerSilent'] == true, snoozeMin: (payload['postPrayerSnoozeMinutes'] as num?)?.toInt() ?? 15, suppressedKeys: suppressedKeys));
     }
   }
 }

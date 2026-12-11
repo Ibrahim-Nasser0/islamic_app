@@ -27,12 +27,18 @@ class NoorakIslandWindow {
   void Destroy();
 
   void Configure(IslandMode mode, IslandPosition position,
-                 bool hide_in_fullscreen, bool is_dark, bool is_rtl);
+                 bool hide_in_fullscreen, bool is_dark, bool is_rtl,
+                 bool is_minimized);
   void UpdateCompact(const std::wstring& prayer_name,
                      const std::wstring& countdown,
                      const std::wstring& time_text, float progress,
                      const std::wstring& open_app_label,
-                     const std::wstring& salawat_label);
+                     const std::wstring& salawat_label, bool azkar_active,
+                     const std::wstring& azkar_header,
+                     const std::wstring& azkar_text,
+                     const std::wstring& compact_azkar_snippet,
+                     const std::wstring& azkar_action_label,
+                     float azkar_progress);
   void ShowAlert(const std::string& alert_type, const std::wstring& title,
                  const std::wstring& subtitle, const std::string& primary_action,
                  const std::wstring& primary_label,
@@ -68,9 +74,9 @@ class NoorakIslandWindow {
   int hovered_button_ = -1;
 
   // Animated dimensions (DIPs)
-  float cur_w_ = 248.0f;
+  float cur_w_ = 268.0f;
   float cur_h_ = 58.0f;
-  float tgt_w_ = 248.0f;
+  float tgt_w_ = 268.0f;
   float tgt_h_ = 58.0f;
   float anim_phase_ = 0.0f;
 

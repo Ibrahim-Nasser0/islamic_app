@@ -9,6 +9,10 @@ class WindowsDesktopStore {
   static const _kIslandMode = 'win_island_mode';
   static const _kIslandPos = 'win_island_position';
   static const _kHideFullscreen = 'win_island_hide_fullscreen';
+  static const _kIslandMinimized = 'win_island_minimized';
+  static const _kIslandShowAzkar = 'win_island_show_azkar';
+  static const _kIslandShowSpotlight = 'win_island_show_spotlight';
+  static const _kIslandSpotlightInterval = 'win_island_spotlight_interval';
   static const _kLaunchStartup = 'win_launch_at_startup';
   static const _kMinToTray = 'win_minimize_to_tray';
   static const _kAdhanVolume = 'win_adhan_volume';
@@ -25,6 +29,12 @@ class WindowsDesktopStore {
         islandPosition:
             WindowsIslandPosition.fromKey(_prefs.getString(_kIslandPos)),
         hideIslandInFullscreen: _prefs.getBool(_kHideFullscreen) ?? true,
+        islandMinimized: _prefs.getBool(_kIslandMinimized) ?? false,
+        islandShowAzkar: _prefs.getBool(_kIslandShowAzkar) ?? true,
+        islandShowSpiritualSpotlight:
+            _prefs.getBool(_kIslandShowSpotlight) ?? true,
+        islandSpotlightIntervalMinutes:
+            (_prefs.getInt(_kIslandSpotlightInterval) ?? 30).clamp(5, 240),
         launchAtStartup: _prefs.getBool(_kLaunchStartup) ?? false,
         minimizeToTrayOnClose: _prefs.getBool(_kMinToTray) ?? true,
         adhanVolume: (_prefs.getDouble(_kAdhanVolume) ?? 0.85).clamp(0.1, 1.0),
@@ -42,6 +52,16 @@ class WindowsDesktopStore {
         _prefs.setString(_kIslandMode, value.islandMode.key),
         _prefs.setString(_kIslandPos, value.islandPosition.key),
         _prefs.setBool(_kHideFullscreen, value.hideIslandInFullscreen),
+        _prefs.setBool(_kIslandMinimized, value.islandMinimized),
+        _prefs.setBool(_kIslandShowAzkar, value.islandShowAzkar),
+        _prefs.setBool(
+          _kIslandShowSpotlight,
+          value.islandShowSpiritualSpotlight,
+        ),
+        _prefs.setInt(
+          _kIslandSpotlightInterval,
+          value.islandSpotlightIntervalMinutes.clamp(5, 240),
+        ),
         _prefs.setBool(_kLaunchStartup, value.launchAtStartup),
         _prefs.setBool(_kMinToTray, value.minimizeToTrayOnClose),
         _prefs.setDouble(_kAdhanVolume, value.adhanVolume.clamp(0.1, 1.0)),

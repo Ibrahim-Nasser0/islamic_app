@@ -5,18 +5,22 @@ import 'package:flutter/foundation.dart';
 import '../../../../core/database/daos/worship_stats_dao.dart';
 import '../../../home/domain/entities/prayer_time_entry.dart';
 import '../../../settings/data/datasources/windows_desktop_store.dart';
-import '../../domain/services/post_prayer_schedule_calculator.dart';
 import '../../domain/services/salawat_schedule_calculator.dart';
 import 'windows_alarm_dispatcher.dart';
 import 'windows_audio_player.dart';
 import 'windows_compact_hud_snapshot.dart';
+import 'windows_island_action_router.dart';
 import 'windows_island_bridge.dart';
+import 'windows_island_spiritual_helper.dart';
 
 /// In-process Windows timer runtime managing Prayer, Pre-Adhan, Check-In, Salawat, & Island HUD.
 class WindowsAlarmRuntime {
   final WindowsIslandBridge _island;
   final WindowsAlarmAudioPlayer _audio;
+  final WindowsDesktopStore? _desktopStore;
   late final WindowsAlarmDispatcher _dispatcher;
+  late final WindowsSpiritualSpotlightScheduler _spotlight;
+  final WindowsIslandActionRouter _actions = WindowsIslandActionRouter();
   final DateTime Function() _clock;
 
   final List<Timer> _prayerTimers = [];
@@ -27,11 +31,6 @@ class WindowsAlarmRuntime {
   Map<String, dynamic> _lastPrayerPayload = const {};
   Map<String, dynamic> _lastSalawatPayload = const {};
 
-  void Function(String tooltip)? _onTrayTooltipChanged;
-  Future<void> Function()? _onSalawatAction;
-  Future<void> Function(String dateKey, PrayerType type)? _onPrayerCheckinAction;
-  VoidCallback? _onOpenApp;
-
   WindowsAlarmRuntime({
     required WindowsIslandBridge island,
     WindowsAlarmAudioPlayer? audio,
@@ -40,17 +39,15 @@ class WindowsAlarmRuntime {
     DateTime Function()? clock,
   })  : _island = island,
         _audio = audio ?? AudioPlayersWindowsAlarmPlayer(),
+        _desktopStore = desktopStore,
         _clock = clock ?? DateTime.now {
-    _dispatcher = WindowsAlarmDispatcher(
-      island: _island,
-      audio: _audio,
-      desktopStore: desktopStore,
-      worshipStatsDao: worshipStatsDao,
-    );
+    _dispatcher = WindowsAlarmDispatcher(island: _island, audio: _audio, desktopStore: desktopStore, worshipStatsDao: worshipStatsDao);
+    _spotlight = WindowsSpiritualSpotlightScheduler(_island);
   }
 
   bool get isAudioPlaying => _audio.isPlaying;
   int get activePrayerTimerCount => _prayerTimers.length;
+  bool get _isAr => (_lastPrayerPayload['languageCode']?.toString() ?? 'ar') == 'ar';
 
   void configureCallbacks({
     WindowsToastInvoker? toastInvoker,
@@ -58,14 +55,26 @@ class WindowsAlarmRuntime {
     void Function(String tooltip)? onTrayTooltipChanged,
     Future<void> Function()? onSalawatAction,
     Future<void> Function(String dateKey, PrayerType type)? onPrayerCheckinAction,
+    AzkarSnapshotProvider? azkarSnapshotProvider,
+    SpiritualCardProvider? spiritualCardProvider,
+    Future<void> Function()? onDhikrCountStepAction,
+    Future<void> Function()? onWirdMarkDoneAction,
+    Future<void> Function()? onHadithNextAction,
+    Future<void> Function(bool minimized)? onToggleMiniAction,
     VoidCallback? onOpenApp,
   }) {
     _dispatcher.toastInvoker = toastInvoker;
     _dispatcher.onAdhanStarted = onAdhanStarted;
-    _onTrayTooltipChanged = onTrayTooltipChanged;
-    _onSalawatAction = onSalawatAction;
-    _onPrayerCheckinAction = onPrayerCheckinAction;
-    _onOpenApp = onOpenApp;
+    _actions.onTrayTooltipChanged = onTrayTooltipChanged;
+    _actions.onSalawatAction = onSalawatAction;
+    _actions.onPrayerCheckinAction = onPrayerCheckinAction;
+    _actions.azkarSnapshotProvider = azkarSnapshotProvider;
+    _spotlight.cardProvider = spiritualCardProvider;
+    _actions.onDhikrCountStepAction = onDhikrCountStepAction;
+    _actions.onWirdMarkDoneAction = onWirdMarkDoneAction;
+    _actions.onHadithNextAction = onHadithNextAction;
+    _actions.onToggleMiniAction = onToggleMiniAction;
+    _actions.onOpenApp = onOpenApp;
   }
 
   void setPostPrayerSuppressed(String dateKey, String prayerKey, bool suppressed) {
@@ -83,17 +92,12 @@ class WindowsAlarmRuntime {
 
     final now = _clock();
     for (final entry in _prayerEntries) {
-      _dispatcher.schedulePrayerEntry(
-        entry: entry,
-        payload: payload,
-        now: now,
-        suppressedKeys: _suppressedCheckins,
-        enqueue: _scheduleTimer,
-      );
+      _dispatcher.schedulePrayerEntry(entry: entry, payload: payload, now: now, suppressedKeys: _suppressedCheckins, enqueue: _scheduleTimer);
     }
     _ticker?.cancel();
     _ticker = Timer.periodic(const Duration(seconds: 30), (_) => refreshCompactStatus());
     refreshCompactStatus();
+    resyncSpiritualSpotlight();
   }
 
   Future<void> syncSalawatPayload(Map<String, dynamic> payload) async {
@@ -114,6 +118,18 @@ class WindowsAlarmRuntime {
     });
   }
 
+  void resyncSpiritualSpotlight() {
+    final prefs = _desktopStore?.load();
+    _spotlight.configureSchedule(
+      enabled: prefs?.islandShowSpiritualSpotlight ?? true,
+      intervalMinutes: prefs?.islandSpotlightIntervalMinutes ?? 30,
+      isArProvider: () => _isAr,
+    );
+  }
+
+  Future<bool> triggerSpiritualSpotlightNow({bool? forceHadith}) =>
+      _spotlight.triggerNow(isAr: _isAr, forceHadith: forceHadith);
+
   Future<void> previewAdhan(Map<String, dynamic> payload) {
     final isAr = (payload['languageCode']?.toString() ?? 'ar') == 'ar';
     return _dispatcher.fireAdhan(
@@ -124,34 +140,11 @@ class WindowsAlarmRuntime {
     );
   }
 
-  Future<void> handleIslandAction(String actionId, Map<String, dynamic> payload) async {
-    final dateKey = payload['dateKey']?.toString() ?? PostPrayerScheduleCalculator.formatDateKey(_clock());
-    final prayerKey = payload['prayerKey']?.toString() ?? '';
-    switch (actionId) {
-      case 'stop_adhan':
-        await stopAudio();
-      case 'open_app':
-        _onOpenApp?.call();
-        return;
-      case 'salawat_plus_one':
-        await _onSalawatAction?.call();
-      case 'post_prayer_done':
-        final type = PrayerType.values.where((p) => p.name == prayerKey).firstOrNull;
-        if (type != null) {
-          setPostPrayerSuppressed(dateKey, prayerKey, true);
-          await _onPrayerCheckinAction?.call(dateKey, type);
-        }
-      case 'post_prayer_snooze':
-        final snooze = int.tryParse(payload['snoozeMin']?.toString() ?? '15') ?? 15;
-        final name = payload['prayerName']?.toString() ?? prayerKey;
-        final isAr = (_lastPrayerPayload['languageCode']?.toString() ?? 'ar') == 'ar';
-        _scheduleTimer(Duration(minutes: snooze), () => _dispatcher.firePostPrayerCheckin(
-          dateKey: dateKey, prayerKey: prayerKey, prayerName: name,
-          isAr: isAr, silent: false, snoozeMin: snooze, suppressedKeys: _suppressedCheckins,
-        ));
-    }
-    await _island.dismissAlert();
-  }
+  Future<void> handleIslandAction(String actionId, Map<String, dynamic> payload) => _actions.handle(
+        actionId: actionId, payload: payload, now: _clock(), isAr: _isAr, island: _island, dispatcher: _dispatcher, spotlight: _spotlight,
+        suppressedCheckins: _suppressedCheckins, setSuppressed: setPostPrayerSuppressed,
+        scheduleTimer: _scheduleTimer, refreshCompact: refreshCompactStatus, stopAudio: stopAudio,
+      );
 
   Future<void> resyncAfterSystemWake() async {
     if (_lastPrayerPayload.isNotEmpty) await syncPrayerPayload(_lastPrayerPayload);
@@ -159,17 +152,16 @@ class WindowsAlarmRuntime {
   }
 
   void refreshCompactStatus() {
-    final snap = WindowsCompactHudSnapshot.compute(
-      entries: _prayerEntries,
-      now: _clock(),
-      isAr: (_lastPrayerPayload['languageCode']?.toString() ?? 'ar') == 'ar',
-    );
-    if (snap == null) return;
-    _onTrayTooltipChanged?.call(snap.tooltip);
+    final snap = WindowsCompactHudSnapshot.compute(entries: _prayerEntries, now: _clock(), isAr: _isAr);
+    final azkar = (_desktopStore?.load().islandShowAzkar ?? true) ? _actions.azkarSnapshotProvider?.call(isAr: _isAr) : null;
+    if (snap == null && azkar == null) return;
+    if (snap != null) _actions.onTrayTooltipChanged?.call(snap.tooltip);
     unawaited(_island.updateCompact(
-      prayerName: snap.prayerName, countdownText: snap.countdownText,
-      timeText: snap.timeText, progress: snap.progress,
-      openAppLabel: snap.openAppLabel, salawatLabel: snap.salawatLabel,
+      prayerName: snap?.prayerName ?? (_isAr ? 'نُورَك' : 'Noorak'),
+      countdownText: snap?.countdownText ?? '--:--', timeText: snap?.timeText ?? '', progress: snap?.progress ?? 0.0,
+      openAppLabel: snap?.openAppLabel ?? (_isAr ? 'فتح نُورَك' : 'Open Noorak'), salawatLabel: snap?.salawatLabel ?? '+1 ﷺ',
+      azkarActive: azkar != null, azkarHeader: azkar?.header ?? '', azkarText: azkar?.text ?? '',
+      compactAzkarSnippet: azkar?.compactSnippet ?? '', azkarActionLabel: azkar?.actionLabel ?? '', azkarProgress: azkar?.progress ?? 0.0,
     ));
   }
 
@@ -181,6 +173,7 @@ class WindowsAlarmRuntime {
     _cancelPrayerTimers();
     _salawatTimer?.cancel();
     _ticker?.cancel();
+    _spotlight.dispose();
     await _audio.dispose();
   }
 

@@ -12,6 +12,7 @@ import '../../../../../core/widgets/custom_button.dart';
 import '../../../../../core/widgets/custom_segmented_control.dart';
 import '../../../../../core/widgets/custom_switcher_tile.dart';
 import '../../../domain/entities/windows_desktop_prefs.dart';
+import 'settings_desktop_island_options.dart';
 
 /// Windows-only desktop settings card (Top Bar vs Side Rail, Dynamic Island, Tray, Audio).
 class SettingsDesktopCard extends StatelessWidget {
@@ -104,6 +105,8 @@ class SettingsDesktopCard extends StatelessWidget {
                   value: prefs.hideIslandInFullscreen,
                   onChanged: cubit.setHideInFullscreen,
                 ),
+                Gap(4.h),
+                SettingsDesktopIslandOptions(prefs: prefs, cubit: cubit),
               ],
               Gap(4.h),
               CustomSwitcherTile(

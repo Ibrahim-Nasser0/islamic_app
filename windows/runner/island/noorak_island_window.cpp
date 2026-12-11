@@ -34,7 +34,7 @@ bool NoorakIslandWindow::Create(HINSTANCE instance) {
 
   hwnd_ = ::CreateWindowExW(
       WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
-      kIslandWindowClass, L"Noorak Island", WS_POPUP, 0, 0, 260, 64, nullptr,
+      kIslandWindowClass, L"Noorak Island", WS_POPUP, 0, 0, 268, 58, nullptr,
       nullptr, instance_, this);
   if (!hwnd_) return false;
 
@@ -58,28 +58,37 @@ void NoorakIslandWindow::Destroy() {
 
 void NoorakIslandWindow::Configure(IslandMode mode, IslandPosition position,
                                    bool hide_in_fullscreen, bool is_dark,
-                                   bool is_rtl) {
+                                   bool is_rtl, bool is_minimized) {
   model_.mode = mode;
   model_.position = position;
   model_.hide_in_fullscreen = hide_in_fullscreen;
   model_.is_dark = is_dark;
   model_.is_rtl = is_rtl;
+  model_.is_minimized = is_minimized;
   RefreshTargetState();
   PaintLayered();
 }
 
-void NoorakIslandWindow::UpdateCompact(const std::wstring& prayer_name,
-                                       const std::wstring& countdown,
-                                       const std::wstring& time_text,
-                                       float progress,
-                                       const std::wstring& open_app_label,
-                                       const std::wstring& salawat_label) {
+void NoorakIslandWindow::UpdateCompact(
+    const std::wstring& prayer_name, const std::wstring& countdown,
+    const std::wstring& time_text, float progress,
+    const std::wstring& open_app_label, const std::wstring& salawat_label,
+    bool azkar_active, const std::wstring& azkar_header,
+    const std::wstring& azkar_text, const std::wstring& compact_azkar_snippet,
+    const std::wstring& azkar_action_label, float azkar_progress) {
   model_.prayer_name = prayer_name;
   model_.countdown = countdown;
   model_.time_text = time_text;
   model_.progress = progress;
   model_.open_app_label = open_app_label;
   model_.salawat_label = salawat_label;
+  model_.azkar_active = azkar_active;
+  model_.azkar_header = azkar_header;
+  model_.azkar_text = azkar_text;
+  model_.compact_azkar_snippet = compact_azkar_snippet;
+  model_.azkar_action_label = azkar_action_label;
+  model_.azkar_progress = azkar_progress;
+  RefreshTargetState();
   PaintLayered();
 }
 
@@ -131,23 +140,49 @@ void NoorakIslandWindow::RefreshTargetState() {
     return;
   }
 
-  if (model_.alert_active) {
+  // Adhan call expands even if previously minimized; regular alerts & HUD respect mini orb state.
+  if (model_.alert_active && (model_.alert_type == "adhan" || !model_.is_minimized)) {
     target_state_ = IslandVisualState::kAlert;
     bool has_buttons = !model_.primary_action.empty();
-    tgt_w_ = (model_.alert_type == "adhan") ? 436.0f : 420.0f;
-    tgt_h_ = has_buttons ? 132.0f : 98.0f;
+    bool is_spiritual = (model_.alert_type == "hadith" || model_.alert_type == "wird");
+    if (is_spiritual) {
+      tgt_w_ = 456.0f;
+      tgt_h_ = has_buttons ? 166.0f : 132.0f;
+    } else {
+      tgt_w_ = (model_.alert_type == "adhan") ? 436.0f : 420.0f;
+      tgt_h_ = has_buttons ? 132.0f : 98.0f;
+    }
+  } else if (model_.is_minimized) {
+    if (model_.mode == IslandMode::kAlertsOnly && !model_.alert_active) {
+      target_state_ = IslandVisualState::kHidden;
+      ::ShowWindow(hwnd_, SW_HIDE);
+      return;
+    }
+    target_state_ = IslandVisualState::kMiniOrb;
+    tgt_w_ = 60.0f;
+    tgt_h_ = 60.0f;
   } else if (model_.mode == IslandMode::kAlertsOnly) {
     target_state_ = IslandVisualState::kHidden;
     ::ShowWindow(hwnd_, SW_HIDE);
     return;
   } else if (mouse_inside_) {
     target_state_ = IslandVisualState::kHoverPeek;
-    tgt_w_ = 376.0f;
-    tgt_h_ = 104.0f;
+    if (model_.azkar_active && !model_.azkar_text.empty()) {
+      tgt_w_ = 438.0f;
+      tgt_h_ = 152.0f;
+    } else {
+      tgt_w_ = 396.0f;
+      tgt_h_ = 106.0f;
+    }
   } else {
     target_state_ = IslandVisualState::kCompact;
-    tgt_w_ = 250.0f;
-    tgt_h_ = 58.0f;
+    if (model_.azkar_active && !model_.compact_azkar_snippet.empty()) {
+      tgt_w_ = 356.0f;
+      tgt_h_ = 58.0f;
+    } else {
+      tgt_w_ = 276.0f;
+      tgt_h_ = 58.0f;
+    }
   }
 
   ::ShowWindow(hwnd_, SW_SHOWNOACTIVATE);
@@ -198,7 +233,7 @@ void NoorakIslandWindow::CheckFullscreenOcclusion() {
 void NoorakIslandWindow::PaintLayered() {
   if (!hwnd_ || target_state_ == IslandVisualState::kHidden) return;
   float dpi = GetDpiScale();
-  int px_w = (std::max)(80, static_cast<int>(std::round(cur_w_ * dpi)));
+  int px_w = (std::max)(48, static_cast<int>(std::round(cur_w_ * dpi)));
   int px_h = (std::max)(40, static_cast<int>(std::round(cur_h_ * dpi)));
   EnsurePixelBuffer(px_w, px_h);
   if (!mem_dc_) return;
@@ -237,7 +272,7 @@ void NoorakIslandWindow::EnsurePixelBuffer(int width, int height) {
   BITMAPINFO bmi = {};
   bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
   bmi.bmiHeader.biWidth = width;
-  bmi.bmiHeader.biHeight = -height;  // top-down
+  bmi.bmiHeader.biHeight = -height;
   bmi.bmiHeader.biPlanes = 1;
   bmi.bmiHeader.biBitCount = 32;
   bmi.bmiHeader.biCompression = BI_RGB;
@@ -341,6 +376,17 @@ LRESULT NoorakIslandWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp) {
       int hit = HitTestButton(GET_X_LPARAM(lp), GET_Y_LPARAM(lp));
       if (hit >= 0 && hit < static_cast<int>(buttons_.size())) {
         std::string action = buttons_[hit].action_id;
+        if (action == "toggle_mini_island") {
+          model_.is_minimized = !model_.is_minimized;
+          hovered_button_ = -1;
+          RefreshTargetState();
+          PaintLayered();
+          if (on_action_) {
+            on_action_(action,
+                       {{"minimized", model_.is_minimized ? "true" : "false"}});
+          }
+          return 0;
+        }
         auto meta = model_.meta;
         if (on_action_) on_action_(action, meta);
       } else if (!model_.alert_active && on_action_) {

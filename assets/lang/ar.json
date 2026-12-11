@@ -681,5 +681,16 @@
   "win_preview_island_btn": "معاينة الجزيرة التفاعلية الآن",
   "win_minimize": "تصغير",
   "win_maximize": "تكبير / استعادة",
-  "win_close_to_tray": "تصغير لشريط المهام"
+  "win_close_to_tray": "تصغير لشريط المهام",
+  "win_island_azkar_title": "عرض الأذكار لحين إتمامها",
+  "win_island_azkar_sub": "تظهر أذكار الفترة الحالية داخل الجزيرة تلقائياً حتى تنهيها",
+  "win_island_spotlight_title": "حديث ووِرد قرآني دوري",
+  "win_island_spotlight_sub": "إظهار حديث شريف وآية من وِردك اليومي بالتناوب على الجزيرة",
+  "win_island_spotlight_interval": "تكرار الظهور كل",
+  "win_interval_15m": "15 د",
+  "win_interval_30m": "30 د",
+  "win_interval_60m": "60 د",
+  "win_interval_120m": "120 د",
+  "win_island_mini_title": "التصغير لأيقونة نُورَك (۞)",
+  "win_island_mini_sub": "إبقاء الجزيرة مصغّرة في شكل نجمة صغيرة ويمكن تكبيرها بالنقر"
 }

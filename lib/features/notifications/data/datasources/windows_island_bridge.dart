@@ -59,6 +59,7 @@ class WindowsIslandBridge {
       'hideInFullscreen': prefs.hideIslandInFullscreen,
       'isDark': isDarkTheme,
       'isRtl': isRtl,
+      'isMinimized': prefs.islandMinimized,
     });
   }
 
@@ -69,6 +70,12 @@ class WindowsIslandBridge {
     required double progress,
     required String openAppLabel,
     required String salawatLabel,
+    bool azkarActive = false,
+    String azkarHeader = '',
+    String azkarText = '',
+    String compactAzkarSnippet = '',
+    String azkarActionLabel = '',
+    double azkarProgress = 0.0,
   }) async {
     await _invoke('updateCompact', {
       'prayerName': prayerName,
@@ -77,6 +84,12 @@ class WindowsIslandBridge {
       'progress': progress.clamp(0.0, 1.0),
       'openAppLabel': openAppLabel,
       'salawatLabel': salawatLabel,
+      'azkarActive': azkarActive,
+      'azkarHeader': azkarHeader,
+      'azkarText': azkarText,
+      'compactAzkarSnippet': compactAzkarSnippet,
+      'azkarActionLabel': azkarActionLabel,
+      'azkarProgress': azkarProgress.clamp(0.0, 1.0),
     });
   }
 

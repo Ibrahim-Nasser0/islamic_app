@@ -16,6 +16,7 @@ import 'package:islamic_app/features/notifications/data/datasources/windows_alar
 import 'package:islamic_app/features/notifications/data/datasources/windows_alarm_runtime.dart';
 import 'package:islamic_app/features/notifications/data/datasources/windows_audio_player.dart';
 import 'package:islamic_app/features/notifications/data/datasources/windows_island_bridge.dart';
+import 'package:islamic_app/features/notifications/data/datasources/windows_island_spiritual_helper.dart';
 import 'package:islamic_app/features/settings/data/datasources/windows_desktop_store.dart';
 import 'package:islamic_app/features/settings/domain/entities/windows_desktop_prefs.dart';
 import 'package:islamic_app/features/settings/presentation/views/widgets/settings_desktop_card.dart';
@@ -25,6 +26,7 @@ import 'helpers/home_layout_fakes.dart';
 class _RecordingIslandBridge extends WindowsIslandBridge {
   final List<String> calls = [];
   Map<String, dynamic>? lastAlert;
+  Map<String, dynamic>? lastCompact;
   WindowsDesktopPrefs? lastConfiguredPrefs;
 
   _RecordingIslandBridge() : super(windowsOverride: false);
@@ -47,8 +49,22 @@ class _RecordingIslandBridge extends WindowsIslandBridge {
     required double progress,
     required String openAppLabel,
     required String salawatLabel,
+    bool azkarActive = false,
+    String azkarHeader = '',
+    String azkarText = '',
+    String compactAzkarSnippet = '',
+    String azkarActionLabel = '',
+    double azkarProgress = 0.0,
   }) async {
-    calls.add('updateCompact:$prayerName:$countdownText');
+    calls.add('updateCompact:$prayerName:$countdownText:azkar=$azkarActive');
+    lastCompact = {
+      'prayerName': prayerName,
+      'countdown': countdownText,
+      'azkarActive': azkarActive,
+      'azkarText': azkarText,
+      'azkarActionLabel': azkarActionLabel,
+      'azkarProgress': azkarProgress,
+    };
   }
 
   @override
@@ -299,9 +315,104 @@ void main() {
       await tester.tap(find.text('win_nav_side_rail'.tr()));
       await tester.pumpAndSettle();
       expect(cubit.state.navStyle, WindowsNavStyle.sideRail);
+
+      await tester.tap(find.text('win_interval_60m'.tr()));
+      await tester.pumpAndSettle();
+      expect(cubit.state.islandSpotlightIntervalMinutes, 60);
     }
 
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
+  });
+
+  test('Island shows incomplete Azkar continuously, toggles mini orb, and alternates Hadith/Wird', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final store = WindowsDesktopStore(prefs);
+    final island = _RecordingIslandBridge();
+    final audio = _FakeWindowsAudioPlayer();
+    final now = DateTime(2026, 12, 11, 10, 0);
+
+    int remaining = 2;
+    bool miniSaved = false;
+    bool wirdMarked = false;
+
+    final runtime = WindowsAlarmRuntime(
+      island: island,
+      audio: audio,
+      desktopStore: store,
+      clock: () => now,
+    );
+    addTearDown(runtime.dispose);
+
+    runtime.configureCallbacks(
+      azkarSnapshotProvider: ({required bool isAr}) => remaining > 0
+          ? IslandAzkarSnapshot(
+              header: 'أذكار الصباح • 1/2',
+              text: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ',
+              compactSnippet: 'أذكار الصباح: أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ',
+              actionLabel: '✓ تسبيح ($remaining)',
+              progress: 0.0,
+            )
+          : null,
+      onDhikrCountStepAction: () async => remaining--,
+      onToggleMiniAction: (min) async => miniSaved = min,
+      onWirdMarkDoneAction: () async => wirdMarked = true,
+      spiritualCardProvider: ({required bool preferHadith, required bool isAr}) async =>
+          preferHadith
+              ? const IslandSpiritualCard(
+                  alertType: 'hadith',
+                  title: 'حديث شريف',
+                  subtitle: 'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ',
+                  primaryAction: 'hadith_next',
+                  primaryLabel: 'حديث آخر',
+                  secondaryAction: 'open_app',
+                  secondaryLabel: 'فتح نُورَك',
+                )
+              : const IslandSpiritualCard(
+                  alertType: 'wird',
+                  title: 'الوِرد القرآني • سورة الفاتحة (1)',
+                  subtitle: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴿١﴾',
+                  primaryAction: 'wird_mark_done',
+                  primaryLabel: 'تمت القراءة ✓',
+                  secondaryAction: 'dismiss_spotlight',
+                  secondaryLabel: 'إخفاء',
+                ),
+    );
+
+    await runtime.syncPrayerPayload({
+      'languageCode': 'ar',
+      'entries': [
+        {
+          'key': 'dhuhr',
+          'nameAr': 'الظهر',
+          'nameEn': 'Dhuhr',
+          'epochMillis': now.add(const Duration(hours: 2)).millisecondsSinceEpoch,
+        },
+      ],
+    });
+
+    expect(island.lastCompact?['azkarActive'], isTrue);
+    expect(island.lastCompact?['azkarActionLabel'], '✓ تسبيح (2)');
+
+    await runtime.handleIslandAction('dhikr_count_step', {});
+    expect(remaining, 1);
+    expect(island.lastCompact?['azkarActive'], isTrue);
+
+    await runtime.handleIslandAction('dhikr_count_step', {});
+    expect(remaining, 0);
+    expect(island.lastCompact?['azkarActive'], isFalse);
+
+    await runtime.handleIslandAction('toggle_mini_island', {'minimized': 'true'});
+    expect(miniSaved, isTrue);
+
+    await runtime.triggerSpiritualSpotlightNow();
+    expect(island.lastAlert?['type'], 'hadith');
+
+    await runtime.triggerSpiritualSpotlightNow();
+    expect(island.lastAlert?['type'], 'wird');
+
+    await runtime.handleIslandAction('wird_mark_done', {});
+    expect(wirdMarked, isTrue);
   });
 }
