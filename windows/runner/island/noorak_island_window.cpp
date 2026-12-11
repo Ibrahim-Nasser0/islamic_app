@@ -84,10 +84,11 @@ void NoorakIslandWindow::UpdateCompact(
   model_.salawat_label = salawat_label;
   model_.azkar_active = azkar_active;
   model_.azkar_header = azkar_header;
-  model_.azkar_text = azkar_text;
   model_.compact_azkar_snippet = compact_azkar_snippet;
   model_.azkar_action_label = azkar_action_label;
   model_.azkar_progress = azkar_progress;
+  if (model_.azkar_text != azkar_text && !model_.alert_active) model_.body_page = 0;
+  model_.azkar_text = azkar_text;
   RefreshTargetState();
   PaintLayered();
 }
@@ -108,6 +109,8 @@ void NoorakIslandWindow::ShowAlert(
   model_.secondary_action = secondary_action;
   model_.secondary_label = secondary_label;
   model_.meta = meta;
+  model_.body_page = 0;
+  auto_dismiss_ms_ = auto_dismiss_ms;
 
   if (hwnd_) {
     ::KillTimer(hwnd_, kTimerAutoDismiss);
@@ -122,6 +125,7 @@ void NoorakIslandWindow::ShowAlert(
 
 void NoorakIslandWindow::DismissAlert() {
   model_.alert_active = false;
+  model_.body_page = 0;
   if (hwnd_) ::KillTimer(hwnd_, kTimerAutoDismiss);
   RefreshTargetState();
   PaintLayered();
@@ -146,8 +150,8 @@ void NoorakIslandWindow::RefreshTargetState() {
     bool has_buttons = !model_.primary_action.empty();
     bool is_spiritual = (model_.alert_type == "hadith" || model_.alert_type == "wird");
     if (is_spiritual) {
-      tgt_w_ = 456.0f;
-      tgt_h_ = has_buttons ? 166.0f : 132.0f;
+      tgt_w_ = 472.0f;
+      tgt_h_ = has_buttons ? 190.0f : 160.0f;
     } else {
       tgt_w_ = (model_.alert_type == "adhan") ? 436.0f : 420.0f;
       tgt_h_ = has_buttons ? 132.0f : 98.0f;
@@ -168,8 +172,8 @@ void NoorakIslandWindow::RefreshTargetState() {
   } else if (mouse_inside_) {
     target_state_ = IslandVisualState::kHoverPeek;
     if (model_.azkar_active && !model_.azkar_text.empty()) {
-      tgt_w_ = 438.0f;
-      tgt_h_ = 152.0f;
+      tgt_w_ = 452.0f;
+      tgt_h_ = 186.0f;
     } else {
       tgt_w_ = 396.0f;
       tgt_h_ = 106.0f;
@@ -346,7 +350,8 @@ LRESULT NoorakIslandWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp) {
       return MA_NOACTIVATE;
     case WM_TIMER:
       if (wp == kTimerAnim) TickAnimation();
-      if (wp == kTimerAutoDismiss) DismissAlert();
+      // Never yank content away while the user is reading / hovering it.
+      if (wp == kTimerAutoDismiss && !mouse_inside_) DismissAlert();
       if (wp == kTimerFullscreen) CheckFullscreenOcclusion();
       return 0;
     case WM_MOUSEMOVE: {
@@ -376,6 +381,17 @@ LRESULT NoorakIslandWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp) {
       int hit = HitTestButton(GET_X_LPARAM(lp), GET_Y_LPARAM(lp));
       if (hit >= 0 && hit < static_cast<int>(buttons_.size())) {
         std::string action = buttons_[hit].action_id;
+        if (action == "page_prev" || action == "page_next") {
+          if (buttons_[hit].is_disabled) return 0;
+          const int count = renderer_.last_page_count();
+          int page = model_.body_page + (action == "page_next" ? 1 : -1);
+          model_.body_page = (std::max)(0, (std::min)(page, count - 1));
+          if (model_.alert_active && auto_dismiss_ms_ > 0) {
+            ::SetTimer(hwnd_, kTimerAutoDismiss, static_cast<UINT>(auto_dismiss_ms_), nullptr);
+          }
+          PaintLayered();
+          return 0;
+        }
         if (action == "toggle_mini_island") {
           model_.is_minimized = !model_.is_minimized;
           hovered_button_ = -1;

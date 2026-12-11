@@ -26,7 +26,12 @@ struct IslandButtonHitbox {
   bool is_primary = false;
   bool is_danger = false;
   bool is_icon_only = false;
+  // Icon glyph for icon-only buttons: 0 = Rub el-Hizb, 1 = chevron left, 2 = chevron right.
+  int icon_kind = 0;
+  bool is_disabled = false;
 };
+
+enum IslandIconKind { kIconRub = 0, kIconChevronLeft = 1, kIconChevronRight = 2 };
 
 struct IslandModel {
   IslandMode mode = IslandMode::kAlwaysCompact;
@@ -51,6 +56,9 @@ struct IslandModel {
   std::wstring compact_azkar_snippet;
   std::wstring azkar_action_label;
   float azkar_progress = 0.0f;
+
+  // Current page of long wrapped body text (Azkar / Hadith / Daily Wird).
+  int body_page = 0;
 
   // Active Alert / Spotlight (Adhan, Pre-Adhan, Salawat, Hadith, Daily Wird)
   bool alert_active = false;

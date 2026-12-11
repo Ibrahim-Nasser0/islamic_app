@@ -28,7 +28,22 @@ class NoorakIslandRenderer {
               const IslandModel& model, int hovered_button_index,
               std::vector<IslandButtonHitbox>* out_buttons);
 
+  /// Number of pages produced by the most recent paged body render (>= 1).
+  int last_page_count() const { return last_page_count_; }
+
  private:
+  // Paging helpers (noorak_island_paging.cpp)
+  void DrawPagedBody(const std::wstring& text, const D2D1_RECT_F& rc, int page,
+                     ID2D1Brush* brush);
+  void AddPagerButtons(const D2D1_RECT_F& rc, bool is_rtl, int page,
+                       std::vector<IslandButtonHitbox>* out_buttons);
+  void DrawPagerIndicator(const D2D1_RECT_F& rc, bool is_rtl, int page,
+                          ID2D1Brush* active_brush);
+  void DrawChevron(ID2D1RenderTarget* rt, float cx, float cy, bool points_left,
+                   ID2D1Brush* brush);
+  void DrawHeaderDivider(float left, float right, float y);
+  void DrawTopSheen(float left, float right, float y);
+
   void LoadBundledCairoFont();
   void DrawRubElHizb(ID2D1RenderTarget* rt, float cx, float cy, float radius,
                      ID2D1Brush* brush);
@@ -46,6 +61,8 @@ class NoorakIslandRenderer {
   Microsoft::WRL::ComPtr<IDWriteTextFormat> subtitle_format_;
   Microsoft::WRL::ComPtr<IDWriteTextFormat> body_wrap_format_;
   Microsoft::WRL::ComPtr<IDWriteTextFormat> button_format_;
+  Microsoft::WRL::ComPtr<ID2D1StrokeStyle> round_stroke_;
+  int last_page_count_ = 1;
   std::wstring font_family_ = L"Segoe UI";
   std::vector<std::wstring> loaded_font_paths_;
 };

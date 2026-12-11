@@ -55,7 +55,7 @@ bool NoorakIslandRenderer::Initialize() {
       subtitle_format_.GetAddressOf());
   dwrite_factory_->CreateTextFormat(
       font_family_.c_str(), nullptr, DWRITE_FONT_WEIGHT_SEMI_BOLD,
-      DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, 12.2f, L"ar-EG",
+      DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, 13.0f, L"ar-EG",
       body_wrap_format_.GetAddressOf());
   dwrite_factory_->CreateTextFormat(
       font_family_.c_str(), nullptr, DWRITE_FONT_WEIGHT_BOLD,
@@ -73,8 +73,14 @@ bool NoorakIslandRenderer::Initialize() {
   if (body_wrap_format_) {
     body_wrap_format_->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
     body_wrap_format_->SetWordWrapping(DWRITE_WORD_WRAPPING_WRAP);
-    ConfigureWrappingEllipsis(body_wrap_format_.Get());
+    // Generous uniform leading for comfortable Arabic reading (diacritics never clip).
+    body_wrap_format_->SetLineSpacing(DWRITE_LINE_SPACING_METHOD_UNIFORM, 23.0f, 17.0f);
   }
+  D2D1_STROKE_STYLE_PROPERTIES stroke_props = D2D1::StrokeStyleProperties(
+      D2D1_CAP_STYLE_ROUND, D2D1_CAP_STYLE_ROUND, D2D1_CAP_STYLE_ROUND,
+      D2D1_LINE_JOIN_ROUND);
+  d2d_factory_->CreateStrokeStyle(stroke_props, nullptr, 0,
+                                  round_stroke_.GetAddressOf());
   if (button_format_) {
     button_format_->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
   }
@@ -189,6 +195,9 @@ void NoorakIslandRenderer::Render(
       Argb(model.is_dark ? 0xB8C7C0 : 0x4C625B, 1.0f), &text_muted);
 
   dc_target_->DrawRoundedRectangle(card_rr, border_brush.Get(), 1.05f);
+  if (visual_state != IslandVisualState::kMiniOrb) {
+    DrawTopSheen(pad + radius, pad + card_w - radius, pad + 1.2f);
+  }
 
   const auto align = model.is_rtl ? DWRITE_TEXT_ALIGNMENT_TRAILING
                                   : DWRITE_TEXT_ALIGNMENT_LEADING;
@@ -202,8 +211,28 @@ void NoorakIslandRenderer::Render(
     }
   }
 
-  const float inner_l = pad + 12.0f;
-  const float inner_r = pad + card_w - 12.0f;
+  const float inner_l = pad + 14.0f;
+  const float inner_r = pad + card_w - 14.0f;
+  bool has_pager = false;
+  D2D1_RECT_F pager_rc = D2D1::RectF(0, 0, 0, 0);
+
+  // Footer: optional pager on the far side + action buttons filling the rest.
+  auto layout_footer = [&](float btn_y, float btn_h, float* act_l, float* act_r) {
+    *act_l = inner_l;
+    *act_r = inner_r;
+    if (last_page_count_ <= 1) return;
+    const float pager_w = 96.0f;
+    pager_rc = model.is_rtl ? D2D1::RectF(inner_l, btn_y, inner_l + pager_w, btn_y + btn_h)
+                            : D2D1::RectF(inner_r - pager_w, btn_y, inner_r, btn_y + btn_h);
+    has_pager = true;
+    AddPagerButtons(pager_rc, model.is_rtl, model.body_page, out_buttons);
+    if (model.is_rtl) {
+      *act_l = inner_l + pager_w + 10.0f;
+    } else {
+      *act_r = inner_r - pager_w - 10.0f;
+    }
+  };
+  last_page_count_ = 1;
 
   // Compact Rub el-Hizb mini star badge state
   if (visual_state == IslandVisualState::kMiniOrb) {
@@ -254,13 +283,12 @@ void NoorakIslandRenderer::Render(
               : D2D1::RectF(inner_l + 22.0f, pad + 7.0f, inner_r - 30.0f, pad + 33.0f);
       dc_target_->DrawTextW(head.c_str(), static_cast<UINT32>(head.size()),
                             title_format_.Get(), head_rc, gold_brush.Get());
-
-      D2D1_RECT_F body_rc = D2D1::RectF(inner_l, pad + 35.0f, inner_r, pad + 92.0f);
-      dc_target_->DrawTextW(model.azkar_text.c_str(),
-                            static_cast<UINT32>(model.azkar_text.size()),
-                            body_wrap_format_.Get(), body_rc, text_primary.Get());
+      DrawHeaderDivider(inner_l, inner_r, pad + 38.0f);
 
       float bar_y = pad + card_h - 44.0f;
+      D2D1_RECT_F body_rc = D2D1::RectF(inner_l, pad + 45.0f, inner_r, bar_y - 6.0f);
+      DrawPagedBody(model.azkar_text, body_rc, model.body_page, text_primary.Get());
+
       Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> track_brush;
       dc_target_->CreateSolidColorBrush(Argb(0xD8B467, 0.22f), &track_brush);
       dc_target_->FillRoundedRectangle(
@@ -275,12 +303,14 @@ void NoorakIslandRenderer::Render(
                                        gold_brush.Get());
 
       float btn_y = pad + card_h - 33.0f;
-      float half = (inner_r - inner_l - 8.0f) * 0.5f;
+      float act_l = inner_l, act_r = inner_r;
+      layout_footer(btn_y, 25.0f, &act_l, &act_r);
+      float half = (act_r - act_l - 8.0f) * 0.5f;
       out_buttons->push_back(
-          {D2D1::RectF(inner_l, btn_y, inner_l + half, btn_y + 25.0f),
+          {D2D1::RectF(act_l, btn_y, act_l + half, btn_y + 25.0f),
            "open_app", model.open_app_label, false, false, false});
       out_buttons->push_back(
-          {D2D1::RectF(inner_l + half + 8.0f, btn_y, inner_r, btn_y + 25.0f),
+          {D2D1::RectF(act_l + half + 8.0f, btn_y, act_r, btn_y + 25.0f),
            "dhikr_count_step", model.azkar_action_label, true, false, false});
     } else {
       std::wstring head = model.prayer_name + L"  \u2022  " + model.countdown;
@@ -326,6 +356,7 @@ void NoorakIslandRenderer::Render(
       add_mini_toggle(pad + 22.0f);
     }
 
+    bool is_spiritual = (model.alert_type == "hadith" || model.alert_type == "wird");
     float title_end_pad = (model.alert_type == "adhan") ? 0.0f : 30.0f;
     D2D1_RECT_F title_rc =
         model.is_rtl
@@ -333,36 +364,39 @@ void NoorakIslandRenderer::Render(
             : D2D1::RectF(inner_l + 28.0f, pad + 8.0f, inner_r - title_end_pad, pad + 32.0f);
     dc_target_->DrawTextW(model.alert_title.c_str(),
                           static_cast<UINT32>(model.alert_title.size()),
-                          title_format_.Get(), title_rc, text_primary.Get());
+                          title_format_.Get(), title_rc,
+                          is_spiritual ? gold_brush.Get() : text_primary.Get());
 
-    bool is_spiritual = (model.alert_type == "hadith" || model.alert_type == "wird");
     float btn_y = pad + card_h - 36.0f;
-    float sub_bottom = is_spiritual ? (btn_y - 8.0f) : (pad + 56.0f);
-    D2D1_RECT_F sub_rc =
-        is_spiritual
-            ? D2D1::RectF(inner_l, pad + 34.0f, inner_r, sub_bottom)
-            : (model.is_rtl ? D2D1::RectF(inner_l, pad + 32.0f, inner_r - 28.0f, sub_bottom)
-                            : D2D1::RectF(inner_l + 28.0f, pad + 32.0f, inner_r, sub_bottom));
-    dc_target_->DrawTextW(
-        model.alert_subtitle.c_str(),
-        static_cast<UINT32>(model.alert_subtitle.size()),
-        is_spiritual ? body_wrap_format_.Get() : subtitle_format_.Get(), sub_rc,
-        is_spiritual ? text_primary.Get() : text_muted.Get());
+    if (is_spiritual) {
+      DrawHeaderDivider(inner_l, inner_r, pad + 39.0f);
+      D2D1_RECT_F body_rc = D2D1::RectF(inner_l, pad + 46.0f, inner_r, btn_y - 8.0f);
+      DrawPagedBody(model.alert_subtitle, body_rc, model.body_page, text_primary.Get());
+    } else {
+      D2D1_RECT_F sub_rc =
+          model.is_rtl ? D2D1::RectF(inner_l, pad + 32.0f, inner_r - 28.0f, pad + 56.0f)
+                       : D2D1::RectF(inner_l + 28.0f, pad + 32.0f, inner_r, pad + 56.0f);
+      dc_target_->DrawTextW(model.alert_subtitle.c_str(),
+                            static_cast<UINT32>(model.alert_subtitle.size()),
+                            subtitle_format_.Get(), sub_rc, text_muted.Get());
+    }
 
+    float act_l = inner_l, act_r = inner_r;
+    layout_footer(btn_y, 26.0f, &act_l, &act_r);
     bool has_primary = !model.primary_action.empty() && !model.primary_label.empty();
     bool has_secondary = !model.secondary_action.empty() && !model.secondary_label.empty();
     if (has_primary && has_secondary) {
-      float half = (inner_r - inner_l - 10.0f) * 0.5f;
+      float half = (act_r - act_l - 10.0f) * 0.5f;
       bool primary_danger = (model.primary_action == "stop_adhan");
       out_buttons->push_back(
-          {D2D1::RectF(inner_l, btn_y, inner_l + half, btn_y + 26.0f),
+          {D2D1::RectF(act_l, btn_y, act_l + half, btn_y + 26.0f),
            model.secondary_action, model.secondary_label, false, false, false});
       out_buttons->push_back(
-          {D2D1::RectF(inner_l + half + 10.0f, btn_y, inner_r, btn_y + 26.0f),
+          {D2D1::RectF(act_l + half + 10.0f, btn_y, act_r, btn_y + 26.0f),
            model.primary_action, model.primary_label, true, primary_danger, false});
     } else if (has_primary) {
       out_buttons->push_back(
-          {D2D1::RectF(inner_l, btn_y, inner_r, btn_y + 26.0f),
+          {D2D1::RectF(act_l, btn_y, act_r, btn_y + 26.0f),
            model.primary_action, model.primary_label, true,
            model.primary_action == "stop_adhan", false});
     }
@@ -372,6 +406,9 @@ void NoorakIslandRenderer::Render(
     DrawButton(dc_target_.Get(), (*out_buttons)[i],
                static_cast<int>(i) == hovered_button_index, model.is_dark,
                dpi_scale, button_format_.Get(), gold_brush.Get());
+  }
+  if (has_pager) {
+    DrawPagerIndicator(pager_rc, model.is_rtl, model.body_page, gold_brush.Get());
   }
 
   dc_target_->EndDraw();
@@ -408,19 +445,27 @@ void NoorakIslandRenderer::DrawButton(ID2D1RenderTarget* rt,
                                       IDWriteTextFormat* fmt,
                                       ID2D1Brush* gold_brush) {
   if (btn.is_icon_only) {
+    hovered = hovered && !btn.is_disabled;
+    const float dim = btn.is_disabled ? 0.35f : 1.0f;
     float cx = (btn.rect.left + btn.rect.right) * 0.5f;
     float cy = (btn.rect.top + btn.rect.bottom) * 0.5f;
     float rx = (btn.rect.right - btn.rect.left) * 0.5f;
     Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> circle_bg;
     Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> circle_border;
     rt->CreateSolidColorBrush(
-        Argb(is_dark ? 0x16382F : 0xE6E0CF, hovered ? 0.95f : 0.72f), &circle_bg);
-    rt->CreateSolidColorBrush(Argb(0xD8B467, hovered ? 0.90f : 0.42f),
+        Argb(is_dark ? 0x16382F : 0xE6E0CF, (hovered ? 0.95f : 0.72f) * dim), &circle_bg);
+    rt->CreateSolidColorBrush(Argb(0xD8B467, (hovered ? 0.90f : 0.42f) * dim),
                               &circle_border);
     D2D1_ELLIPSE el = D2D1::Ellipse(D2D1::Point2F(cx, cy), rx, rx);
     rt->FillEllipse(el, circle_bg.Get());
     rt->DrawEllipse(el, circle_border.Get(), hovered ? 1.1f : 0.8f);
-    DrawRubElHizb(rt, cx, cy, 4.4f, gold_brush);
+    if (btn.icon_kind == kIconRub) {
+      DrawRubElHizb(rt, cx, cy, 4.4f, gold_brush);
+    } else {
+      Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> glyph;
+      rt->CreateSolidColorBrush(Argb(is_dark ? 0xD8B467 : 0xB8913E, dim), &glyph);
+      DrawChevron(rt, cx, cy, btn.icon_kind == kIconChevronLeft, glyph.Get());
+    }
     return;
   }
 

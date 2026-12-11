@@ -9,6 +9,7 @@ project(runner LANGUAGES CXX)
 add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
   "island/noorak_island_renderer.cpp"
+  "island/noorak_island_paging.cpp"
   "island/noorak_island_window.cpp"
   "main.cpp"
   "utils.cpp"

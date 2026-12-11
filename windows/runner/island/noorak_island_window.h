@@ -72,6 +72,7 @@ class NoorakIslandWindow {
   bool mouse_tracked_ = false;
   bool occluded_by_fullscreen_ = false;
   int hovered_button_ = -1;
+  int auto_dismiss_ms_ = 0;
 
   // Animated dimensions (DIPs)
   float cur_w_ = 268.0f;
