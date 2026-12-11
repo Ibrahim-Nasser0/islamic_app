@@ -43,6 +43,8 @@ class NoorakIslandRenderer {
                    ID2D1Brush* brush);
   void DrawHeaderDivider(float left, float right, float y);
   void DrawTopSheen(float left, float right, float y);
+  void DrawReadingWell(const D2D1_RECT_F& rc, bool is_dark);
+  void DrawPagerTrack(const D2D1_RECT_F& rc, bool is_dark);
 
   void LoadBundledCairoFont();
   void DrawRubElHizb(ID2D1RenderTarget* rt, float cx, float cy, float radius,

@@ -150,8 +150,8 @@ void NoorakIslandWindow::RefreshTargetState() {
     bool has_buttons = !model_.primary_action.empty();
     bool is_spiritual = (model_.alert_type == "hadith" || model_.alert_type == "wird");
     if (is_spiritual) {
-      tgt_w_ = 472.0f;
-      tgt_h_ = has_buttons ? 190.0f : 160.0f;
+      tgt_w_ = 484.0f;
+      tgt_h_ = has_buttons ? 204.0f : 168.0f;
     } else {
       tgt_w_ = (model_.alert_type == "adhan") ? 436.0f : 420.0f;
       tgt_h_ = has_buttons ? 132.0f : 98.0f;
@@ -172,8 +172,8 @@ void NoorakIslandWindow::RefreshTargetState() {
   } else if (mouse_inside_) {
     target_state_ = IslandVisualState::kHoverPeek;
     if (model_.azkar_active && !model_.azkar_text.empty()) {
-      tgt_w_ = 452.0f;
-      tgt_h_ = 186.0f;
+      tgt_w_ = 466.0f;
+      tgt_h_ = 200.0f;
     } else {
       tgt_w_ = 396.0f;
       tgt_h_ = 106.0f;
@@ -407,6 +407,19 @@ LRESULT NoorakIslandWindow::HandleMessage(UINT msg, WPARAM wp, LPARAM lp) {
         if (on_action_) on_action_(action, meta);
       } else if (!model_.alert_active && on_action_) {
         on_action_("open_app", {});
+      }
+      return 0;
+    }
+    case WM_MOUSEWHEEL: {
+      const int count = renderer_.last_page_count();
+      if (count > 1) {
+        short delta = GET_WHEEL_DELTA_WPARAM(wp);
+        int step = (delta < 0) ? 1 : -1;
+        model_.body_page = (std::max)(0, (std::min)(model_.body_page + step, count - 1));
+        if (model_.alert_active && auto_dismiss_ms_ > 0) {
+          ::SetTimer(hwnd_, kTimerAutoDismiss, static_cast<UINT>(auto_dismiss_ms_), nullptr);
+        }
+        PaintLayered();
       }
       return 0;
     }

@@ -142,28 +142,28 @@ void NoorakIslandRenderer::Render(
                            ? (card_h * 0.5f)
                            : 22.0f;
 
-  // Restrained 2-layer ambient shadow
-  for (int i = 0; i < 2; ++i) {
-    float expand = static_cast<float>(2 - i) * 2.0f;
-    float alpha = model.is_dark ? (0.14f - i * 0.04f) : (0.08f - i * 0.025f);
+  // Restrained 4-layer feathered ambient shadow
+  for (int i = 0; i < 4; ++i) {
+    float expand = static_cast<float>(4 - i) * 1.4f;
+    float alpha = model.is_dark ? (0.09f - i * 0.018f) : (0.05f - i * 0.010f);
     Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> sh_brush;
     dc_target_->CreateSolidColorBrush(Argb(0x000000, alpha), &sh_brush);
     D2D1_ROUNDED_RECT sh_rr = D2D1::RoundedRect(
-        D2D1::RectF(pad - expand * 0.5f, pad + 2.0f, pad + card_w + expand * 0.5f,
-                    pad + card_h + expand + 2.0f),
+        D2D1::RectF(pad - expand * 0.45f, pad + 1.5f, pad + card_w + expand * 0.45f,
+                    pad + card_h + expand + 1.5f),
         radius + 2.0f, radius + 2.0f);
     dc_target_->FillRoundedRectangle(sh_rr, sh_brush.Get());
   }
 
   D2D1_GRADIENT_STOP stops[3];
   if (model.is_dark) {
-    stops[0] = {0.0f, Argb(0x071411, 0.97f)};
-    stops[1] = {0.55f, Argb(0x0E2A23, 0.97f)};
-    stops[2] = {1.0f, Argb(0x153D33, 0.97f)};
+    stops[0] = {0.0f, Argb(0x030B09, 0.98f)};
+    stops[1] = {0.52f, Argb(0x091F19, 0.98f)};
+    stops[2] = {1.0f, Argb(0x11332A, 0.98f)};
   } else {
-    stops[0] = {0.0f, Argb(0xFAF8F2, 0.97f)};
-    stops[1] = {0.6f, Argb(0xF3EFE4, 0.97f)};
-    stops[2] = {1.0f, Argb(0xEAE4D5, 0.97f)};
+    stops[0] = {0.0f, Argb(0xFFFDF8, 0.98f)};
+    stops[1] = {0.55f, Argb(0xF6F1E4, 0.98f)};
+    stops[2] = {1.0f, Argb(0xEAE2CE, 0.98f)};
   }
   Microsoft::WRL::ComPtr<ID2D1GradientStopCollection> stop_col;
   dc_target_->CreateGradientStopCollection(stops, 3, &stop_col);
@@ -194,9 +194,18 @@ void NoorakIslandRenderer::Render(
   dc_target_->CreateSolidColorBrush(
       Argb(model.is_dark ? 0xB8C7C0 : 0x4C625B, 1.0f), &text_muted);
 
+  Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> inner_rim;
+  dc_target_->CreateSolidColorBrush(
+      Argb(0xFFFFFF, model.is_dark ? 0.08f : 0.55f), &inner_rim);
+  dc_target_->DrawRoundedRectangle(
+      D2D1::RoundedRect(D2D1::RectF(pad + 1.1f, pad + 1.1f, pad + card_w - 1.1f,
+                                    pad + card_h - 1.1f),
+                        (std::max)(4.0f, radius - 1.1f),
+                        (std::max)(4.0f, radius - 1.1f)),
+      inner_rim.Get(), 0.8f);
   dc_target_->DrawRoundedRectangle(card_rr, border_brush.Get(), 1.05f);
   if (visual_state != IslandVisualState::kMiniOrb) {
-    DrawTopSheen(pad + radius, pad + card_w - radius, pad + 1.2f);
+    DrawTopSheen(pad + radius, pad + card_w - radius, pad + 1.1f);
   }
 
   const auto align = model.is_rtl ? DWRITE_TEXT_ALIGNMENT_TRAILING
@@ -216,15 +225,16 @@ void NoorakIslandRenderer::Render(
   bool has_pager = false;
   D2D1_RECT_F pager_rc = D2D1::RectF(0, 0, 0, 0);
 
-  // Footer: optional pager on the far side + action buttons filling the rest.
+  // Footer: optional pager pill [ ‹ 1 / N › ] on the far side + action buttons.
   auto layout_footer = [&](float btn_y, float btn_h, float* act_l, float* act_r) {
     *act_l = inner_l;
     *act_r = inner_r;
     if (last_page_count_ <= 1) return;
-    const float pager_w = 96.0f;
+    const float pager_w = 108.0f;
     pager_rc = model.is_rtl ? D2D1::RectF(inner_l, btn_y, inner_l + pager_w, btn_y + btn_h)
                             : D2D1::RectF(inner_r - pager_w, btn_y, inner_r, btn_y + btn_h);
     has_pager = true;
+    DrawPagerTrack(pager_rc, model.is_dark);
     AddPagerButtons(pager_rc, model.is_rtl, model.body_page, out_buttons);
     if (model.is_rtl) {
       *act_l = inner_l + pager_w + 10.0f;
@@ -234,10 +244,15 @@ void NoorakIslandRenderer::Render(
   };
   last_page_count_ = 1;
 
-  // Compact Rub el-Hizb mini star badge state
+  // Compact Rub el-Hizb mini star badge state with concentric jewel ring
   if (visual_state == IslandVisualState::kMiniOrb) {
-    DrawRubElHizb(dc_target_.Get(), pad + card_w * 0.5f, pad + card_h * 0.5f,
-                  8.2f, gold_brush.Get());
+    float cx = pad + card_w * 0.5f, cy = pad + card_h * 0.5f;
+    Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> ring_brush;
+    dc_target_->CreateSolidColorBrush(Argb(0xD8B467, 0.25f), &ring_brush);
+    dc_target_->DrawEllipse(
+        D2D1::Ellipse(D2D1::Point2F(cx, cy), card_w * 0.36f, card_h * 0.36f),
+        ring_brush.Get(), 0.8f);
+    DrawRubElHizb(dc_target_.Get(), cx, cy, 8.2f, gold_brush.Get());
     out_buttons->push_back({D2D1::RectF(pad, pad, pad + card_w, pad + card_h),
                             "toggle_mini_island", L"", false, false, true});
     dc_target_->EndDraw();
@@ -264,10 +279,25 @@ void NoorakIslandRenderer::Render(
                             : (model.prayer_name + L"  \u2022  " + model.countdown);
     D2D1_RECT_F text_rc =
         model.is_rtl
-            ? D2D1::RectF(inner_l + 30.0f, pad, inner_r - 22.0f, pad + card_h)
-            : D2D1::RectF(inner_l + 22.0f, pad, inner_r - 30.0f, pad + card_h);
+            ? D2D1::RectF(inner_l + 30.0f, pad, inner_r - 22.0f, pad + card_h - 3.0f)
+            : D2D1::RectF(inner_l + 22.0f, pad, inner_r - 30.0f, pad + card_h - 3.0f);
     dc_target_->DrawTextW(line.c_str(), static_cast<UINT32>(line.size()),
                           title_format_.Get(), text_rc, text_primary.Get());
+
+    float pct = model.azkar_active ? model.azkar_progress : model.progress;
+    float bar_l = pad + radius * 0.85f, bar_r = pad + card_w - radius * 0.85f;
+    float bar_y = pad + card_h - 5.2f;
+    if (bar_r > bar_l + 20.0f) {
+      Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> trk;
+      dc_target_->CreateSolidColorBrush(Argb(0xD8B467, 0.16f), &trk);
+      dc_target_->FillRoundedRectangle(
+          D2D1::RoundedRect(D2D1::RectF(bar_l, bar_y, bar_r, bar_y + 2.2f), 1.1f, 1.1f),
+          trk.Get());
+      float fw = (bar_r - bar_l) * (std::max)(0.04f, (std::min)(1.0f, pct));
+      D2D1_RECT_F frc = model.is_rtl ? D2D1::RectF(bar_r - fw, bar_y, bar_r, bar_y + 2.2f)
+                                     : D2D1::RectF(bar_l, bar_y, bar_l + fw, bar_y + 2.2f);
+      dc_target_->FillRoundedRectangle(D2D1::RoundedRect(frc, 1.1f, 1.1f), gold_brush.Get());
+    }
   } else if (visual_state == IslandVisualState::kHoverPeek) {
     float header_cy = pad + 20.0f;
     float emblem_x = model.is_rtl ? (inner_r - 8.0f) : (inner_l + 8.0f);
@@ -286,7 +316,10 @@ void NoorakIslandRenderer::Render(
       DrawHeaderDivider(inner_l, inner_r, pad + 38.0f);
 
       float bar_y = pad + card_h - 44.0f;
-      D2D1_RECT_F body_rc = D2D1::RectF(inner_l, pad + 45.0f, inner_r, bar_y - 6.0f);
+      D2D1_RECT_F well_rc = D2D1::RectF(inner_l, pad + 44.0f, inner_r, bar_y - 7.0f);
+      DrawReadingWell(well_rc, model.is_dark);
+      D2D1_RECT_F body_rc = D2D1::RectF(well_rc.left + 12.0f, well_rc.top + 8.0f,
+                                        well_rc.right - 12.0f, well_rc.bottom - 7.0f);
       DrawPagedBody(model.azkar_text, body_rc, model.body_page, text_primary.Get());
 
       Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> track_brush;
@@ -370,7 +403,10 @@ void NoorakIslandRenderer::Render(
     float btn_y = pad + card_h - 36.0f;
     if (is_spiritual) {
       DrawHeaderDivider(inner_l, inner_r, pad + 39.0f);
-      D2D1_RECT_F body_rc = D2D1::RectF(inner_l, pad + 46.0f, inner_r, btn_y - 8.0f);
+      D2D1_RECT_F well_rc = D2D1::RectF(inner_l, pad + 45.0f, inner_r, btn_y - 9.0f);
+      DrawReadingWell(well_rc, model.is_dark);
+      D2D1_RECT_F body_rc = D2D1::RectF(well_rc.left + 12.0f, well_rc.top + 8.0f,
+                                        well_rc.right - 12.0f, well_rc.bottom - 7.0f);
       DrawPagedBody(model.alert_subtitle, body_rc, model.body_page, text_primary.Get());
     } else {
       D2D1_RECT_F sub_rc =
@@ -482,8 +518,22 @@ void NoorakIslandRenderer::DrawButton(ID2D1RenderTarget* rt,
       Argb((btn.is_primary || btn.is_danger || is_dark) ? 0xFAF6EB : 0x0E2620, 1.0f),
       &txt);
 
-  D2D1_ROUNDED_RECT rr = D2D1::RoundedRect(btn.rect, 11.0f, 11.0f);
-  rt->FillRoundedRectangle(rr, fill.Get());
+  D2D1_ROUNDED_RECT rr = D2D1::RoundedRect(btn.rect, 12.0f, 12.0f);
+  if (btn.is_primary && !btn.is_danger) {
+    D2D1_GRADIENT_STOP gstops[2] = {
+        {0.0f, Argb(0x1E604F, hovered ? 0.98f : 0.90f)},
+        {1.0f, Argb(0x123B30, hovered ? 0.98f : 0.90f)}};
+    Microsoft::WRL::ComPtr<ID2D1GradientStopCollection> gcol;
+    rt->CreateGradientStopCollection(gstops, 2, &gcol);
+    Microsoft::WRL::ComPtr<ID2D1LinearGradientBrush> gbrush;
+    rt->CreateLinearGradientBrush(
+        D2D1::LinearGradientBrushProperties(D2D1::Point2F(btn.rect.left, btn.rect.top),
+                                            D2D1::Point2F(btn.rect.left, btn.rect.bottom)),
+        gcol.Get(), &gbrush);
+    rt->FillRoundedRectangle(rr, gbrush.Get());
+  } else {
+    rt->FillRoundedRectangle(rr, fill.Get());
+  }
   rt->DrawRoundedRectangle(rr, stroke.Get(), 0.9f);
   if (fmt) {
     rt->DrawTextW(btn.label.c_str(), static_cast<UINT32>(btn.label.size()), fmt,
