@@ -20,7 +20,9 @@ import 'kaaba_atmospheric_hero_card.dart';
 
 /// Connects [KaabaAtmosphericHeroCard] to prayer times, Salawat (+1), Wird, & Hijri occasions.
 class HomeHeroCardSlot extends StatelessWidget {
-  const HomeHeroCardSlot({super.key});
+  final bool widescreenDesktop;
+
+  const HomeHeroCardSlot({super.key, this.widescreenDesktop = false});
 
   @override
   Widget build(BuildContext context) {
@@ -90,6 +92,7 @@ class HomeHeroCardSlot extends StatelessWidget {
         };
 
         return KaabaAtmosphericHeroCard(
+          widescreenDesktop: widescreenDesktop,
           location: schedule.getLocalizedLocation(lang),
           hijriDate: schedule.getHijriDate(lang),
           gregorianDate: DateFormat('d MMMM yyyy', lang).format(schedule.date),

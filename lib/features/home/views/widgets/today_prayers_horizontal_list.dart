@@ -95,6 +95,9 @@ class _TodayPrayersHorizontalListState
         Gap(12.h),
         LayoutBuilder(
           builder: (context, constraints) {
+            if (constraints.maxWidth >= 860) {
+              return _buildSingleRowTimeline();
+            }
             if (constraints.maxWidth >= 500) {
               return _buildThreeByTwoGrid();
             }
@@ -127,6 +130,28 @@ class _TodayPrayersHorizontalListState
           );
         }),
       ),
+    );
+  }
+
+  Widget _buildSingleRowTimeline() {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: List.generate(widget.prayers.length, (idx) {
+        final prayer = widget.prayers[idx];
+        return Expanded(
+          child: Padding(
+            padding: EdgeInsetsDirectional.only(
+              end: idx < widget.prayers.length - 1 ? 10 : 0,
+            ),
+            child: PrayerTimeCard(
+              prayer: prayer,
+              width: double.infinity,
+              isLogged: widget.completedPrayers.contains(prayer.type),
+              onTap: () => widget.onPrayerTap?.call(idx),
+            ),
+          ),
+        );
+      }),
     );
   }
 

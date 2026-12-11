@@ -14,6 +14,8 @@ import 'package:islamic_app/features/azkar/presentation/cubit/timed_azkar_cubit.
 import 'package:islamic_app/features/home/domain/repositories/prayer_repository.dart';
 import 'package:islamic_app/features/home/presentation/cubit/prayer_times_cubit.dart';
 import 'package:islamic_app/features/home/views/home_screen.dart';
+import 'package:islamic_app/features/home/views/widgets/desktop/home_desktop_hero_content.dart';
+import 'package:islamic_app/features/home/views/widgets/desktop/home_desktop_quick_bar.dart';
 import 'package:islamic_app/features/notifications/presentation/cubit/permission_readiness_cubit.dart';
 import 'package:islamic_app/features/quran/data/datasources/quran_local_data_source.dart';
 import 'package:islamic_app/features/quran/data/repositories/quran_repository_impl.dart';
@@ -138,6 +140,10 @@ void main() {
         find.byType(SanctuaryTopNavBar),
         expectedNav == AdaptiveNavMode.topBar ? findsOneWidget : findsNothing,
       );
+      if (expectedNav == AdaptiveNavMode.topBar) {
+        expect(find.byType(HomeDesktopHeroContent), findsOneWidget);
+        expect(find.byType(HomeDesktopQuickBar), findsOneWidget);
+      }
 
       // Clear widget tree cleanly so timers (e.g. PrayerTimesCubit) dispose.
       await tester.pumpWidget(const SizedBox.shrink());
@@ -153,8 +159,10 @@ void main() {
     (name: 'compact narrow 320x568', size: Size(320, 568), scale: 1.0, nav: AdaptiveNavMode.bottomBar),
     (name: 'compact 375x812 @ 1.25x', size: Size(375, 812), scale: 1.25, nav: AdaptiveNavMode.bottomBar),
     (name: 'tablet portrait 768x1024', size: Size(768, 1024), scale: 1.0, nav: AdaptiveNavMode.sideRail),
-    (name: 'desktop landscape 1024x768', size: Size(1024, 768), scale: 1.0, nav: AdaptiveNavMode.topBar),
-    (name: 'desktop wide 1280x800', size: Size(1280, 800), scale: 1.0, nav: AdaptiveNavMode.topBar),
+    (name: 'desktop sm 1024x768', size: Size(1024, 768), scale: 1.0, nav: AdaptiveNavMode.topBar),
+    (name: 'desktop md 1280x800', size: Size(1280, 800), scale: 1.0, nav: AdaptiveNavMode.topBar),
+    (name: 'desktop lg 1440x900', size: Size(1440, 900), scale: 1.0, nav: AdaptiveNavMode.topBar),
+    (name: 'desktop xxl 1920x1080', size: Size(1920, 1080), scale: 1.0, nav: AdaptiveNavMode.topBar),
   ];
 
   for (final vp in viewports) {

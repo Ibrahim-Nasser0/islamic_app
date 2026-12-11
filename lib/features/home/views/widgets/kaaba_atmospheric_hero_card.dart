@@ -5,6 +5,7 @@ import 'package:gap/gap.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../settings/presentation/views/widgets/settings_hero_painter.dart';
 import '../../presentation/models/time_of_day_atmosphere.dart';
+import 'desktop/home_desktop_hero_content.dart';
 import 'hero_card_daily_dock.dart';
 import 'hero_card_meta_bar.dart';
 import 'hero_card_next_prayer_row.dart';
@@ -30,6 +31,7 @@ class KaabaAtmosphericHeroCard extends StatelessWidget {
   final String smartAnchorValue;
   final bool smartAnchorHighlight;
   final String? todayOccasionLabel;
+  final bool widescreenDesktop;
   final VoidCallback? onLocationTap;
   final VoidCallback? onDateTap;
   final VoidCallback? onWorshipTap;
@@ -55,6 +57,7 @@ class KaabaAtmosphericHeroCard extends StatelessWidget {
     this.smartAnchorValue = '--:--',
     this.smartAnchorHighlight = false,
     this.todayOccasionLabel,
+    this.widescreenDesktop = false,
     this.onLocationTap,
     this.onDateTap,
     this.onWorshipTap,
@@ -133,52 +136,54 @@ class KaabaAtmosphericHeroCard extends StatelessWidget {
                 ),
               ),
               ManuscriptCorners(color: atmosphere.accentColor.withValues(alpha: 0.38)),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 15.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    HeroCardMetaBar(
-                      location: location,
-                      hijriDate: hijriDate,
-                      gregorianDate: gregorianDate,
-                      todayOccasionLabel: todayOccasionLabel,
-                      atmosphere: atmosphere,
-                      isManualLocation: isManualLocation,
-                      isRefreshingLocation: isRefreshingLocation,
-                      onLocationTap: onLocationTap,
-                      onDateTap: onDateTap,
-                    ),
-                    Gap(14.h),
-                    HeroCardNextPrayerRow(
-                      nextPrayerName: nextPrayerName,
-                      nextPrayerTime: nextPrayerTime,
-                      remainingTime: remainingTime,
-                      atmosphere: atmosphere,
-                    ),
-                    Gap(11.h),
-                    HeroCardProgressTrack(
-                      prevPrayerLabel: prevPrayerLabel,
-                      nextPrayerName: nextPrayerName,
-                      progress: intervalProgress,
-                      atmosphere: atmosphere,
-                    ),
-                    Gap(13.h),
-                    HeroCardDailyDock(
-                      completedPrayersCount: completedPrayersCount,
-                      salawatCount: salawatCount,
-                      smartAnchorIcon: smartAnchorIcon,
-                      smartAnchorLabel: smartAnchorLabel,
-                      smartAnchorValue: smartAnchorValue,
-                      smartAnchorHighlight: smartAnchorHighlight,
-                      atmosphere: atmosphere,
-                      onWorshipTap: onWorshipTap,
-                      onSalawatTap: onSalawatTap,
-                      onSmartAnchorTap: onSmartAnchorTap,
-                    ),
-                  ],
+              if (widescreenDesktop)
+                HomeDesktopHeroContent(
+                  location: location, hijriDate: hijriDate, gregorianDate: gregorianDate,
+                  nextPrayerName: nextPrayerName, nextPrayerTime: nextPrayerTime,
+                  remainingTime: remainingTime, prevPrayerLabel: prevPrayerLabel,
+                  intervalProgress: intervalProgress, isManualLocation: isManualLocation,
+                  isRefreshingLocation: isRefreshingLocation,
+                  completedPrayersCount: completedPrayersCount, salawatCount: salawatCount,
+                  smartAnchorIcon: smartAnchorIcon, smartAnchorLabel: smartAnchorLabel,
+                  smartAnchorValue: smartAnchorValue, smartAnchorHighlight: smartAnchorHighlight,
+                  todayOccasionLabel: todayOccasionLabel, atmosphere: atmosphere,
+                  onLocationTap: onLocationTap, onDateTap: onDateTap,
+                  onWorshipTap: onWorshipTap, onSalawatTap: onSalawatTap,
+                  onSmartAnchorTap: onSmartAnchorTap,
+                )
+              else
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 15.h),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      HeroCardMetaBar(
+                        location: location, hijriDate: hijriDate, gregorianDate: gregorianDate,
+                        todayOccasionLabel: todayOccasionLabel, atmosphere: atmosphere,
+                        isManualLocation: isManualLocation, isRefreshingLocation: isRefreshingLocation,
+                        onLocationTap: onLocationTap, onDateTap: onDateTap,
+                      ),
+                      Gap(14.h),
+                      HeroCardNextPrayerRow(
+                        nextPrayerName: nextPrayerName, nextPrayerTime: nextPrayerTime,
+                        remainingTime: remainingTime, atmosphere: atmosphere,
+                      ),
+                      Gap(11.h),
+                      HeroCardProgressTrack(
+                        prevPrayerLabel: prevPrayerLabel, nextPrayerName: nextPrayerName,
+                        progress: intervalProgress, atmosphere: atmosphere,
+                      ),
+                      Gap(13.h),
+                      HeroCardDailyDock(
+                        completedPrayersCount: completedPrayersCount, salawatCount: salawatCount,
+                        smartAnchorIcon: smartAnchorIcon, smartAnchorLabel: smartAnchorLabel,
+                        smartAnchorValue: smartAnchorValue, smartAnchorHighlight: smartAnchorHighlight,
+                        atmosphere: atmosphere, onWorshipTap: onWorshipTap,
+                        onSalawatTap: onSalawatTap, onSmartAnchorTap: onSmartAnchorTap,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
             ],
           ),
         ),
