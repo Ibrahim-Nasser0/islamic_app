@@ -25,9 +25,13 @@ class HomeWorshipProviders extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sharedPrayerCubit = context.read<PrayerTimesCubit?>();
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => sl<PrayerTimesCubit>()..loadPrayerTimes()),
+        if (sharedPrayerCubit != null)
+          BlocProvider.value(value: sharedPrayerCubit)
+        else
+          BlocProvider(create: (_) => sl<PrayerTimesCubit>()..loadPrayerTimes()),
         BlocProvider(create: (_) => sl<PermissionReadinessCubit>()..refresh()),
         BlocProvider.value(value: sl<TimedAzkarCubit>()..ensureLoaded()),
         BlocProvider.value(value: sl<DailyWirdCubit>()..loadWird()),

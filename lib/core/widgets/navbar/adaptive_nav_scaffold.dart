@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../responsive/responsive_spec.dart';
 import '../../responsive/window_size_class.dart';
+import '../../utils/haptics.dart';
 import '../custom_app_bar.dart';
 import 'desktop/sanctuary_top_nav_bar.dart';
 import 'mobile/morphing_nav_bar.dart';
@@ -12,10 +14,7 @@ export 'nav_item.dart';
 /// Unified 3-tier Adaptive Navigation Shell:
 /// - Phone (`< 600 dp`): floating bottom [MorphingNavBar] + [CustomAppBar]
 /// - Tablet (`600 – 1023 dp`): side [SanctuaryNavRail] + [CustomAppBar]
-/// - Desktop (`>= 1024 dp`): integrated top [SanctuaryTopNavBar]
-///
-/// Optionally accepts [desktopNavOverride] so desktop users may pin Top Bar or Side Rail
-/// when the viewport is wide (`>= 600 dp`) without breaking narrow-window fallback.
+/// - Desktop (`>= 1024 dp`): integrated top [SanctuaryTopNavBar] + `Ctrl+1..5` shortcuts
 class AdaptiveNavScaffold extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -40,6 +39,25 @@ class AdaptiveNavScaffold extends StatelessWidget {
     return desktopNavOverride ?? natural;
   }
 
+  Map<ShortcutActivator, VoidCallback> _buildDesktopShortcuts() {
+    const keys = [
+      LogicalKeyboardKey.digit1,
+      LogicalKeyboardKey.digit2,
+      LogicalKeyboardKey.digit3,
+      LogicalKeyboardKey.digit4,
+      LogicalKeyboardKey.digit5,
+    ];
+    final map = <ShortcutActivator, VoidCallback>{};
+    for (var i = 0; i < items.length && i < keys.length; i++) {
+      final target = i;
+      map[SingleActivator(keys[i], control: true)] = () {
+        AppHaptics.selection();
+        onTap(target);
+      };
+    }
+    return map;
+  }
+
   @override
   Widget build(BuildContext context) {
     final bodyStack = IndexedStack(index: currentIndex, children: tabs);
@@ -49,14 +67,18 @@ class AdaptiveNavScaffold extends StatelessWidget {
         final spec = ResponsiveSpec.fromWidth(constraints.maxWidth);
         final mode = _resolveMode(constraints.maxWidth);
         final extendRail = spec.extendNavRail;
+        final showBismillah =
+            constraints.maxWidth >= 920 && constraints.maxHeight >= 640;
 
-        return switch (mode) {
+        final scaffold = switch (mode) {
           AdaptiveNavMode.topBar => Scaffold(
               appBar: SanctuaryTopNavBar(
                 currentIndex: currentIndex,
                 items: items,
                 onTap: onTap,
                 showWindowControls: showDesktopWindowControls,
+                showBismillah: showBismillah,
+                spec: spec,
               ),
               body: bodyStack,
             ),
@@ -85,6 +107,17 @@ class AdaptiveNavScaffold extends StatelessWidget {
               ),
             ),
         };
+
+        if (mode == AdaptiveNavMode.bottomBar) return scaffold;
+
+        return CallbackShortcuts(
+          bindings: _buildDesktopShortcuts(),
+          child: Focus(
+            autofocus: true,
+            canRequestFocus: true,
+            child: scaffold,
+          ),
+        );
       },
     );
   }

@@ -10,6 +10,7 @@ import '../../../core/responsive/window_size_class.dart';
 import '../../../core/services/windows/windows_desktop_cubit.dart';
 import '../../../core/widgets/navbar/adaptive_nav_scaffold.dart';
 import '../../settings/domain/entities/windows_desktop_prefs.dart';
+import '../presentation/cubit/prayer_times_cubit.dart';
 import 'widgets/ahadith_tab_view.dart';
 import 'widgets/azkar_tab_view.dart';
 import 'widgets/home_prayer_view.dart';
@@ -94,8 +95,9 @@ class _HomeScreenState extends State<HomeScreen> {
             ? sl<WindowsDesktopCubit>()
             : null;
 
+    Widget shell;
     if (desktopCubit != null) {
-      return BlocBuilder<WindowsDesktopCubit, WindowsDesktopPrefs>(
+      shell = BlocBuilder<WindowsDesktopCubit, WindowsDesktopPrefs>(
         bloc: desktopCubit,
         buildWhen: (p, c) => p.navStyle != c.navStyle,
         builder: (_, prefs) => AdaptiveNavScaffold(
@@ -106,13 +108,21 @@ class _HomeScreenState extends State<HomeScreen> {
           desktopNavOverride: _mapOverride(prefs.navStyle),
         ),
       );
+    } else {
+      shell = AdaptiveNavScaffold(
+        currentIndex: _currentIndex,
+        onTap: _selectTab,
+        items: items,
+        tabs: tabs,
+      );
     }
 
-    return AdaptiveNavScaffold(
-      currentIndex: _currentIndex,
-      onTap: _selectTab,
-      items: items,
-      tabs: tabs,
-    );
+    if (sl.isRegistered<PrayerTimesCubit>()) {
+      return BlocProvider(
+        create: (_) => sl<PrayerTimesCubit>()..loadPrayerTimes(),
+        child: shell,
+      );
+    }
+    return shell;
   }
 }

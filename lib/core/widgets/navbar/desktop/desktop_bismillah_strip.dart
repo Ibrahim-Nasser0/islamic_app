@@ -1,26 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:window_manager/window_manager.dart';
 
 import '../../../theme/typography.dart';
 import '../../../utils/extensions.dart';
 import '../../islamic/rub_el_hizb_mark.dart';
 
-/// Top calligraphic Bismillah ornament ribbon mirroring Noorak's web header.
+/// Top calligraphic Bismillah ornament ribbon mirroring Noorak's web header,
+/// doubling as a dedicated Windows titlebar drag zone when [enableWindowDrag] is true.
 class DesktopBismillahStrip extends StatelessWidget {
-  const DesktopBismillahStrip({super.key});
+  final bool enableWindowDrag;
+
+  const DesktopBismillahStrip({super.key, this.enableWindowDrag = false});
 
   @override
   Widget build(BuildContext context) {
     final appColors = context.appColors;
     final gold = appColors.accentGold;
 
-    return Container(
-      height: 24,
+    final strip = Container(
+      height: 22,
       decoration: BoxDecoration(
         color: appColors.navCapsuleBg,
         border: Border(
           bottom: BorderSide(
-            color: appColors.cardBorder.withValues(alpha: 0.65),
+            color: appColors.cardBorder.withValues(alpha: 0.60),
             width: 0.7,
           ),
         ),
@@ -30,27 +34,29 @@ class DesktopBismillahStrip extends StatelessWidget {
           const Spacer(),
           _FadingGoldRule(gold: gold, reverse: false),
           const Gap(10),
-          RubElHizbMark(size: 7.5, color: gold.withValues(alpha: 0.75)),
+          RubElHizbMark(size: 7.0, color: gold.withValues(alpha: 0.75)),
           const Gap(10),
           Text(
             'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
             textDirection: TextDirection.rtl,
             style: TextStyle(
               fontFamily: AppTypography.quranFontFamily,
-              fontSize: 12.5,
+              fontSize: 12.0,
               fontWeight: FontWeight.w600,
               color: gold,
-              height: 1.2,
+              height: 1.15,
             ),
           ),
           const Gap(10),
-          RubElHizbMark(size: 7.5, color: gold.withValues(alpha: 0.75)),
+          RubElHizbMark(size: 7.0, color: gold.withValues(alpha: 0.75)),
           const Gap(10),
           _FadingGoldRule(gold: gold, reverse: true),
           const Spacer(),
         ],
       ),
     );
+
+    return enableWindowDrag ? DragToMoveArea(child: strip) : strip;
   }
 }
 

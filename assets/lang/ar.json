@@ -710,5 +710,10 @@
   "win_island_hotkeys_sub": "Ctrl+Alt+N لتصغير/تكبير الجزيرة • Ctrl+Alt+S لتسبيح سريع +1 ﷺ",
   "win_island_recenter_btn": "إعادة توسيط الجزيرة أعلى الشاشة",
   "win_island_auto_open_azkar_title": "فتح تلقائي أثناء الأذكار",
-  "win_island_auto_open_azkar_sub": "تفتح الجزيرة تلقائياً للقراءة وتنطوي لشريط العدّاد فور إتمام أذكار الفترة"
+  "win_island_auto_open_azkar_sub": "تفتح الجزيرة تلقائياً للقراءة وتنطوي لشريط العدّاد فور إتمام أذكار الفترة",
+  "switch_to_light_theme": "التبديل للوضع الفاتح",
+  "switch_to_dark_theme": "التبديل للوضع الداكن",
+  "win_restore": "استعادة الحجم",
+  "win_close_app": "إغلاق التطبيق",
+  "nav_return_home_tooltip": "العودة للرئيسية"
 }

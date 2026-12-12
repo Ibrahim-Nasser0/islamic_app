@@ -1,25 +1,30 @@
 import 'dart:io';
+import 'dart:math' as math;
 
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:gap/gap.dart';
 import 'package:window_manager/window_manager.dart';
 
-import '../../../theme/colors.dart';
+import '../../../responsive/responsive_spec.dart';
 import '../../../utils/extensions.dart';
 import '../../islamic/gold_hairline_divider.dart';
-import '../../islamic/octagonal_icon_frame.dart';
 import '../nav_item.dart';
 import 'desktop_bismillah_strip.dart';
+import 'desktop_brand_lockup.dart';
 import 'desktop_nav_pill_group.dart';
 import 'desktop_top_actions.dart';
 
-/// Desktop (>= 1024 dp) Celestial Sanctuary top bar mirroring the Noorak web header.
+enum _BarSlot { brand, nav, actions }
+
+/// Desktop (`>= 1024 dp`, `sm`..`xxl`) Celestial Sanctuary top navigation bar v2:
+/// - True optical centering via [_BalancedTopBarDelegate] with collision-safe clamping.
+/// - Background `DragToMoveArea` that never intercepts interactive pills or buttons.
 class SanctuaryTopNavBar extends StatelessWidget implements PreferredSizeWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
   final List<NavItem> items;
   final bool showWindowControls;
+  final bool showBismillah;
+  final ResponsiveSpec? spec;
 
   const SanctuaryTopNavBar({
     super.key,
@@ -27,20 +32,28 @@ class SanctuaryTopNavBar extends StatelessWidget implements PreferredSizeWidget 
     required this.onTap,
     required this.items,
     this.showWindowControls = true,
+    this.showBismillah = true,
+    this.spec,
   });
 
   @override
-  Size get preferredSize => const Size.fromHeight(96);
+  Size get preferredSize => Size.fromHeight(showBismillah ? 92 : 70);
 
   @override
   Widget build(BuildContext context) {
     final appColors = context.appColors;
     final hasWinChrome = showWindowControls && Platform.isWindows;
-    final width = MediaQuery.sizeOf(context).width;
-    final showTagline = width >= 1240;
-    final hPad = width >= 1400 ? 28.0 : 18.0;
+    final viewportWidth = MediaQuery.sizeOf(context).width;
+    final effectiveSpec = spec ?? ResponsiveSpec.fromWidth(viewportWidth);
+    final width = effectiveSpec.width;
+    final hPad = effectiveSpec.isDesktop
+        ? effectiveSpec.tierValue<double>(sm: 16, md: 22, lg: 28, xl: 32, xxl: 36)
+        : 14.0;
+    final isOnHome = currentIndex == 0;
+    final showPrayerChip = !isOnHome && width >= 1220;
+    final textDir = Directionality.of(context);
 
-    final bar = DecoratedBox(
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: appColors.navCapsuleBg.withValues(alpha: 0.98),
         boxShadow: appColors.cardShadow,
@@ -48,36 +61,62 @@ class SanctuaryTopNavBar extends StatelessWidget implements PreferredSizeWidget 
       child: SafeArea(
         bottom: false,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            const DesktopBismillahStrip(),
-            SizedBox(
-              height: 58,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: hPad),
-                child: Row(
-                  children: [
-                    _BrandLockup(
-                      crestIcon: items.isNotEmpty
-                          ? (items.first.activeIcon ?? items.first.icon)
-                          : Icons.mosque_rounded,
-                      showTagline: showTagline,
-                      maxTaglineWidth: width >= 1400 ? 235 : 175,
+            if (showBismillah)
+              DesktopBismillahStrip(enableWindowDrag: hasWinChrome),
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (hasWinChrome)
+                    const Positioned.fill(
+                      child: DragToMoveArea(
+                        child: ColoredBox(color: Colors.transparent),
+                      ),
                     ),
-                    const Gap(16),
-                    Expanded(
-                      child: Center(
-                        child: DesktopNavPillGroup(
-                          items: items,
-                          currentIndex: currentIndex,
-                          onTap: onTap,
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1680),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: hPad),
+                        child: CustomMultiChildLayout(
+                          delegate: _BalancedTopBarDelegate(textDir),
+                          children: [
+                            LayoutId(
+                              id: _BarSlot.brand,
+                              child: DesktopBrandLockup(
+                                crestIcon: items.isNotEmpty
+                                    ? (items.first.activeIcon ?? items.first.icon)
+                                    : Icons.mosque_rounded,
+                                spec: effectiveSpec,
+                                isOnHome: isOnHome,
+                                onTapHome: () => onTap(0),
+                              ),
+                            ),
+                            LayoutId(
+                              id: _BarSlot.nav,
+                              child: DesktopNavPillGroup(
+                                items: items,
+                                currentIndex: currentIndex,
+                                onTap: onTap,
+                                spec: effectiveSpec,
+                              ),
+                            ),
+                            LayoutId(
+                              id: _BarSlot.actions,
+                              child: DesktopTopActions(
+                                hasWinChrome: hasWinChrome,
+                                showPrayerChip: showPrayerChip,
+                                compactSettingsIconOnly: width < 1024,
+                                onTapHome: () => onTap(0),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                    const Gap(16),
-                    DesktopTopActions(hasWinChrome: hasWinChrome),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
             const GoldHairlineDivider(jewelSize: 10),
@@ -85,65 +124,64 @@ class SanctuaryTopNavBar extends StatelessWidget implements PreferredSizeWidget 
         ),
       ),
     );
-
-    return hasWinChrome ? DragToMoveArea(child: bar) : bar;
   }
 }
 
-class _BrandLockup extends StatelessWidget {
-  final IconData crestIcon;
-  final bool showTagline;
-  final double maxTaglineWidth;
-
-  const _BrandLockup({
-    required this.crestIcon,
-    required this.showTagline,
-    required this.maxTaglineWidth,
-  });
+class _BalancedTopBarDelegate extends MultiChildLayoutDelegate {
+  final TextDirection textDirection;
+  _BalancedTopBarDelegate(this.textDirection);
 
   @override
-  Widget build(BuildContext context) {
-    final appColors = context.appColors;
+  void performLayout(Size size) {
+    const gap = 12.0;
+    final h = size.height;
+    final brandSz = hasChild(_BarSlot.brand)
+        ? layoutChild(
+            _BarSlot.brand,
+            BoxConstraints(maxWidth: size.width * 0.28, maxHeight: h),
+          )
+        : Size.zero;
+    final actSz = hasChild(_BarSlot.actions)
+        ? layoutChild(
+            _BarSlot.actions,
+            BoxConstraints(maxWidth: size.width * 0.42, maxHeight: h),
+          )
+        : Size.zero;
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        OctagonalIconFrame(
-          size: 38,
-          active: true,
-          child: Icon(crestIcon, size: 17, color: AppColors.accentLight),
-        ),
-        const Gap(10),
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'app_name'.tr(),
-              style: TextStyle(
-                fontSize: 16.5,
-                fontWeight: FontWeight.bold,
-                color: appColors.textPrimary,
-                height: 1.15,
-              ),
-            ),
-            if (showTagline)
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: maxTaglineWidth),
-                child: Text(
-                  'splash_tagline'.tr(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    color: appColors.textMuted,
-                    height: 1.25,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ],
-    );
+    final maxSide = math.max(brandSz.width, actSz.width);
+    final symNavW = size.width - (maxSide + gap) * 2;
+    final maxNavW = symNavW >= 320.0
+        ? symNavW
+        : math.max(80.0, size.width - brandSz.width - actSz.width - gap * 2);
+    final navSz = hasChild(_BarSlot.nav)
+        ? layoutChild(
+            _BarSlot.nav,
+            BoxConstraints(maxWidth: maxNavW, maxHeight: h),
+          )
+        : Size.zero;
+
+    final isRtl = textDirection == TextDirection.rtl;
+    final leftSz = isRtl ? actSz : brandSz;
+    final rightSz = isRtl ? brandSz : actSz;
+
+    if (hasChild(_BarSlot.brand)) {
+      final bx = isRtl ? (size.width - brandSz.width) : 0.0;
+      positionChild(_BarSlot.brand, Offset(bx, (h - brandSz.height) * 0.5));
+    }
+    if (hasChild(_BarSlot.actions)) {
+      final ax = isRtl ? 0.0 : (size.width - actSz.width);
+      positionChild(_BarSlot.actions, Offset(ax, (h - actSz.height) * 0.5));
+    }
+    if (hasChild(_BarSlot.nav)) {
+      final idealX = (size.width - navSz.width) * 0.5;
+      final minX = leftSz.width + gap;
+      final maxX = math.max(minX, size.width - rightSz.width - gap - navSz.width);
+      final nx = idealX.clamp(minX, maxX);
+      positionChild(_BarSlot.nav, Offset(nx, (h - navSz.height) * 0.5));
+    }
   }
+
+  @override
+  bool shouldRelayout(covariant _BalancedTopBarDelegate old) =>
+      old.textDirection != textDirection;
 }
