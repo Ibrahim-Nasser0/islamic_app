@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:get_it/get_it.dart';
 
 import '../../core/services/windows/windows_desktop_cubit.dart';
+import '../../core/services/windows/windows_island_focus_service.dart';
+import '../../core/services/windows/windows_island_tasbeeh_helper.dart';
 import '../../core/services/windows/windows_shell_service.dart';
 import '../../features/notifications/data/datasources/local_notifications_service.dart';
 import '../../features/notifications/data/datasources/mobile_alarm_channel_gateway.dart';
@@ -44,6 +46,15 @@ void registerNotificationsModule(GetIt sl) {
       desktopCubit: sl(),
       runtime: sl(),
       island: sl(),
+    ),
+  );
+  sl.registerLazySingleton<WindowsIslandFocusService>(
+    () => WindowsIslandFocusService(),
+  );
+  sl.registerLazySingleton<WindowsIslandTasbeehHelper>(
+    () => WindowsIslandTasbeehHelper(
+      salawatCubit: sl(),
+      tasbeehDao: sl(),
     ),
   );
 

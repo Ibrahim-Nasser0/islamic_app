@@ -1,3 +1,5 @@
+import 'windows_prayer_entry_reader.dart';
+
 /// Pure snapshot for the compact Windows Dynamic Island & System Tray tooltip.
 class WindowsCompactHudSnapshot {
   final String prayerName;
@@ -27,9 +29,9 @@ class WindowsCompactHudSnapshot {
     Map<String, dynamic>? next;
     DateTime? prevTime;
     for (final e in entries) {
-      final t = DateTime.fromMillisecondsSinceEpoch(
-        (e['epochMillis'] as num?)?.toInt() ?? 0,
-      );
+      final ms = WindowsPrayerEntryReader.epochMillis(e);
+      if (ms <= 0) continue;
+      final t = DateTime.fromMillisecondsSinceEpoch(ms);
       if (t.isAfter(now)) {
         next = e;
         break;
@@ -38,15 +40,13 @@ class WindowsCompactHudSnapshot {
     }
     if (next == null) return null;
 
-    final nextTime = DateTime.fromMillisecondsSinceEpoch(
-      (next['epochMillis'] as num).toInt(),
-    );
+    final nextMs = WindowsPrayerEntryReader.epochMillis(next);
+    if (nextMs <= 0) return null;
+    final nextTime = DateTime.fromMillisecondsSinceEpoch(nextMs);
     final rem = nextTime.difference(now);
     final hh = rem.inHours.toString().padLeft(2, '0');
     final mm = (rem.inMinutes % 60).toString().padLeft(2, '0');
-    final name = isAr
-        ? (next['nameAr']?.toString() ?? '')
-        : (next['nameEn']?.toString() ?? '');
+    final name = WindowsPrayerEntryReader.name(next, isAr: isAr);
     final total = prevTime != null ? nextTime.difference(prevTime).inSeconds : 18000;
     final progress = total > 0 && prevTime != null
         ? (now.difference(prevTime).inSeconds / total).clamp(0.0, 1.0)

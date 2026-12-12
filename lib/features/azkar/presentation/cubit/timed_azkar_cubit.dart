@@ -95,6 +95,20 @@ class TimedAzkarCubit extends Cubit<TimedAzkarState> {
     await _dataSource.updateDhikrCount(category.id, active.id, nextRemaining);
   }
 
+  /// Marks the active dhikr as fully completed in one step (helpful for 33x/100x desktop recitations).
+  Future<void> completeActiveDhikr() async {
+    final category = state.category;
+    final active = state.activeDhikr;
+    if (category == null || active == null || active.isCompleted) return;
+
+    final updatedItems = category.items
+        .map((i) => i.id == active.id ? i.copyWith(remainingCount: 0) : i)
+        .toList();
+
+    emit(state.copyWith(category: category.copyWith(items: updatedItems)));
+    await _dataSource.updateDhikrCount(category.id, active.id, 0);
+  }
+
   Future<void> resetCurrentPeriod() async {
     final selected = state.selectedPeriod;
     await _dataSource.resetCategory(selected.categoryId);

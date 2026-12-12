@@ -36,7 +36,7 @@ class WindowsShellService with WindowListener, TrayListener {
         size: Size(1180, 760),
         minimumSize: Size(900, 640),
         center: true,
-        backgroundColor: Colors.transparent,
+        backgroundColor: Color(0xFF0A1D18),
         titleBarStyle: TitleBarStyle.hidden,
         title: 'Noorak',
       );
@@ -69,11 +69,11 @@ class WindowsShellService with WindowListener, TrayListener {
   }
 
   Future<void> updateTooltip(String tooltip) async {
+    if (_currentTooltip == tooltip) return;
     _currentTooltip = tooltip;
     if (!Platform.isWindows) return;
     try {
       await trayManager.setToolTip(tooltip);
-      await rebuildTrayMenu();
     } catch (e) {
       debugPrint('[WindowsShellService] updateTooltip failed: $e');
     }
@@ -83,6 +83,8 @@ class WindowsShellService with WindowListener, TrayListener {
     if (!Platform.isWindows) return;
     try {
       final isIslandOn = _desktopCubit.state.islandMode != WindowsIslandMode.off;
+      final isQuiet = _desktopCubit.state.islandQuietUntilEpochMs >
+          DateTime.now().millisecondsSinceEpoch;
       final items = <MenuItem>[
         MenuItem(key: 'header', label: _currentTooltip, disabled: true),
         MenuItem.separator(),
@@ -90,11 +92,19 @@ class WindowsShellService with WindowListener, TrayListener {
           MenuItem(key: 'stop_adhan', label: 'إيقاف الأذان / Stop Adhan'),
         MenuItem(key: 'show_hide', label: 'إظهار / إخفاء نُورَك'),
         MenuItem(
+          key: 'toggle_quiet',
+          label: isQuiet
+              ? 'إلغاء وضع الاجتماع / Resume Alerts'
+              : 'وضع هدوء ساعة (اجتماع) / Quiet 1h',
+        ),
+        MenuItem(
           key: 'toggle_island',
           label: isIslandOn
               ? 'إخفاء الجزيرة العلوية / Hide Island'
               : 'إظهار الجزيرة العلوية / Show Island',
         ),
+        if (_desktopCubit.state.islandCustomXRatio >= 0)
+          MenuItem(key: 'recenter_island', label: 'توسيط الجزيرة / Center Island'),
         MenuItem.separator(),
         MenuItem(key: 'exit', label: 'خروج نهائي / Exit'),
       ];
@@ -154,6 +164,10 @@ class WindowsShellService with WindowListener, TrayListener {
         unawaited(_runtime.stopAudio().then((_) => rebuildTrayMenu()));
       case 'show_hide':
         unawaited(_toggleWindowVisible());
+      case 'toggle_quiet':
+        unawaited(_runtime.handleIslandAction('dnd_toggle', const {}).then((_) => rebuildTrayMenu()));
+      case 'recenter_island':
+        unawaited(_desktopCubit.resetCustomPosition().then((_) => rebuildTrayMenu()));
       case 'toggle_island':
         unawaited(
           _desktopCubit.toggleIslandVisibility().then((_) => rebuildTrayMenu()),

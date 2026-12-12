@@ -15,6 +15,7 @@ import '../../../features/worship_stats/presentation/cubit/daily_salawat_cubit.d
 import '../../../features/worship_stats/presentation/cubit/worship_checkin_cubit.dart';
 import 'windows_desktop_cubit.dart';
 import 'windows_island_content_provider.dart';
+import 'windows_pro_island_binder.dart';
 import 'windows_shell_service.dart';
 
 /// Bootstraps Windows desktop window chrome, System Tray, Island bridge, and alarm callbacks.
@@ -22,6 +23,8 @@ class WindowsAppBootstrap {
   const WindowsAppBootstrap._();
 
   static StreamSubscription<dynamic>? _azkarSub;
+  static bool? _lastSyncedDark;
+  static bool? _lastSyncedRtl;
 
   static Future<void> initializeBeforeRunApp(GetIt sl) async {
     if (!Platform.isWindows) return;
@@ -111,6 +114,12 @@ class WindowsAppBootstrap {
         runtime.refreshCompactStatus();
       });
     }
+    WindowsProIslandBinder.bind(
+      sl: sl,
+      runtime: runtime,
+      island: island,
+      shell: shell,
+    );
 
     island.bindCallbacks(
       onAction: runtime.handleIslandAction,
@@ -129,6 +138,9 @@ class WindowsAppBootstrap {
     final isDark = themeMode == ThemeMode.dark ||
         (themeMode == ThemeMode.system && platformBrightness == Brightness.dark);
     final isRtl = locale.languageCode == 'ar';
+    if (_lastSyncedDark == isDark && _lastSyncedRtl == isRtl) return;
+    _lastSyncedDark = isDark;
+    _lastSyncedRtl = isRtl;
     unawaited(
       sl<WindowsDesktopCubit>().syncVisualContext(
         isDarkTheme: isDark,

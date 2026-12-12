@@ -26,19 +26,11 @@ class NoorakIslandWindow {
   bool Create(HINSTANCE instance);
   void Destroy();
 
-  void Configure(IslandMode mode, IslandPosition position,
-                 bool hide_in_fullscreen, bool is_dark, bool is_rtl,
+  void Configure(IslandMode mode, IslandPosition position, float custom_x_ratio,
+                 bool hide_in_fullscreen, bool idle_dim_enabled,
+                 bool hotkeys_enabled, bool is_dark, bool is_rtl,
                  bool is_minimized);
-  void UpdateCompact(const std::wstring& prayer_name,
-                     const std::wstring& countdown,
-                     const std::wstring& time_text, float progress,
-                     const std::wstring& open_app_label,
-                     const std::wstring& salawat_label, bool azkar_active,
-                     const std::wstring& azkar_header,
-                     const std::wstring& azkar_text,
-                     const std::wstring& compact_azkar_snippet,
-                     const std::wstring& azkar_action_label,
-                     float azkar_progress);
+  void ApplyCompactState(const IslandModel& patch);
   void ShowAlert(const std::string& alert_type, const std::wstring& title,
                  const std::wstring& subtitle, const std::string& primary_action,
                  const std::wstring& primary_label,
@@ -53,13 +45,18 @@ class NoorakIslandWindow {
   LRESULT HandleMessage(UINT msg, WPARAM wp, LPARAM lp);
 
   void RefreshTargetState();
+  void SyncHotkeys();
+  void EnsureAnimTimer();
+  void StopAnimTimer();
   void TickAnimation();
   void CheckFullscreenOcclusion();
   void PaintLayered();
   void EnsurePixelBuffer(int width, int height);
   void ReleasePixelBuffer();
   float GetDpiScale() const;
+  float EffectiveXRatio(const RECT& work, int px_w, int margin) const;
   int HitTestButton(int x, int y) const;
+  void HandleButtonAction(const std::string& action, bool is_disabled);
 
   HWND hwnd_ = nullptr;
   HINSTANCE instance_ = nullptr;
@@ -71,15 +68,25 @@ class NoorakIslandWindow {
   bool mouse_inside_ = false;
   bool mouse_tracked_ = false;
   bool occluded_by_fullscreen_ = false;
+  bool hotkeys_registered_ = false;
+  bool anim_timer_running_ = false;
   int hovered_button_ = -1;
   int auto_dismiss_ms_ = 0;
 
-  // Animated dimensions (DIPs)
-  float cur_w_ = 268.0f;
+  // Horizontal drag state
+  bool mouse_down_ = false;
+  bool dragging_ = false;
+  int drag_start_cursor_x_ = 0;
+  float drag_start_x_ratio_ = 0.5f;
+
+  // Idle dimming & morph animations (DIPs + 0..255 alpha)
+  float cur_w_ = 280.0f;
   float cur_h_ = 58.0f;
-  float tgt_w_ = 268.0f;
+  float tgt_w_ = 280.0f;
   float tgt_h_ = 58.0f;
+  float cur_alpha_ = 255.0f;
   float anim_phase_ = 0.0f;
+  ULONGLONG last_active_tick_ = 0;
 
   // Offscreen 32-bit BGRA surface
   HDC mem_dc_ = nullptr;

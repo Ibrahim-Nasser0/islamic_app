@@ -6,6 +6,7 @@ import '../../../settings/data/datasources/windows_desktop_store.dart';
 import '../../../settings/domain/entities/windows_desktop_prefs.dart';
 import 'windows_audio_player.dart';
 import 'windows_island_bridge.dart';
+import 'windows_prayer_entry_reader.dart';
 
 typedef WindowsToastInvoker = Future<void> Function({
   required int id,
@@ -16,20 +17,16 @@ typedef WindowsToastInvoker = Future<void> Function({
   WindowsNotificationScenario? scenario,
 });
 
-/// Maps raw Android sound keys to bundled Flutter asset paths for `audioplayers_windows`.
+  /// Maps raw Android sound keys to bundled Flutter asset paths for `audioplayers_windows`.
 String resolveWindowsAudioAsset(String rawSound) {
   if (rawSound.isEmpty) return '';
   if (rawSound.contains('/')) return rawSound;
   return switch (rawSound) {
-    'abdulbasit_fajr' => 'audio/abdulbasit/abd-elbaset-fajr.mp3',
-    'abdulbasit_regular' => 'audio/abdulbasit/abd-elbaset-regular.mp3',
-    'alafasy_fajr' => 'audio/alafasy/alafasy-fajr.mp3',
-    'alafasy_regular' => 'audio/alafasy/alafasy-regular.mp3',
-    'harram_fajr' => 'audio/harram/al-harram-fajr.mp3',
-    'harram_regular' => 'audio/harram/al-harram-regular.mp3',
+    'abdulbasit_fajr' => 'audio/abdulbasit/abd-elbaset-fajr.mp3', 'abdulbasit_regular' => 'audio/abdulbasit/abd-elbaset-regular.mp3',
+    'alafasy_fajr' => 'audio/alafasy/alafasy-fajr.mp3', 'alafasy_regular' => 'audio/alafasy/alafasy-regular.mp3',
+    'harram_fajr' => 'audio/harram/al-harram-fajr.mp3', 'harram_regular' => 'audio/harram/al-harram-regular.mp3',
     'eid_takbeerat_makkah' || 'takbeerat_eid' => 'audio/seasonal/takbeerat_eid.mp3',
-    'pre_adhan_chime' => 'audio/tones/pre_adhan_chime.wav',
-    'salawat_short' || 'salawat_voice' => 'audio/tones/salawat_voice.mp3',
+    'pre_adhan_chime' => 'audio/tones/pre_adhan_chime.wav', 'salawat_short' || 'salawat_voice' => 'audio/tones/salawat_voice.mp3',
     _ => 'audio/tones/$rawSound.mp3',
   };
 }
@@ -43,36 +40,35 @@ class WindowsAlarmDispatcher {
   WindowsToastInvoker? toastInvoker;
   VoidCallback? onAdhanStarted;
 
-  WindowsAlarmDispatcher({
-    required this.island,
-    required this.audio,
-    this.desktopStore,
-    this.worshipStatsDao,
-  });
+  WindowsAlarmDispatcher({required this.island, required this.audio, this.desktopStore, this.worshipStatsDao});
 
   WindowsDesktopPrefs get _prefs =>
       desktopStore?.load() ?? const WindowsDesktopPrefs();
 
-  Future<void> fireAdhan({
-    required String prayerKey,
-    required String prayerName,
-    required bool isAr,
-    required String rawSound,
-  }) async {
+  bool get _isQuietNow =>
+      _prefs.islandQuietUntilEpochMs > DateTime.now().millisecondsSinceEpoch;
+
+  Future<void> fireAdhan({required String prayerKey, required String prayerName, required bool isAr, required String rawSound}) async {
     onAdhanStarted?.call();
     final prefs = _prefs;
+    final quiet = _isQuietNow;
     final asset = resolveWindowsAudioAsset(rawSound);
-    if (asset.isNotEmpty) await audio.playAsset(asset, volume: prefs.adhanVolume);
+    if (!quiet && asset.isNotEmpty) {
+      await audio.playAsset(asset, volume: prefs.adhanVolume);
+    }
     final title = isAr ? 'حان الآن موعد صلاة $prayerName' : 'Time for $prayerName Prayer';
-    final sub = isAr ? 'الله أكبر • الأذان يصدح الآن' : 'Allahu Akbar • Adhan playing';
+    final sub = quiet
+        ? (isAr ? 'وضع الهدوء مفعّل • إشعار صامت' : 'Quiet mode active • Silent visual alert')
+        : (isAr ? 'الله أكبر • الأذان يصدح الآن' : 'Allahu Akbar • Adhan playing');
     if (prefs.islandMode != WindowsIslandMode.off) {
       await island.showAlert(
         alertType: 'adhan', title: title, subtitle: sub,
-        primaryActionId: 'stop_adhan', primaryLabel: isAr ? 'إيقاف الأذان' : 'Stop Adhan',
+        primaryActionId: 'stop_adhan',
+        primaryLabel: quiet ? (isAr ? 'حسناً' : 'OK') : (isAr ? 'إيقاف الأذان' : 'Stop Adhan'),
         secondaryActionId: 'open_app', secondaryLabel: isAr ? 'فتح نُورَك' : 'Open App',
-        autoDismissMs: 240000, meta: {'prayerKey': prayerKey},
+        autoDismissMs: quiet ? 25000 : 240000, meta: {'prayerKey': prayerKey},
       );
-    } else {
+    } else if (!quiet) {
       await toastInvoker?.call(
         id: 8100, title: title, body: sub, payload: 'adhan:$prayerKey',
         scenario: WindowsNotificationScenario.alarm,
@@ -87,6 +83,7 @@ class WindowsAlarmDispatcher {
     required bool isAr,
     required String rawSound,
   }) async {
+    if (_isQuietNow) return;
     final prefs = _prefs;
     final asset = resolveWindowsAudioAsset(rawSound);
     if (asset.isNotEmpty) await audio.playAsset(asset, volume: prefs.adhanVolume);
@@ -110,7 +107,7 @@ class WindowsAlarmDispatcher {
     required int snoozeMin,
     required Set<String> suppressedKeys,
   }) async {
-    if (suppressedKeys.contains('$dateKey:$prayerKey')) return;
+    if (suppressedKeys.contains('$dateKey:$prayerKey') || _isQuietNow) return;
     if (worshipStatsDao != null) {
       final row = await worshipStatsDao!.getPrayerLogForDate(dateKey);
       final done = switch (prayerKey) {
@@ -141,8 +138,9 @@ class WindowsAlarmDispatcher {
   }
 
   Future<void> fireSalawat(Map<String, dynamic> payload) async {
+    if (_isQuietNow) return;
     final prefs = _prefs;
-    final asset = resolveWindowsAudioAsset(payload['soundName']?.toString() ?? 'salawat_short');
+    final asset = resolveWindowsAudioAsset(WindowsPrayerEntryReader.stringFlag(payload, 'rawSound', 'soundName') ?? 'salawat_short');
     if (asset.isNotEmpty) await audio.playAsset(asset, volume: prefs.adhanVolume);
     final isAr = (payload['languageCode']?.toString() ?? 'ar') == 'ar';
     final title = isAr ? 'صلِّ على محمد ﷺ' : 'Send blessings upon the Prophet ﷺ';
@@ -160,34 +158,39 @@ class WindowsAlarmDispatcher {
 
   /// Schedules Adhan, Pre-Adhan, and Post-Prayer Check-In timers for a single prayer entry.
   void schedulePrayerEntry({
-    required Map<String, dynamic> entry,
-    required Map<String, dynamic> payload,
-    required DateTime now,
-    required Set<String> suppressedKeys,
+    required Map<String, dynamic> entry, required Map<String, dynamic> payload,
+    required DateTime now, required Set<String> suppressedKeys,
     required void Function(Duration delay, Future<void> Function() task) enqueue,
   }) {
-    final at = DateTime.fromMillisecondsSinceEpoch((entry['epochMillis'] as num?)?.toInt() ?? 0);
+    final adhanMs = WindowsPrayerEntryReader.epochMillis(entry);
+    if (adhanMs <= 0) return;
+    final at = DateTime.fromMillisecondsSinceEpoch(adhanMs);
     if (at.difference(now) > const Duration(hours: 36)) return;
     final isAr = (payload['languageCode']?.toString() ?? 'ar') == 'ar';
     final key = entry['prayerKey']?.toString() ?? 'dhuhr';
-    final name = isAr ? (entry['nameAr']?.toString() ?? key) : (entry['nameEn']?.toString() ?? key);
-    final dateKey = entry['dateKey']?.toString() ?? '${at.year}-${at.month.toString().padLeft(2, '0')}-${at.day.toString().padLeft(2, '0')}';
+    final name = WindowsPrayerEntryReader.name(entry, isAr: isAr);
+    final dateKey = WindowsPrayerEntryReader.dateKey(entry, at);
 
     if (payload['adhanEnabled'] == true && at.isAfter(now)) {
-      final sound = key == 'fajr'
-          ? (payload['fajrRawSound']?.toString() ?? 'harram_fajr')
-          : (payload['regularRawSound']?.toString() ?? 'harram_regular');
+      final fallbackSound = key == 'fajr' ? (payload['fajrRawSound']?.toString() ?? 'harram_fajr') : (payload['regularRawSound']?.toString() ?? 'harram_regular');
+      final sound = entry['rawSound']?.toString() ?? fallbackSound;
       enqueue(at.difference(now), () => fireAdhan(prayerKey: key, prayerName: name, isAr: isAr, rawSound: sound));
     }
-    final preOffset = (payload['prePrayerOffsetMinutes'] as num?)?.toInt() ?? 5;
-    final preAt = at.subtract(Duration(minutes: preOffset));
+    final preOffset = WindowsPrayerEntryReader.intFlag(payload, 'preAlertOffsetMinutes', 'prePrayerOffsetMinutes', 5);
+    final preMs = WindowsPrayerEntryReader.preAtMillis(entry, preOffset);
+    final preAt = preMs > 0 ? DateTime.fromMillisecondsSinceEpoch(preMs) : at.subtract(Duration(minutes: preOffset));
     if (payload['preAlertEnabled'] == true && preAt.isAfter(now)) {
       enqueue(preAt.difference(now), () => firePreAdhan(prayerName: name, offsetMin: preOffset, isAr: isAr, rawSound: entry['preRawSound']?.toString() ?? 'pre_adhan_chime'));
     }
-    final postMs = (entry['postCheckinEpochMillis'] as num?)?.toInt() ?? 0;
+    final postMs = WindowsPrayerEntryReader.postCheckinMillis(entry);
     final postAt = postMs > 0 ? DateTime.fromMillisecondsSinceEpoch(postMs) : null;
-    if (payload['postPrayerCheckinEnabled'] == true && postAt != null && postAt.isAfter(now)) {
-      enqueue(postAt.difference(now), () => firePostPrayerCheckin(dateKey: dateKey, prayerKey: key, prayerName: name, isAr: isAr, silent: payload['postPrayerSilent'] == true, snoozeMin: (payload['postPrayerSnoozeMinutes'] as num?)?.toInt() ?? 15, suppressedKeys: suppressedKeys));
+    if (WindowsPrayerEntryReader.boolFlag(payload, 'postCheckinEnabled', 'postPrayerCheckinEnabled') && postAt != null && postAt.isAfter(now)) {
+      enqueue(postAt.difference(now), () => firePostPrayerCheckin(
+        dateKey: dateKey, prayerKey: key, prayerName: name, isAr: isAr,
+        silent: WindowsPrayerEntryReader.boolFlag(payload, 'postCheckinSilent', 'postPrayerSilent'),
+        snoozeMin: WindowsPrayerEntryReader.intFlag(payload, 'postCheckinSnoozeMinutes', 'postPrayerSnoozeMinutes', 15),
+        suppressedKeys: suppressedKeys,
+      ));
     }
   }
 }

@@ -13,6 +13,10 @@ class WindowsDesktopStore {
   static const _kIslandShowAzkar = 'win_island_show_azkar';
   static const _kIslandShowSpotlight = 'win_island_show_spotlight';
   static const _kIslandSpotlightInterval = 'win_island_spotlight_interval';
+  static const _kIslandCustomX = 'win_island_custom_x';
+  static const _kIslandIdleDim = 'win_island_idle_dim';
+  static const _kIslandHotkeys = 'win_island_hotkeys';
+  static const _kIslandQuietUntil = 'win_island_quiet_until';
   static const _kLaunchStartup = 'win_launch_at_startup';
   static const _kMinToTray = 'win_minimize_to_tray';
   static const _kAdhanVolume = 'win_adhan_volume';
@@ -35,6 +39,10 @@ class WindowsDesktopStore {
             _prefs.getBool(_kIslandShowSpotlight) ?? true,
         islandSpotlightIntervalMinutes:
             (_prefs.getInt(_kIslandSpotlightInterval) ?? 30).clamp(5, 240),
+        islandCustomXRatio: _prefs.getDouble(_kIslandCustomX) ?? -1.0,
+        islandIdleDimEnabled: _prefs.getBool(_kIslandIdleDim) ?? true,
+        islandHotkeysEnabled: _prefs.getBool(_kIslandHotkeys) ?? true,
+        islandQuietUntilEpochMs: _prefs.getInt(_kIslandQuietUntil) ?? 0,
         launchAtStartup: _prefs.getBool(_kLaunchStartup) ?? false,
         minimizeToTrayOnClose: _prefs.getBool(_kMinToTray) ?? true,
         adhanVolume: (_prefs.getDouble(_kAdhanVolume) ?? 0.85).clamp(0.1, 1.0),
@@ -62,6 +70,10 @@ class WindowsDesktopStore {
           _kIslandSpotlightInterval,
           value.islandSpotlightIntervalMinutes.clamp(5, 240),
         ),
+        _prefs.setDouble(_kIslandCustomX, value.islandCustomXRatio),
+        _prefs.setBool(_kIslandIdleDim, value.islandIdleDimEnabled),
+        _prefs.setBool(_kIslandHotkeys, value.islandHotkeysEnabled),
+        _prefs.setInt(_kIslandQuietUntil, value.islandQuietUntilEpochMs),
         _prefs.setBool(_kLaunchStartup, value.launchAtStartup),
         _prefs.setBool(_kMinToTray, value.minimizeToTrayOnClose),
         _prefs.setDouble(_kAdhanVolume, value.adhanVolume.clamp(0.1, 1.0)),

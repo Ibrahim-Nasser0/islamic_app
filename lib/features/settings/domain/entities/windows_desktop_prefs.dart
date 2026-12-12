@@ -50,6 +50,10 @@ class WindowsDesktopPrefs extends Equatable {
   final bool islandShowAzkar;
   final bool islandShowSpiritualSpotlight;
   final int islandSpotlightIntervalMinutes;
+  final double islandCustomXRatio;
+  final bool islandIdleDimEnabled;
+  final bool islandHotkeysEnabled;
+  final int islandQuietUntilEpochMs;
   final bool launchAtStartup;
   final bool minimizeToTrayOnClose;
   final double adhanVolume;
@@ -63,6 +67,10 @@ class WindowsDesktopPrefs extends Equatable {
     this.islandShowAzkar = true,
     this.islandShowSpiritualSpotlight = true,
     this.islandSpotlightIntervalMinutes = 30,
+    this.islandCustomXRatio = -1.0,
+    this.islandIdleDimEnabled = true,
+    this.islandHotkeysEnabled = true,
+    this.islandQuietUntilEpochMs = 0,
     this.launchAtStartup = false,
     this.minimizeToTrayOnClose = true,
     this.adhanVolume = 0.85,
@@ -77,6 +85,10 @@ class WindowsDesktopPrefs extends Equatable {
     bool? islandShowAzkar,
     bool? islandShowSpiritualSpotlight,
     int? islandSpotlightIntervalMinutes,
+    double? islandCustomXRatio,
+    bool? islandIdleDimEnabled,
+    bool? islandHotkeysEnabled,
+    int? islandQuietUntilEpochMs,
     bool? launchAtStartup,
     bool? minimizeToTrayOnClose,
     double? adhanVolume,
@@ -94,6 +106,13 @@ class WindowsDesktopPrefs extends Equatable {
       islandSpotlightIntervalMinutes: (islandSpotlightIntervalMinutes ??
               this.islandSpotlightIntervalMinutes)
           .clamp(5, 240),
+      islandCustomXRatio: (islandCustomXRatio ?? this.islandCustomXRatio) < 0
+          ? -1.0
+          : (islandCustomXRatio ?? this.islandCustomXRatio).clamp(0.0, 1.0),
+      islandIdleDimEnabled: islandIdleDimEnabled ?? this.islandIdleDimEnabled,
+      islandHotkeysEnabled: islandHotkeysEnabled ?? this.islandHotkeysEnabled,
+      islandQuietUntilEpochMs:
+          islandQuietUntilEpochMs ?? this.islandQuietUntilEpochMs,
       launchAtStartup: launchAtStartup ?? this.launchAtStartup,
       minimizeToTrayOnClose:
           minimizeToTrayOnClose ?? this.minimizeToTrayOnClose,
@@ -111,6 +130,10 @@ class WindowsDesktopPrefs extends Equatable {
         islandShowAzkar,
         islandShowSpiritualSpotlight,
         islandSpotlightIntervalMinutes,
+        islandCustomXRatio,
+        islandIdleDimEnabled,
+        islandHotkeysEnabled,
+        islandQuietUntilEpochMs,
         launchAtStartup,
         minimizeToTrayOnClose,
         adhanVolume,

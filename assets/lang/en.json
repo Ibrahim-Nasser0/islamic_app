@@ -702,5 +702,10 @@
   "hero_juz_short": "Juz {juz}",
   "hero_wird_done_badge": "✓ Daily Wird",
   "hero_wird_pending_badge": "Continue Wird",
-  "hero_tasbeeh_short": "Tasbeeh: {count}"
+  "hero_tasbeeh_short": "Tasbeeh: {count}",
+  "win_island_idle_dim_title": "Subtle Idle Dimming",
+  "win_island_idle_dim_sub": "Softly dim the compact Island while working and brighten on hover",
+  "win_island_hotkeys_title": "Global Keyboard Hotkeys",
+  "win_island_hotkeys_sub": "Ctrl+Alt+N toggle Island • Ctrl+Alt+S quick +1 Salawat ﷺ",
+  "win_island_recenter_btn": "Re-center Island on Top Edge"
 }

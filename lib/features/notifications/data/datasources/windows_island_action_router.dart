@@ -12,13 +12,59 @@ class WindowsIslandActionRouter {
   Future<void> Function()? onSalawatAction;
   Future<void> Function(String dateKey, PrayerType type)? onPrayerCheckinAction;
   Future<void> Function()? onDhikrCountStepAction;
+  Future<void> Function()? onDhikrSkipAction;
   Future<void> Function()? onWirdMarkDoneAction;
   Future<void> Function()? onHadithNextAction;
   Future<void> Function(bool minimized)? onToggleMiniAction;
+  Future<void> Function({bool forceSalawat})? onTasbeehStepAction;
+  VoidCallback? onTasbeehSwitchAction;
+  VoidCallback? onFocusToggleAction;
+  Future<void> Function()? onDndToggleAction;
+  Future<void> Function()? onAudioToggleAction;
+  Future<void> Function(double xRatio)? onSaveIslandPositionAction;
   AzkarSnapshotProvider? azkarSnapshotProvider;
+  CompactExtrasProvider? compactExtrasProvider;
   VoidCallback? onOpenApp;
 
-  /// Routes an interactive Island button or notification action by [actionId].
+  void setBasic({
+    void Function(String tooltip)? trayTooltip,
+    Future<void> Function()? salawat,
+    Future<void> Function(String dateKey, PrayerType type)? prayerCheckin,
+    AzkarSnapshotProvider? azkarProvider,
+    Future<void> Function()? dhikrStep,
+    Future<void> Function()? wirdDone,
+    Future<void> Function()? hadithNext,
+    Future<void> Function(bool minimized)? toggleMini,
+    VoidCallback? openApp,
+  }) {
+    onTrayTooltipChanged = trayTooltip;
+    onSalawatAction = salawat;
+    onPrayerCheckinAction = prayerCheckin;
+    azkarSnapshotProvider = azkarProvider;
+    onDhikrCountStepAction = dhikrStep;
+    onWirdMarkDoneAction = wirdDone;
+    onHadithNextAction = hadithNext;
+    onToggleMiniAction = toggleMini;
+    onOpenApp = openApp;
+  }
+
+  void setPro({
+    CompactExtrasProvider? extras, Future<void> Function()? dhikrSkip,
+    Future<void> Function({bool forceSalawat})? tasbeehStep, VoidCallback? tasbeehSwitch,
+    VoidCallback? focusToggle, Future<void> Function()? dndToggle,
+    Future<void> Function()? audioToggle, Future<void> Function(double xRatio)? saveX,
+  }) {
+    compactExtrasProvider = extras ?? compactExtrasProvider;
+    onDhikrSkipAction = dhikrSkip ?? onDhikrSkipAction;
+    onTasbeehStepAction = tasbeehStep ?? onTasbeehStepAction;
+    onTasbeehSwitchAction = tasbeehSwitch ?? onTasbeehSwitchAction;
+    onFocusToggleAction = focusToggle ?? onFocusToggleAction;
+    onDndToggleAction = dndToggle ?? onDndToggleAction;
+    onAudioToggleAction = audioToggle ?? onAudioToggleAction;
+    onSaveIslandPositionAction = saveX ?? onSaveIslandPositionAction;
+  }
+
+  /// Routes an interactive Island button, drag event, hotkey, or notification action.
   Future<void> handle({
     required String actionId,
     required Map<String, dynamic> payload,
@@ -37,14 +83,53 @@ class WindowsIslandActionRouter {
     final prayerKey = payload['prayerKey']?.toString() ?? '';
     switch (actionId) {
       case 'toggle_mini_island':
+      case 'hotkey_toggle_mini':
         await onToggleMiniAction?.call(payload['minimized'] == 'true');
+        return;
+      case 'save_island_x':
+        final x = double.tryParse(payload['xRatio']?.toString() ?? '-1') ?? -1.0;
+        if (x >= 0) await onSaveIslandPositionAction?.call(x.clamp(0.0, 1.0));
         return;
       case 'dhikr_count_step':
         await onDhikrCountStepAction?.call();
         refreshCompact();
         return;
+      case 'azkar_skip':
+        await onDhikrSkipAction?.call();
+        refreshCompact();
+        return;
+      case 'tasbeeh_step':
+        await onTasbeehStepAction?.call(forceSalawat: false);
+        refreshCompact();
+        return;
+      case 'hotkey_quick_tasbeeh':
+        await onTasbeehStepAction?.call(forceSalawat: true);
+        refreshCompact();
+        return;
+      case 'tasbeeh_switch_formula':
+        onTasbeehSwitchAction?.call();
+        refreshCompact();
+        return;
+      case 'focus_toggle':
+        onFocusToggleAction?.call();
+        refreshCompact();
+        return;
+      case 'dnd_toggle':
+        await onDndToggleAction?.call();
+        refreshCompact();
+        return;
+      case 'audio_toggle':
+        await onAudioToggleAction?.call();
+        refreshCompact();
+        return;
+      case 'audio_stop':
+        await stopAudio();
+        refreshCompact();
+        return;
       case 'wird_mark_done':
         await onWirdMarkDoneAction?.call();
+        refreshCompact();
+        break;
       case 'hadith_next':
         await onHadithNextAction?.call();
         await spotlight.triggerNow(isAr: isAr, forceHadith: true);
@@ -58,12 +143,15 @@ class WindowsIslandActionRouter {
         return;
       case 'salawat_plus_one':
         await onSalawatAction?.call();
+      case 'prayer_grace_done':
       case 'post_prayer_done':
         final type = PrayerType.values.where((p) => p.name == prayerKey).firstOrNull;
         if (type != null) {
           setSuppressed(dateKey, prayerKey, true);
           await onPrayerCheckinAction?.call(dateKey, type);
         }
+        refreshCompact();
+        if (actionId == 'prayer_grace_done') return;
       case 'post_prayer_snooze':
         final snooze = int.tryParse(payload['snoozeMin']?.toString() ?? '15') ?? 15;
         final name = payload['prayerName']?.toString() ?? prayerKey;

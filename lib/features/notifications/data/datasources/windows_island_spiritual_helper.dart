@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import 'windows_island_bridge.dart';
+import 'windows_island_compact_payload.dart';
 
 /// Snapshot of the currently active incomplete timed dhikr shown inside Dynamic Island.
 class IslandAzkarSnapshot {
@@ -45,6 +46,10 @@ class IslandSpiritualCard {
 typedef AzkarSnapshotProvider = IslandAzkarSnapshot? Function({required bool isAr});
 typedef SpiritualCardProvider = Future<IslandSpiritualCard?> Function({
   required bool preferHadith,
+  required bool isAr,
+});
+typedef CompactExtrasProvider = WindowsIslandCompactExtras Function({
+  required List<Map<String, dynamic>> prayerEntries,
   required bool isAr,
 });
 

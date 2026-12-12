@@ -5,6 +5,9 @@ import 'package:gap/gap.dart';
 
 import '../../../../../core/services/windows/windows_desktop_cubit.dart';
 import '../../../../../core/utils/extensions.dart';
+import '../../../../../core/utils/haptics.dart';
+import '../../../../../core/widgets/animations/button_animation.dart';
+import '../../../../../core/widgets/custom_button.dart';
 import '../../../../../core/widgets/custom_segmented_control.dart';
 import '../../../../../core/widgets/custom_switcher_tile.dart';
 import '../../../domain/entities/windows_desktop_prefs.dart';
@@ -76,6 +79,34 @@ class SettingsDesktopIslandOptions extends StatelessWidget {
           value: prefs.islandMinimized,
           onChanged: cubit.setIslandMinimized,
         ),
+        Gap(4.h.clamp(3.0, 6.0)),
+        CustomSwitcherTile(
+          icon: Icons.opacity_rounded,
+          title: 'win_island_idle_dim_title'.tr(),
+          subtitle: 'win_island_idle_dim_sub'.tr(),
+          value: prefs.islandIdleDimEnabled,
+          onChanged: cubit.setIdleDimEnabled,
+        ),
+        Gap(4.h.clamp(3.0, 6.0)),
+        CustomSwitcherTile(
+          icon: Icons.keyboard_rounded,
+          title: 'win_island_hotkeys_title'.tr(),
+          subtitle: 'win_island_hotkeys_sub'.tr(),
+          value: prefs.islandHotkeysEnabled,
+          onChanged: cubit.setHotkeysEnabled,
+        ),
+        if (prefs.islandCustomXRatio >= 0) ...[
+          Gap(8.h.clamp(6.0, 10.0)),
+          CustomButton(
+            text: 'win_island_recenter_btn'.tr(),
+            icon: Icons.center_focus_strong_rounded,
+            isOutlined: true,
+            onPressed: () {
+              AppHaptics.light();
+              cubit.resetCustomPosition();
+            },
+          ).buttonAnimation(),
+        ],
       ],
     );
   }

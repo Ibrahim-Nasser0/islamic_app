@@ -16,6 +16,7 @@ import 'package:islamic_app/features/notifications/data/datasources/windows_alar
 import 'package:islamic_app/features/notifications/data/datasources/windows_alarm_runtime.dart';
 import 'package:islamic_app/features/notifications/data/datasources/windows_audio_player.dart';
 import 'package:islamic_app/features/notifications/data/datasources/windows_island_bridge.dart';
+import 'package:islamic_app/features/notifications/data/datasources/windows_island_compact_payload.dart';
 import 'package:islamic_app/features/notifications/data/datasources/windows_island_spiritual_helper.dart';
 import 'package:islamic_app/features/settings/data/datasources/windows_desktop_store.dart';
 import 'package:islamic_app/features/settings/domain/entities/windows_desktop_prefs.dart';
@@ -55,6 +56,7 @@ class _RecordingIslandBridge extends WindowsIslandBridge {
     String compactAzkarSnippet = '',
     String azkarActionLabel = '',
     double azkarProgress = 0.0,
+    WindowsIslandCompactExtras extras = const WindowsIslandCompactExtras(),
   }) async {
     calls.add('updateCompact:$prayerName:$countdownText:azkar=$azkarActive');
     lastCompact = {
@@ -64,6 +66,7 @@ class _RecordingIslandBridge extends WindowsIslandBridge {
       'azkarText': azkarText,
       'azkarActionLabel': azkarActionLabel,
       'azkarProgress': azkarProgress,
+      'extras': extras,
     };
   }
 

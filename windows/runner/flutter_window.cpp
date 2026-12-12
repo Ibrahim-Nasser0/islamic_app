@@ -121,24 +121,54 @@ void FlutterWindow::SetupIslandChannel() {
                                 ? noorak::IslandPosition::kTopLeft
                                 : noorak::IslandPosition::kTopCenter);
           island_window_->Configure(
-              mode, pos, GetBoolArg(*args, "hideInFullscreen", true),
+              mode, pos,
+              static_cast<float>(GetDoubleArg(*args, "customXRatio", -1.0)),
+              GetBoolArg(*args, "hideInFullscreen", true),
+              GetBoolArg(*args, "idleDimEnabled", true),
+              GetBoolArg(*args, "hotkeysEnabled", true),
               GetBoolArg(*args, "isDark", true),
               GetBoolArg(*args, "isRtl", true),
               GetBoolArg(*args, "isMinimized", false));
         } else if (call.method_name() == "updateCompact" && args) {
-          island_window_->UpdateCompact(
-              noorak::Utf8ToWide(GetStringArg(*args, "prayerName")),
-              noorak::Utf8ToWide(GetStringArg(*args, "countdown")),
-              noorak::Utf8ToWide(GetStringArg(*args, "timeText")),
-              static_cast<float>(GetDoubleArg(*args, "progress", 0.0)),
-              noorak::Utf8ToWide(GetStringArg(*args, "openAppLabel")),
-              noorak::Utf8ToWide(GetStringArg(*args, "salawatLabel")),
-              GetBoolArg(*args, "azkarActive", false),
-              noorak::Utf8ToWide(GetStringArg(*args, "azkarHeader")),
-              noorak::Utf8ToWide(GetStringArg(*args, "azkarText")),
-              noorak::Utf8ToWide(GetStringArg(*args, "compactAzkarSnippet")),
-              noorak::Utf8ToWide(GetStringArg(*args, "azkarActionLabel")),
-              static_cast<float>(GetDoubleArg(*args, "azkarProgress", 0.0)));
+          noorak::IslandModel patch;
+          patch.prayer_name = noorak::Utf8ToWide(GetStringArg(*args, "prayerName"));
+          patch.countdown = noorak::Utf8ToWide(GetStringArg(*args, "countdown"));
+          patch.time_text = noorak::Utf8ToWide(GetStringArg(*args, "timeText"));
+          patch.progress = static_cast<float>(GetDoubleArg(*args, "progress", 0.0));
+          patch.open_app_label = noorak::Utf8ToWide(GetStringArg(*args, "openAppLabel"));
+          patch.salawat_label = noorak::Utf8ToWide(GetStringArg(*args, "salawatLabel"));
+          patch.pre_adhan_active = GetBoolArg(*args, "preAdhanActive", false);
+          patch.pre_adhan_label = noorak::Utf8ToWide(GetStringArg(*args, "preAdhanLabel"));
+          patch.prayer_grace_active = GetBoolArg(*args, "prayerGraceActive", false);
+          patch.prayer_grace_title = noorak::Utf8ToWide(GetStringArg(*args, "prayerGraceTitle"));
+          patch.prayer_grace_action_label = noorak::Utf8ToWide(GetStringArg(*args, "prayerGraceActionLabel"));
+          patch.grace_date_key = GetStringArg(*args, "graceDateKey");
+          patch.grace_prayer_key = GetStringArg(*args, "gracePrayerKey");
+          patch.focus_active = GetBoolArg(*args, "focusActive", false);
+          patch.focus_label = noorak::Utf8ToWide(GetStringArg(*args, "focusLabel"));
+          patch.focus_progress = static_cast<float>(GetDoubleArg(*args, "focusProgress", 0.0));
+          patch.focus_btn_label = noorak::Utf8ToWide(GetStringArg(*args, "focusBtnLabel"));
+          patch.dnd_active = GetBoolArg(*args, "dndActive", false);
+          patch.dnd_label = noorak::Utf8ToWide(GetStringArg(*args, "dndLabel"));
+          patch.seasonal_banner = noorak::Utf8ToWide(GetStringArg(*args, "seasonalBanner"));
+          patch.tasbeeh_formula = noorak::Utf8ToWide(GetStringArg(*args, "tasbeehFormula"));
+          patch.tasbeeh_count_text = noorak::Utf8ToWide(GetStringArg(*args, "tasbeehCountText"));
+          patch.tasbeeh_progress = static_cast<float>(GetDoubleArg(*args, "tasbeehProgress", 0.0));
+          patch.tasbeeh_action_label = noorak::Utf8ToWide(GetStringArg(*args, "tasbeehActionLabel"));
+          patch.azkar_active = GetBoolArg(*args, "azkarActive", false);
+          patch.azkar_header = noorak::Utf8ToWide(GetStringArg(*args, "azkarHeader"));
+          patch.azkar_text = noorak::Utf8ToWide(GetStringArg(*args, "azkarText"));
+          patch.compact_azkar_snippet = noorak::Utf8ToWide(GetStringArg(*args, "compactAzkarSnippet"));
+          patch.azkar_action_label = noorak::Utf8ToWide(GetStringArg(*args, "azkarActionLabel"));
+          patch.azkar_skip_label = noorak::Utf8ToWide(GetStringArg(*args, "azkarSkipLabel"));
+          patch.azkar_progress = static_cast<float>(GetDoubleArg(*args, "azkarProgress", 0.0));
+          patch.wird_title = noorak::Utf8ToWide(GetStringArg(*args, "wirdTitle"));
+          patch.wird_text = noorak::Utf8ToWide(GetStringArg(*args, "wirdText"));
+          patch.wird_done = GetBoolArg(*args, "wirdDone", false);
+          patch.wird_action_label = noorak::Utf8ToWide(GetStringArg(*args, "wirdActionLabel"));
+          patch.audio_playing = GetBoolArg(*args, "audioPlaying", false);
+          patch.audio_title = noorak::Utf8ToWide(GetStringArg(*args, "audioTitle"));
+          island_window_->ApplyCompactState(patch);
         } else if (call.method_name() == "showAlert" && args) {
           std::map<std::string, std::string> meta;
           for (const auto& kv : *args) {
@@ -193,7 +223,9 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
 
   switch (message) {
     case WM_FONTCHANGE:
-      flutter_controller_->engine()->ReloadSystemFonts();
+      if (flutter_controller_ && flutter_controller_->engine()) {
+        flutter_controller_->engine()->ReloadSystemFonts();
+      }
       break;
     case WM_POWERBROADCAST:
       if ((wparam == PBT_APMRESUMEAUTOMATIC ||

@@ -702,5 +702,10 @@
   "hero_juz_short": "ج {juz}",
   "hero_wird_done_badge": "✓ ورد اليوم",
   "hero_wird_pending_badge": "واصل وردك",
-  "hero_tasbeeh_short": "التسبيح: {count}"
+  "hero_tasbeeh_short": "التسبيح: {count}",
+  "win_island_idle_dim_title": "تعتيم هادئ عند الخمول",
+  "win_island_idle_dim_sub": "تخفيف شفافية الجزيرة المصغّرة تلقائياً أثناء العمل وتوضيحها عند التمرير",
+  "win_island_hotkeys_title": "اختصارات لوحة المفاتيح العالمية",
+  "win_island_hotkeys_sub": "Ctrl+Alt+N لتصغير/تكبير الجزيرة • Ctrl+Alt+S لتسبيح سريع +1 ﷺ",
+  "win_island_recenter_btn": "إعادة توسيط الجزيرة أعلى الشاشة"
 }

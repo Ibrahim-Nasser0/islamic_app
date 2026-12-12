@@ -6,10 +6,19 @@ import 'package:get_it/get_it.dart';
 import '../../../features/azkar/presentation/cubit/timed_azkar_cubit.dart';
 import '../../../features/azkar/presentation/cubit/timed_azkar_state.dart';
 import '../../../features/hadith/presentation/cubit/daily_hadith_cubit.dart';
+import '../../../features/home/domain/entities/prayer_time_entry.dart';
+import '../../../features/notifications/data/datasources/windows_alarm_runtime.dart';
+import '../../../features/notifications/data/datasources/windows_island_compact_payload.dart';
 import '../../../features/notifications/data/datasources/windows_island_spiritual_helper.dart';
+import '../../../features/notifications/data/datasources/windows_live_hud_snapshot.dart';
 import '../../../features/quran/presentation/cubit/daily_wird_cubit.dart';
+import '../../../features/seasonal/presentation/cubit/eid_audio_cubit.dart';
+import '../../../features/worship_stats/presentation/cubit/worship_checkin_cubit.dart';
+import 'windows_island_focus_service.dart';
+import 'windows_island_seasonal_helper.dart';
+import 'windows_island_tasbeeh_helper.dart';
 
-/// Builds live Azkar, Hadith, and Daily Wird content for the Windows Dynamic Island.
+/// Builds live Azkar, Tasbeeh, Focus, Seasonal, Audio, Hadith, & Wird content for Dynamic Island.
 class WindowsIslandContentProvider {
   const WindowsIslandContentProvider._();
 
@@ -98,6 +107,68 @@ class WindowsIslandContentProvider {
       debugPrint('[WindowsIslandContentProvider] Spiritual card error: $e');
     }
     return null;
+  }
+
+  static WindowsIslandCompactExtras buildCompactExtras(
+    GetIt sl, {
+    required List<Map<String, dynamic>> prayerEntries,
+    required bool isAr,
+  }) {
+    final now = DateTime.now();
+    final completedToday = sl.isRegistered<WorshipCheckinCubit>()
+        ? sl<WorshipCheckinCubit>().state
+        : const <PrayerType>{};
+    final live = WindowsLiveHudSnapshot.compute(
+      entries: prayerEntries,
+      now: now,
+      isAr: isAr,
+      completedToday: completedToday,
+    );
+    final focus = sl.isRegistered<WindowsIslandFocusService>()
+        ? sl<WindowsIslandFocusService>().snapshot(isAr: isAr, nextPrayerName: live.nextPrayerName)
+        : const IslandFocusSnapshot();
+    final tasbeeh = sl.isRegistered<WindowsIslandTasbeehHelper>()
+        ? sl<WindowsIslandTasbeehHelper>().snapshot(isAr: isAr)
+        : const IslandTasbeehSnapshot();
+    final seasonal = WindowsIslandSeasonalHelper.build(
+      sl,
+      prayerEntries: prayerEntries,
+      now: now,
+      isAr: isAr,
+    );
+    final adhanAudio = sl.isRegistered<WindowsAlarmRuntime>() && sl<WindowsAlarmRuntime>().isAudioPlaying;
+    final eidAudio = EidAudioCubit.globalIsPlaying.value;
+    final audioTitle = adhanAudio
+        ? (isAr ? 'الأذان يصدح الآن' : 'Adhan Playing')
+        : (eidAudio ? (isAr ? 'تكبيرات العيد' : 'Eid Takbeerat') : '');
+
+    return WindowsIslandCompactExtras(
+      azkarSkipLabel: isAr ? 'إتمام الذكر' : 'Finish Dhikr',
+      preAdhanActive: live.preAdhanActive,
+      preAdhanLabel: live.preAdhanLabel,
+      prayerGraceActive: live.prayerGraceActive,
+      prayerGraceTitle: live.prayerGraceTitle,
+      prayerGraceActionLabel: live.prayerGraceActionLabel,
+      graceDateKey: live.graceDateKey,
+      gracePrayerKey: live.gracePrayerKey,
+      focusActive: focus.focusActive,
+      focusLabel: focus.focusLabel,
+      focusProgress: focus.focusProgress,
+      focusBtnLabel: focus.focusButtonLabel,
+      dndActive: focus.dndActive,
+      dndLabel: focus.dndLabel,
+      seasonalBanner: seasonal.seasonalBanner,
+      tasbeehFormula: tasbeeh.formula,
+      tasbeehCountText: tasbeeh.countText,
+      tasbeehProgress: tasbeeh.progress,
+      tasbeehActionLabel: tasbeeh.actionLabel,
+      wirdTitle: seasonal.wirdTitle,
+      wirdText: seasonal.wirdText,
+      wirdDone: seasonal.wirdDone,
+      wirdActionLabel: seasonal.wirdActionLabel,
+      audioPlaying: adhanAudio || eidAudio,
+      audioTitle: audioTitle,
+    );
   }
 
   static String _periodTitle(AzkarTimePeriod period, {required bool isAr}) {

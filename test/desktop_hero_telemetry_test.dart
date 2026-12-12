@@ -10,6 +10,8 @@ import 'package:islamic_app/features/home/views/widgets/kaaba_atmospheric_hero_c
 import 'package:islamic_app/features/worship_stats/domain/entities/worship_dashboard_summary.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'helpers/home_layout_fakes.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -79,10 +81,13 @@ void main() {
 
       await tester.pumpWidget(
         EasyLocalization(
+          key: ValueKey(locale),
           supportedLocales: const [Locale('ar'), Locale('en')],
           path: 'assets/lang',
           fallbackLocale: const Locale('ar'),
           startLocale: locale,
+          saveLocale: false,
+          assetLoader: const FileJsonAssetLoader(),
           child: ScreenUtilInit(
             designSize: size,
             builder: (_, _) => Builder(

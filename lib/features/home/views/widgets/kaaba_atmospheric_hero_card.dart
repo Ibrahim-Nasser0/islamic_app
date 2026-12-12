@@ -108,41 +108,34 @@ class KaabaAtmosphericHeroCard extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              // Subtle atmospheric celestial light bloom in upper corner
+              // Cache intricate geometric & celestial art separately from 1s countdown updates
               Positioned.fill(
                 child: ExcludeSemantics(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: RadialGradient(
-                        center: Alignment(isRtl ? -0.82 : 0.82, -0.78),
-                        radius: 1.05,
-                        colors: [
-                          atmosphere.accentColor.withValues(alpha: 0.14),
-                          Colors.transparent,
-                        ],
-                      ),
+                  child: RepaintBoundary(
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned.fill(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: RadialGradient(
+                                center: Alignment(isRtl ? -0.82 : 0.82, -0.78), radius: 1.05,
+                                colors: [atmosphere.accentColor.withValues(alpha: 0.14), Colors.transparent],
+                              ),
+                            ),
+                          ),
+                        ),
+                        Positioned.fill(child: CustomPaint(painter: SettingsHeroPainter(goldColor: atmosphere.accentColor, textDirection: dir))),
+                        PositionedDirectional(
+                          bottom: -8.h, end: -6.w,
+                          child: Opacity(opacity: 0.26, child: KaabaSilhouetteArt(goldColor: atmosphere.accentColor, phase: atmosphere.phase)),
+                        ),
+                        ManuscriptCorners(color: atmosphere.accentColor.withValues(alpha: 0.38)),
+                      ],
                     ),
                   ),
                 ),
               ),
-              Positioned.fill(
-                child: ExcludeSemantics(
-                  child: CustomPaint(
-                    painter: SettingsHeroPainter(goldColor: atmosphere.accentColor, textDirection: dir),
-                  ),
-                ),
-              ),
-              PositionedDirectional(
-                bottom: -8.h,
-                end: -6.w,
-                child: ExcludeSemantics(
-                  child: Opacity(
-                    opacity: 0.26,
-                    child: KaabaSilhouetteArt(goldColor: atmosphere.accentColor, phase: atmosphere.phase),
-                  ),
-                ),
-              ),
-              ManuscriptCorners(color: atmosphere.accentColor.withValues(alpha: 0.38)),
               if (widescreenDesktop)
                 HomeDesktopHeroContent(
                   location: location, hijriDate: hijriDate, gregorianDate: gregorianDate,

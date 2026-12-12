@@ -11,6 +11,7 @@ import 'windows_audio_player.dart';
 import 'windows_compact_hud_snapshot.dart';
 import 'windows_island_action_router.dart';
 import 'windows_island_bridge.dart';
+import 'windows_island_compact_payload.dart';
 import 'windows_island_spiritual_helper.dart';
 
 /// In-process Windows timer runtime managing Prayer, Pre-Adhan, Check-In, Salawat, & Island HUD.
@@ -26,21 +27,17 @@ class WindowsAlarmRuntime {
   final List<Timer> _prayerTimers = [];
   Timer? _salawatTimer;
   Timer? _ticker;
+  bool _preAdhanTickerActive = false;
+  String _lastCompactSig = '';
   final Set<String> _suppressedCheckins = {};
   List<Map<String, dynamic>> _prayerEntries = const [];
   Map<String, dynamic> _lastPrayerPayload = const {};
   Map<String, dynamic> _lastSalawatPayload = const {};
 
   WindowsAlarmRuntime({
-    required WindowsIslandBridge island,
-    WindowsAlarmAudioPlayer? audio,
-    WindowsDesktopStore? desktopStore,
-    WorshipStatsDao? worshipStatsDao,
-    DateTime Function()? clock,
-  })  : _island = island,
-        _audio = audio ?? AudioPlayersWindowsAlarmPlayer(),
-        _desktopStore = desktopStore,
-        _clock = clock ?? DateTime.now {
+    required WindowsIslandBridge island, WindowsAlarmAudioPlayer? audio,
+    WindowsDesktopStore? desktopStore, WorshipStatsDao? worshipStatsDao, DateTime Function()? clock,
+  })  : _island = island, _audio = audio ?? AudioPlayersWindowsAlarmPlayer(), _desktopStore = desktopStore, _clock = clock ?? DateTime.now {
     _dispatcher = WindowsAlarmDispatcher(island: _island, audio: _audio, desktopStore: desktopStore, worshipStatsDao: worshipStatsDao);
     _spotlight = WindowsSpiritualSpotlightScheduler(_island);
   }
@@ -50,32 +47,37 @@ class WindowsAlarmRuntime {
   bool get _isAr => (_lastPrayerPayload['languageCode']?.toString() ?? 'ar') == 'ar';
 
   void configureCallbacks({
-    WindowsToastInvoker? toastInvoker,
-    VoidCallback? onAdhanStarted,
-    void Function(String tooltip)? onTrayTooltipChanged,
-    Future<void> Function()? onSalawatAction,
+    WindowsToastInvoker? toastInvoker, VoidCallback? onAdhanStarted,
+    void Function(String tooltip)? onTrayTooltipChanged, Future<void> Function()? onSalawatAction,
     Future<void> Function(String dateKey, PrayerType type)? onPrayerCheckinAction,
-    AzkarSnapshotProvider? azkarSnapshotProvider,
-    SpiritualCardProvider? spiritualCardProvider,
-    Future<void> Function()? onDhikrCountStepAction,
-    Future<void> Function()? onWirdMarkDoneAction,
-    Future<void> Function()? onHadithNextAction,
-    Future<void> Function(bool minimized)? onToggleMiniAction,
+    AzkarSnapshotProvider? azkarSnapshotProvider, SpiritualCardProvider? spiritualCardProvider,
+    Future<void> Function()? onDhikrCountStepAction, Future<void> Function()? onWirdMarkDoneAction,
+    Future<void> Function()? onHadithNextAction, Future<void> Function(bool minimized)? onToggleMiniAction,
     VoidCallback? onOpenApp,
   }) {
     _dispatcher.toastInvoker = toastInvoker;
     _dispatcher.onAdhanStarted = onAdhanStarted;
-    _actions.onTrayTooltipChanged = onTrayTooltipChanged;
-    _actions.onSalawatAction = onSalawatAction;
-    _actions.onPrayerCheckinAction = onPrayerCheckinAction;
-    _actions.azkarSnapshotProvider = azkarSnapshotProvider;
     _spotlight.cardProvider = spiritualCardProvider;
-    _actions.onDhikrCountStepAction = onDhikrCountStepAction;
-    _actions.onWirdMarkDoneAction = onWirdMarkDoneAction;
-    _actions.onHadithNextAction = onHadithNextAction;
-    _actions.onToggleMiniAction = onToggleMiniAction;
-    _actions.onOpenApp = onOpenApp;
+    _actions.setBasic(
+      trayTooltip: onTrayTooltipChanged, salawat: onSalawatAction, prayerCheckin: onPrayerCheckinAction,
+      azkarProvider: azkarSnapshotProvider, dhikrStep: onDhikrCountStepAction, wirdDone: onWirdMarkDoneAction,
+      hadithNext: onHadithNextAction, toggleMini: onToggleMiniAction, openApp: onOpenApp,
+    );
   }
+
+  /// Registers Phase 2 Pro callbacks without bloating [configureCallbacks].
+  void configureProCallbacks({
+    CompactExtrasProvider? compactExtrasProvider, Future<void> Function()? onDhikrSkipAction,
+    Future<void> Function({bool forceSalawat})? onTasbeehStepAction, VoidCallback? onTasbeehSwitchAction,
+    VoidCallback? onFocusToggleAction, Future<void> Function()? onDndToggleAction,
+    Future<void> Function()? onAudioToggleAction, Future<void> Function(double xRatio)? onSaveIslandPositionAction,
+  }) => _actions.setPro(
+        extras: compactExtrasProvider, dhikrSkip: onDhikrSkipAction, tasbeehStep: onTasbeehStepAction,
+        tasbeehSwitch: onTasbeehSwitchAction, focusToggle: onFocusToggleAction,
+        dndToggle: onDndToggleAction, audioToggle: onAudioToggleAction, saveX: onSaveIslandPositionAction,
+      );
+
+  List<Map<String, dynamic>> get prayerEntries => _prayerEntries;
 
   void setPostPrayerSuppressed(String dateKey, String prayerKey, bool suppressed) {
     final k = '$dateKey:$prayerKey';
@@ -94,8 +96,7 @@ class WindowsAlarmRuntime {
     for (final entry in _prayerEntries) {
       _dispatcher.schedulePrayerEntry(entry: entry, payload: payload, now: now, suppressedKeys: _suppressedCheckins, enqueue: _scheduleTimer);
     }
-    _ticker?.cancel();
-    _ticker = Timer.periodic(const Duration(seconds: 30), (_) => refreshCompactStatus());
+    _resetTicker(fast: false);
     refreshCompactStatus();
     resyncSpiritualSpotlight();
   }
@@ -120,8 +121,9 @@ class WindowsAlarmRuntime {
 
   void resyncSpiritualSpotlight() {
     final prefs = _desktopStore?.load();
+    final isQuiet = (prefs?.islandQuietUntilEpochMs ?? 0) > _clock().millisecondsSinceEpoch;
     _spotlight.configureSchedule(
-      enabled: prefs?.islandShowSpiritualSpotlight ?? true,
+      enabled: (prefs?.islandShowSpiritualSpotlight ?? true) && !isQuiet,
       intervalMinutes: prefs?.islandSpotlightIntervalMinutes ?? 30,
       isArProvider: () => _isAr,
     );
@@ -132,11 +134,10 @@ class WindowsAlarmRuntime {
 
   Future<void> previewAdhan(Map<String, dynamic> payload) {
     final isAr = (payload['languageCode']?.toString() ?? 'ar') == 'ar';
+    final name = isAr ? (payload['titleAr'] ?? payload['nameAr'] ?? 'الفجر') : (payload['titleEn'] ?? payload['nameEn'] ?? 'Fajr');
+    final sound = (payload['rawSound'] ?? payload['regularRawSound'] ?? 'harram_regular').toString();
     return _dispatcher.fireAdhan(
-      prayerKey: payload['prayerKey']?.toString() ?? 'dhuhr',
-      prayerName: isAr ? (payload['nameAr']?.toString() ?? 'الظهر') : (payload['nameEn']?.toString() ?? 'Dhuhr'),
-      isAr: isAr,
-      rawSound: payload['regularRawSound']?.toString() ?? 'harram_regular',
+      prayerKey: payload['prayerKey']?.toString() ?? 'dhuhr', prayerName: '$name', isAr: isAr, rawSound: sound,
     );
   }
 
@@ -154,34 +155,38 @@ class WindowsAlarmRuntime {
   void refreshCompactStatus() {
     final snap = WindowsCompactHudSnapshot.compute(entries: _prayerEntries, now: _clock(), isAr: _isAr);
     final azkar = (_desktopStore?.load().islandShowAzkar ?? true) ? _actions.azkarSnapshotProvider?.call(isAr: _isAr) : null;
-    if (snap == null && azkar == null) return;
+    final extras = _actions.compactExtrasProvider?.call(prayerEntries: _prayerEntries, isAr: _isAr) ?? const WindowsIslandCompactExtras();
+    if (extras.preAdhanActive != _preAdhanTickerActive) _resetTicker(fast: extras.preAdhanActive);
+    if (snap == null && azkar == null && !extras.focusActive && !extras.audioPlaying) return;
     if (snap != null) _actions.onTrayTooltipChanged?.call(snap.tooltip);
+    final pName = snap?.prayerName ?? (_isAr ? 'نُورَك' : 'Noorak'), cd = snap?.countdownText ?? '--:--';
+    final sig = '$pName|$cd|${azkar?.header}|${azkar?.actionLabel}|${extras.preAdhanLabel}|${extras.prayerGraceActive}|${extras.focusLabel}|${extras.tasbeehFormula}|${extras.tasbeehCountText}|${extras.wirdDone}|${extras.wirdTitle}|${extras.audioPlaying}|${extras.dndLabel}|${extras.seasonalBanner}';
+    if (sig == _lastCompactSig) return;
+    _lastCompactSig = sig;
     unawaited(_island.updateCompact(
-      prayerName: snap?.prayerName ?? (_isAr ? 'نُورَك' : 'Noorak'),
-      countdownText: snap?.countdownText ?? '--:--', timeText: snap?.timeText ?? '', progress: snap?.progress ?? 0.0,
+      prayerName: pName, countdownText: cd, timeText: snap?.timeText ?? '', progress: snap?.progress ?? 0.0,
       openAppLabel: snap?.openAppLabel ?? (_isAr ? 'فتح نُورَك' : 'Open Noorak'), salawatLabel: snap?.salawatLabel ?? '+1 ﷺ',
-      azkarActive: azkar != null, azkarHeader: azkar?.header ?? '', azkarText: azkar?.text ?? '',
-      compactAzkarSnippet: azkar?.compactSnippet ?? '', azkarActionLabel: azkar?.actionLabel ?? '', azkarProgress: azkar?.progress ?? 0.0,
+      azkarActive: azkar != null, azkarHeader: azkar?.header ?? '', azkarText: azkar?.text ?? '', compactAzkarSnippet: azkar?.compactSnippet ?? '',
+      azkarActionLabel: azkar?.actionLabel ?? '', azkarProgress: azkar?.progress ?? 0.0, extras: extras,
     ));
+  }
+
+  void _resetTicker({required bool fast}) {
+    _preAdhanTickerActive = fast;
+    _ticker?.cancel();
+    _ticker = Timer.periodic(Duration(seconds: fast ? 1 : 30), (_) => refreshCompactStatus());
   }
 
   Future<void> stopAudio() => _audio.stop();
   Future<void> setVolume(double volume) => _audio.setVolume(volume);
   void cancelAllPrayerAlarms() => _cancelPrayerTimers();
-
   Future<void> dispose() async {
-    _cancelPrayerTimers();
-    _salawatTimer?.cancel();
-    _ticker?.cancel();
-    _spotlight.dispose();
-    await _audio.dispose();
+    _cancelPrayerTimers(); _salawatTimer?.cancel(); _ticker?.cancel(); _spotlight.dispose(); await _audio.dispose();
   }
 
-  void _scheduleTimer(Duration delay, Future<void> Function() task) {
-    _prayerTimers.add(Timer(delay, () {
-      unawaited(task().catchError((Object e) => debugPrint('[WindowsAlarmRuntime] timer error: $e')));
-    }));
-  }
+  void _scheduleTimer(Duration delay, Future<void> Function() task) => _prayerTimers.add(Timer(
+        delay, () => unawaited(task().catchError((Object e) => debugPrint('[WindowsAlarmRuntime] timer error: $e'))),
+      ));
 
   void _cancelPrayerTimers() {
     for (final t in _prayerTimers) {

@@ -31,6 +31,7 @@ class WindowsDesktopCubit extends Cubit<WindowsDesktopPrefs> {
         super(store.load());
 
   bool get isWindows => _windowsOverride ?? Platform.isWindows;
+  bool get isRtl => _lastIsRtl;
 
   Future<void> syncVisualContext({
     required bool isDarkTheme,
@@ -48,7 +49,25 @@ class WindowsDesktopCubit extends Cubit<WindowsDesktopPrefs> {
       _update(state.copyWith(islandMode: mode), syncIsland: true);
 
   Future<void> setIslandPosition(WindowsIslandPosition pos) =>
-      _update(state.copyWith(islandPosition: pos), syncIsland: true);
+      _update(state.copyWith(islandPosition: pos, islandCustomXRatio: -1.0), syncIsland: true);
+
+  Future<void> setCustomXRatio(double xRatio) =>
+      _update(state.copyWith(islandCustomXRatio: xRatio), syncIsland: false);
+
+  Future<void> resetCustomPosition() =>
+      _update(state.copyWith(islandCustomXRatio: -1.0), syncIsland: true);
+
+  Future<void> setIdleDimEnabled(bool enabled) =>
+      _update(state.copyWith(islandIdleDimEnabled: enabled), syncIsland: true);
+
+  Future<void> setHotkeysEnabled(bool enabled) =>
+      _update(state.copyWith(islandHotkeysEnabled: enabled), syncIsland: true);
+
+  Future<void> setQuietUntilEpochMs(int epochMs) async {
+    await _update(state.copyWith(islandQuietUntilEpochMs: epochMs));
+    _runtime?.resyncSpiritualSpotlight();
+    _runtime?.refreshCompactStatus();
+  }
 
   Future<void> setHideInFullscreen(bool hide) =>
       _update(state.copyWith(hideIslandInFullscreen: hide), syncIsland: true);

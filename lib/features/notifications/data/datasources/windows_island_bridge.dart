@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../../../settings/domain/entities/windows_desktop_prefs.dart';
+import 'windows_island_compact_payload.dart';
 
 /// Callback triggered when the user clicks an action button on the native Windows Island.
 typedef IslandActionCallback = Future<void> Function(
@@ -56,7 +57,10 @@ class WindowsIslandBridge {
     await _invoke('configure', {
       'mode': prefs.islandMode.key,
       'position': prefs.islandPosition.key,
+      'customXRatio': prefs.islandCustomXRatio,
       'hideInFullscreen': prefs.hideIslandInFullscreen,
+      'idleDimEnabled': prefs.islandIdleDimEnabled,
+      'hotkeysEnabled': prefs.islandHotkeysEnabled,
       'isDark': isDarkTheme,
       'isRtl': isRtl,
       'isMinimized': prefs.islandMinimized,
@@ -76,6 +80,7 @@ class WindowsIslandBridge {
     String compactAzkarSnippet = '',
     String azkarActionLabel = '',
     double azkarProgress = 0.0,
+    WindowsIslandCompactExtras extras = const WindowsIslandCompactExtras(),
   }) async {
     await _invoke('updateCompact', {
       'prayerName': prayerName,
@@ -90,6 +95,7 @@ class WindowsIslandBridge {
       'compactAzkarSnippet': compactAzkarSnippet,
       'azkarActionLabel': azkarActionLabel,
       'azkarProgress': azkarProgress.clamp(0.0, 1.0),
+      ...extras.toChannelMap(),
     });
   }
 
