@@ -664,7 +664,8 @@
   "win_nav_top_bar": "Top Bar",
   "win_nav_side_rail": "Side Rail",
   "win_island_mode_label": "Dynamic Island Mode",
-  "win_island_compact": "Always Compact",
+  "win_island_open": "Always Open",
+  "win_island_compact": "Countdown Bar",
   "win_island_alerts_only": "Alerts Only",
   "win_island_off": "Off",
   "win_island_position_label": "Island Screen Position",
@@ -707,5 +708,7 @@
   "win_island_idle_dim_sub": "Softly dim the compact Island while working and brighten on hover",
   "win_island_hotkeys_title": "Global Keyboard Hotkeys",
   "win_island_hotkeys_sub": "Ctrl+Alt+N toggle Island • Ctrl+Alt+S quick +1 Salawat ﷺ",
-  "win_island_recenter_btn": "Re-center Island on Top Edge"
+  "win_island_recenter_btn": "Re-center Island on Top Edge",
+  "win_island_auto_open_azkar_title": "Auto-open for unfinished Azkar",
+  "win_island_auto_open_azkar_sub": "Automatically expand for current Azkar and fold back to countdown bar once done"
 }

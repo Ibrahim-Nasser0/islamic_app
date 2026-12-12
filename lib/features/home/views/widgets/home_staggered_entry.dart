@@ -82,15 +82,16 @@ class _SanctuaryBreathingPulseState extends State<SanctuaryBreathingPulse>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _scale;
+  bool _played = false;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2800),
+      duration: const Duration(milliseconds: 1800),
     );
-    _scale = Tween<double>(begin: 0.95, end: 1.05).animate(
+    _scale = Tween<double>(begin: 1.0, end: 1.05).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
   }
@@ -100,8 +101,18 @@ class _SanctuaryBreathingPulseState extends State<SanctuaryBreathingPulse>
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context)) {
       if (_controller.isAnimating) _controller.stop();
-    } else if (!_controller.isAnimating) {
-      _controller.repeat(reverse: true);
+    } else if (!_played) {
+      _played = true;
+      _playCalmWelcomePulse();
+    }
+  }
+
+  Future<void> _playCalmWelcomePulse() async {
+    for (var i = 0; i < 2; i++) {
+      if (!mounted) return;
+      await _controller.forward();
+      if (!mounted) return;
+      await _controller.reverse();
     }
   }
 
@@ -114,7 +125,9 @@ class _SanctuaryBreathingPulseState extends State<SanctuaryBreathingPulse>
   @override
   Widget build(BuildContext context) {
     if (MediaQuery.disableAnimationsOf(context)) return widget.child;
-    return ScaleTransition(scale: _scale, child: widget.child);
+    return RepaintBoundary(
+      child: ScaleTransition(scale: _scale, child: widget.child),
+    );
   }
 }
 

@@ -22,6 +22,7 @@ import 'windows_shell_service.dart';
 class WindowsAppBootstrap {
   const WindowsAppBootstrap._();
 
+  static final ValueNotifier<bool> mainWindowVisible = ValueNotifier<bool>(true);
   static StreamSubscription<dynamic>? _azkarSub;
   static bool? _lastSyncedDark;
   static bool? _lastSyncedRtl;
@@ -146,6 +147,16 @@ class WindowsAppBootstrap {
         isDarkTheme: isDark,
         isRtl: isRtl,
       ),
+    );
+  }
+
+  /// Suspends Flutter tickers when the main Windows shell window is hidden to Tray or minimized.
+  static Widget wrapDesktopTickerGate(Widget child) {
+    if (!Platform.isWindows) return child;
+    return ValueListenableBuilder<bool>(
+      valueListenable: mainWindowVisible,
+      builder: (_, visible, inner) => TickerMode(enabled: visible, child: inner!),
+      child: child,
     );
   }
 

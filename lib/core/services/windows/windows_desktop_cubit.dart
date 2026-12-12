@@ -45,8 +45,21 @@ class WindowsDesktopCubit extends Cubit<WindowsDesktopPrefs> {
   Future<void> setNavStyle(WindowsNavStyle style) =>
       _update(state.copyWith(navStyle: style));
 
-  Future<void> setIslandMode(WindowsIslandMode mode) =>
-      _update(state.copyWith(islandMode: mode), syncIsland: true);
+  Future<void> setIslandMode(WindowsIslandMode mode) => _update(
+        state.copyWith(
+          islandMode: mode,
+          islandExpanded: mode == WindowsIslandMode.alwaysOpen
+              ? true
+              : (mode == WindowsIslandMode.alwaysCompact
+                  ? false
+                  : state.islandExpanded),
+          islandMinimized: (mode == WindowsIslandMode.alwaysOpen ||
+                  mode == WindowsIslandMode.alwaysCompact)
+              ? false
+              : state.islandMinimized,
+        ),
+        syncIsland: true,
+      );
 
   Future<void> setIslandPosition(WindowsIslandPosition pos) =>
       _update(state.copyWith(islandPosition: pos, islandCustomXRatio: -1.0), syncIsland: true);
@@ -74,6 +87,12 @@ class WindowsDesktopCubit extends Cubit<WindowsDesktopPrefs> {
 
   Future<void> setIslandMinimized(bool minimized, {bool pushConfig = true}) =>
       _update(state.copyWith(islandMinimized: minimized), syncIsland: pushConfig);
+
+  Future<void> setIslandExpanded(bool expanded, {bool pushConfig = true}) =>
+      _update(state.copyWith(islandExpanded: expanded), syncIsland: pushConfig);
+
+  Future<void> setIslandAutoOpenAzkar(bool enabled) =>
+      _update(state.copyWith(islandAutoOpenAzkar: enabled), syncIsland: true);
 
   Future<void> setIslandShowAzkar(bool enabled) async {
     await _update(state.copyWith(islandShowAzkar: enabled));
@@ -115,14 +134,14 @@ class WindowsDesktopCubit extends Cubit<WindowsDesktopPrefs> {
 
   Future<void> toggleIslandVisibility() {
     final next = state.islandMode == WindowsIslandMode.off
-        ? WindowsIslandMode.alwaysCompact
+        ? WindowsIslandMode.alwaysOpen
         : WindowsIslandMode.off;
     return setIslandMode(next);
   }
 
   Future<void> previewIsland({required bool isAr}) async {
     if (state.islandMode == WindowsIslandMode.off) {
-      await setIslandMode(WindowsIslandMode.alwaysCompact);
+      await setIslandMode(WindowsIslandMode.alwaysOpen);
     }
     if (state.islandMinimized) {
       await setIslandMinimized(false);

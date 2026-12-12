@@ -3,23 +3,33 @@
 
 #include <d2d1.h>
 
+#include <algorithm>
+#include <chrono>
+#include <cstdint>
+#include <cstdio>
 #include <map>
 #include <string>
 #include <vector>
 
 namespace noorak {
 
-enum class IslandMode { kAlwaysCompact, kAlertsOnly, kOff };
+enum class IslandMode { kAlwaysOpen, kAlwaysCompact, kAlertsOnly, kOff };
 enum class IslandPosition { kTopCenter, kTopRight, kTopLeft };
 enum class IslandVisualState {
   kHidden,
   kMiniOrb,
   kCompact,
-  kHoverPeek,
+  kExpandedDeck,
   kAlert,
 };
 
-enum IslandIconKind { kIconRub = 0, kIconChevronLeft = 1, kIconChevronRight = 2 };
+enum IslandIconKind {
+  kIconRub = 0,
+  kIconChevronLeft = 1,
+  kIconChevronRight = 2,
+  kIconChevronUp = 3,
+  kIconChevronDown = 4,
+};
 
 struct IslandButtonHitbox {
   D2D1_RECT_F rect;
@@ -30,12 +40,10 @@ struct IslandButtonHitbox {
   bool is_icon_only = false;
   int icon_kind = 0;
   bool is_disabled = false;
-  bool is_tab_pill = false;
-  bool is_active_tab = false;
 };
 
 struct IslandModel {
-  IslandMode mode = IslandMode::kAlwaysCompact;
+  IslandMode mode = IslandMode::kAlwaysOpen;
   IslandPosition position = IslandPosition::kTopCenter;
   float custom_x_ratio = -1.0f;
   bool hide_in_fullscreen = true;
@@ -44,16 +52,21 @@ struct IslandModel {
   bool is_dark = true;
   bool is_rtl = true;
   bool is_minimized = false;
+  bool is_expanded = true;
+  bool auto_open_azkar = true;
+  bool user_folded_session = false;
 
-  // Hover Peek switcher state (0=Prayer/Focus, 1=Tasbeeh, 2=Azkar, 3=Wird)
-  int active_peek_tab = 0;
-  bool user_picked_tab = false;
+  // Tabless Contextual Stream (0=Azkar, 1=Wird, 2=Hadith, 3=Tasbeeh)
+  int active_stream_card = 0;
+  bool user_picked_stream = false;
 
-  // Compact & Tab 0 (Prayer / Live Activity / Focus / Grace / Seasonal)
+  // Persistent Prayer Crown & Autonomous 1Hz Clock
   std::wstring prayer_name = L"\u0646\u064f\u0648\u0631\u064e\u0643";
-  std::wstring countdown = L"--:--";
+  std::wstring countdown = L"--:--:--";
   std::wstring time_text = L"";
   float progress = 0.0f;
+  int64_t prev_prayer_epoch_ms = 0;
+  int64_t next_prayer_epoch_ms = 0;
   std::wstring open_app_label = L"\u0641\u062a\u062d \u0646\u064f\u0648\u0631\u064e\u0643";
   std::wstring salawat_label = L"+1 \ufdfa";
 
@@ -73,13 +86,7 @@ struct IslandModel {
   std::wstring dnd_label;
   std::wstring seasonal_banner;
 
-  // Tab 1 (Mini Tasbeeh Clicker)
-  std::wstring tasbeeh_formula;
-  std::wstring tasbeeh_count_text = L"0 / 33";
-  float tasbeeh_progress = 0.0f;
-  std::wstring tasbeeh_action_label = L"+1";
-
-  // Tab 2 (Continuous Incomplete Timed Azkar)
+  // Stream Card 0: Timed Azkar
   bool azkar_active = false;
   std::wstring azkar_header;
   std::wstring azkar_text;
@@ -88,11 +95,23 @@ struct IslandModel {
   std::wstring azkar_skip_label;
   float azkar_progress = 0.0f;
 
-  // Tab 3 (Daily Quran Wird Reader)
+  // Stream Card 1: Daily Quran Wird
   std::wstring wird_title;
   std::wstring wird_text;
   bool wird_done = false;
   std::wstring wird_action_label;
+
+  // Stream Card 2: Daily Prophetic Hadith
+  std::wstring hadith_title;
+  std::wstring hadith_text;
+  std::wstring hadith_action_label;
+  bool prefer_hadith_in_stream = false;
+
+  // Stream Card 3: Quick Tasbeeh
+  std::wstring tasbeeh_formula;
+  std::wstring tasbeeh_count_text = L"0 / 33";
+  float tasbeeh_progress = 0.0f;
+  std::wstring tasbeeh_action_label = L"+1";
 
   // Companion Audio Equalizer
   bool audio_playing = false;
@@ -110,6 +129,39 @@ struct IslandModel {
   std::string secondary_action;
   std::wstring secondary_label;
   std::map<std::string, std::string> meta;
+
+  static int64_t NowEpochMs() {
+    using namespace std::chrono;
+    return duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
+  }
+
+  /// Updates HH:MM:SS countdown, progress, and 10m Pre-Adhan flag in-place without IPC.
+  bool UpdateLiveClock(int64_t now_ms) {
+    if (next_prayer_epoch_ms <= 0) return false;
+    const int64_t rem_ms = (std::max)(int64_t{0}, next_prayer_epoch_ms - now_ms);
+    const int64_t rem_sec = rem_ms / 1000;
+    wchar_t buf[16] = {};
+    std::swprintf(buf, 16, L"%02lld:%02lld:%02lld", rem_sec / 3600,
+                  (rem_sec % 3600) / 60, rem_sec % 60);
+    const bool changed = (countdown != buf);
+    countdown.assign(buf);
+    if (next_prayer_epoch_ms > prev_prayer_epoch_ms && prev_prayer_epoch_ms > 0) {
+      const double span = static_cast<double>(next_prayer_epoch_ms - prev_prayer_epoch_ms);
+      const double done = static_cast<double>(now_ms - prev_prayer_epoch_ms);
+      progress = static_cast<float>((std::max)(0.0, (std::min)(1.0, done / span)));
+    }
+    pre_adhan_active = (rem_ms > 0 && rem_ms <= 10 * 60 * 1000LL);
+    return changed;
+  }
+
+  int EffectiveStreamCard() const {
+    if (user_picked_stream) return (std::max)(0, (std::min)(3, active_stream_card));
+    if (azkar_active && !azkar_text.empty()) return 0;
+    if (prefer_hadith_in_stream && !hadith_text.empty()) return 2;
+    if (!wird_text.empty()) return 1;
+    if (!hadith_text.empty()) return 2;
+    return 3;
+  }
 };
 
 inline std::wstring Utf8ToWide(const std::string& utf8) {

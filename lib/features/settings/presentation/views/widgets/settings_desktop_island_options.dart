@@ -40,6 +40,17 @@ class SettingsDesktopIslandOptions extends StatelessWidget {
           value: prefs.islandShowAzkar,
           onChanged: cubit.setIslandShowAzkar,
         ),
+        if (prefs.islandMode == WindowsIslandMode.alwaysCompact &&
+            prefs.islandShowAzkar) ...[
+          Gap(4.h.clamp(3.0, 6.0)),
+          CustomSwitcherTile(
+            icon: Icons.unfold_more_rounded,
+            title: 'win_island_auto_open_azkar_title'.tr(),
+            subtitle: 'win_island_auto_open_azkar_sub'.tr(),
+            value: prefs.islandAutoOpenAzkar,
+            onChanged: cubit.setIslandAutoOpenAzkar,
+          ),
+        ],
         Gap(4.h.clamp(3.0, 6.0)),
         CustomSwitcherTile(
           icon: Icons.menu_book_rounded,

@@ -89,7 +89,7 @@ class WindowsIslandFocusService {
     _focusTargetName = usePrayerTarget ? (nextPrayerName ?? '') : '';
 
     _tickTimer?.cancel();
-    _tickTimer = Timer.periodic(const Duration(seconds: 1), (_) => _handleTick());
+    _tickTimer = Timer.periodic(const Duration(seconds: 30), (_) => _handleTick());
     onTick?.call();
   }
 

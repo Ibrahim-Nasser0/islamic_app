@@ -23,6 +23,12 @@ class WindowsIslandCompactExtras {
   final String wirdText;
   final bool wirdDone;
   final String wirdActionLabel;
+  final String hadithTitle;
+  final String hadithText;
+  final String hadithActionLabel;
+  final bool preferHadithInStream;
+  final int prevPrayerEpochMs;
+  final int nextPrayerEpochMs;
   final bool audioPlaying;
   final String audioTitle;
 
@@ -50,9 +56,53 @@ class WindowsIslandCompactExtras {
     this.wirdText = '',
     this.wirdDone = false,
     this.wirdActionLabel = '',
+    this.hadithTitle = '',
+    this.hadithText = '',
+    this.hadithActionLabel = '',
+    this.preferHadithInStream = false,
+    this.prevPrayerEpochMs = 0,
+    this.nextPrayerEpochMs = 0,
     this.audioPlaying = false,
     this.audioTitle = '',
   });
+
+  WindowsIslandCompactExtras withPrayerEpochs({
+    required int prevEpochMs,
+    required int nextEpochMs,
+  }) =>
+      WindowsIslandCompactExtras(
+        azkarSkipLabel: azkarSkipLabel,
+        preAdhanActive: preAdhanActive,
+        preAdhanLabel: preAdhanLabel,
+        prayerGraceActive: prayerGraceActive,
+        prayerGraceTitle: prayerGraceTitle,
+        prayerGraceActionLabel: prayerGraceActionLabel,
+        graceDateKey: graceDateKey,
+        gracePrayerKey: gracePrayerKey,
+        focusActive: focusActive,
+        focusLabel: focusLabel,
+        focusProgress: focusProgress,
+        focusBtnLabel: focusBtnLabel,
+        dndActive: dndActive,
+        dndLabel: dndLabel,
+        seasonalBanner: seasonalBanner,
+        tasbeehFormula: tasbeehFormula,
+        tasbeehCountText: tasbeehCountText,
+        tasbeehProgress: tasbeehProgress,
+        tasbeehActionLabel: tasbeehActionLabel,
+        wirdTitle: wirdTitle,
+        wirdText: wirdText,
+        wirdDone: wirdDone,
+        wirdActionLabel: wirdActionLabel,
+        hadithTitle: hadithTitle,
+        hadithText: hadithText,
+        hadithActionLabel: hadithActionLabel,
+        preferHadithInStream: preferHadithInStream,
+        prevPrayerEpochMs: prevEpochMs,
+        nextPrayerEpochMs: nextEpochMs,
+        audioPlaying: audioPlaying,
+        audioTitle: audioTitle,
+      );
 
   Map<String, dynamic> toChannelMap() => {
         'azkarSkipLabel': azkarSkipLabel,
@@ -78,6 +128,12 @@ class WindowsIslandCompactExtras {
         'wirdText': wirdText,
         'wirdDone': wirdDone,
         'wirdActionLabel': wirdActionLabel,
+        'hadithTitle': hadithTitle,
+        'hadithText': hadithText,
+        'hadithActionLabel': hadithActionLabel,
+        'preferHadithInStream': preferHadithInStream,
+        'prevPrayerEpochMs': prevPrayerEpochMs,
+        'nextPrayerEpochMs': nextPrayerEpochMs,
         'audioPlaying': audioPlaying,
         'audioTitle': audioTitle,
       };

@@ -64,6 +64,8 @@ class WindowsIslandBridge {
       'isDark': isDarkTheme,
       'isRtl': isRtl,
       'isMinimized': prefs.islandMinimized,
+      'isExpanded': prefs.islandExpanded,
+      'autoOpenAzkar': prefs.islandAutoOpenAzkar,
     });
   }
 

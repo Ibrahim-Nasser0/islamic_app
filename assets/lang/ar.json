@@ -664,7 +664,8 @@
   "win_nav_top_bar": "شريط علوي",
   "win_nav_side_rail": "شريط جانبي",
   "win_island_mode_label": "وضع الجزيرة العلوية (Dynamic Island)",
-  "win_island_compact": "دائمة مصغّرة",
+  "win_island_open": "مفتوحة للقراءة",
+  "win_island_compact": "شريط العدّاد",
   "win_island_alerts_only": "عند التنبيهات فقط",
   "win_island_off": "إيقاف",
   "win_island_position_label": "موضع الجزيرة على الشاشة",
@@ -707,5 +708,7 @@
   "win_island_idle_dim_sub": "تخفيف شفافية الجزيرة المصغّرة تلقائياً أثناء العمل وتوضيحها عند التمرير",
   "win_island_hotkeys_title": "اختصارات لوحة المفاتيح العالمية",
   "win_island_hotkeys_sub": "Ctrl+Alt+N لتصغير/تكبير الجزيرة • Ctrl+Alt+S لتسبيح سريع +1 ﷺ",
-  "win_island_recenter_btn": "إعادة توسيط الجزيرة أعلى الشاشة"
+  "win_island_recenter_btn": "إعادة توسيط الجزيرة أعلى الشاشة",
+  "win_island_auto_open_azkar_title": "فتح تلقائي أثناء الأذكار",
+  "win_island_auto_open_azkar_sub": "تفتح الجزيرة تلقائياً للقراءة وتنطوي لشريط العدّاد فور إتمام أذكار الفترة"
 }

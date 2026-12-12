@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -5,11 +7,14 @@ import '../../domain/entities/windows_desktop_prefs.dart';
 
 /// SharedPreferences store for [WindowsDesktopPrefs].
 class WindowsDesktopStore {
+  static const _kV3Migrated = 'win_island_v3_open_migrated';
   static const _kNavStyle = 'win_nav_style';
   static const _kIslandMode = 'win_island_mode';
   static const _kIslandPos = 'win_island_position';
   static const _kHideFullscreen = 'win_island_hide_fullscreen';
   static const _kIslandMinimized = 'win_island_minimized';
+  static const _kIslandExpanded = 'win_island_expanded';
+  static const _kIslandAutoOpenAzkar = 'win_island_auto_open_azkar';
   static const _kIslandShowAzkar = 'win_island_show_azkar';
   static const _kIslandShowSpotlight = 'win_island_show_spotlight';
   static const _kIslandSpotlightInterval = 'win_island_spotlight_interval';
@@ -27,13 +32,31 @@ class WindowsDesktopStore {
 
   WindowsDesktopPrefs load() {
     try {
+      final migrated = _prefs.getBool(_kV3Migrated) ?? false;
+      final mode = migrated
+          ? WindowsIslandMode.fromKey(_prefs.getString(_kIslandMode))
+          : WindowsIslandMode.alwaysOpen;
+      final minimized =
+          migrated ? (_prefs.getBool(_kIslandMinimized) ?? false) : false;
+      final expanded = migrated
+          ? (_prefs.getBool(_kIslandExpanded) ??
+              (mode == WindowsIslandMode.alwaysOpen))
+          : true;
+      if (!migrated && _prefs.containsKey(_kIslandMode)) {
+        unawaited(_prefs.setBool(_kV3Migrated, true));
+        unawaited(_prefs.setString(_kIslandMode, mode.key));
+        unawaited(_prefs.setBool(_kIslandMinimized, false));
+        unawaited(_prefs.setBool(_kIslandExpanded, true));
+      }
       return WindowsDesktopPrefs(
         navStyle: WindowsNavStyle.fromKey(_prefs.getString(_kNavStyle)),
-        islandMode: WindowsIslandMode.fromKey(_prefs.getString(_kIslandMode)),
+        islandMode: mode,
         islandPosition:
             WindowsIslandPosition.fromKey(_prefs.getString(_kIslandPos)),
         hideIslandInFullscreen: _prefs.getBool(_kHideFullscreen) ?? true,
-        islandMinimized: _prefs.getBool(_kIslandMinimized) ?? false,
+        islandMinimized: minimized,
+        islandExpanded: expanded,
+        islandAutoOpenAzkar: _prefs.getBool(_kIslandAutoOpenAzkar) ?? true,
         islandShowAzkar: _prefs.getBool(_kIslandShowAzkar) ?? true,
         islandShowSpiritualSpotlight:
             _prefs.getBool(_kIslandShowSpotlight) ?? true,
@@ -56,11 +79,14 @@ class WindowsDesktopStore {
   Future<void> save(WindowsDesktopPrefs value) async {
     try {
       await Future.wait([
+        _prefs.setBool(_kV3Migrated, true),
         _prefs.setString(_kNavStyle, value.navStyle.key),
         _prefs.setString(_kIslandMode, value.islandMode.key),
         _prefs.setString(_kIslandPos, value.islandPosition.key),
         _prefs.setBool(_kHideFullscreen, value.hideIslandInFullscreen),
         _prefs.setBool(_kIslandMinimized, value.islandMinimized),
+        _prefs.setBool(_kIslandExpanded, value.islandExpanded),
+        _prefs.setBool(_kIslandAutoOpenAzkar, value.islandAutoOpenAzkar),
         _prefs.setBool(_kIslandShowAzkar, value.islandShowAzkar),
         _prefs.setBool(
           _kIslandShowSpotlight,

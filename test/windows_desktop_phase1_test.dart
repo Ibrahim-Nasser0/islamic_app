@@ -146,7 +146,8 @@ void main() {
       addTearDown(cubit.close);
 
       expect(cubit.state.navStyle, WindowsNavStyle.auto);
-      expect(cubit.state.islandMode, WindowsIslandMode.alwaysCompact);
+      expect(cubit.state.islandMode, WindowsIslandMode.alwaysOpen);
+      expect(cubit.state.islandExpanded, isTrue);
       expect(cubit.state.islandPosition, WindowsIslandPosition.topCenter);
 
       await cubit.setNavStyle(WindowsNavStyle.sideRail);

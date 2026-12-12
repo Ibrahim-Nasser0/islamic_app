@@ -74,6 +74,7 @@ class SettingsDesktopCard extends StatelessWidget {
               Gap(6.h),
               CustomSegmentedControl(
                 options: [
+                  'win_island_open'.tr(),
                   'win_island_compact'.tr(),
                   'win_island_alerts_only'.tr(),
                   'win_island_off'.tr(),

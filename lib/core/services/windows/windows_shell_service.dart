@@ -9,6 +9,7 @@ import 'package:window_manager/window_manager.dart';
 import '../../../features/notifications/data/datasources/windows_alarm_runtime.dart';
 import '../../../features/notifications/data/datasources/windows_island_bridge.dart';
 import '../../../features/settings/domain/entities/windows_desktop_prefs.dart';
+import 'windows_app_bootstrap.dart';
 import 'windows_desktop_cubit.dart';
 
 /// Coordinates Windows desktop window chrome, System Tray icon/menu, and clean shutdown.
@@ -117,6 +118,7 @@ class WindowsShellService with WindowListener, TrayListener {
   Future<void> showAndFocusWindow() async {
     if (!Platform.isWindows) return;
     try {
+      WindowsAppBootstrap.mainWindowVisible.value = true;
       if (await windowManager.isMinimized()) await windowManager.restore();
       await windowManager.show();
       await windowManager.focus();
@@ -141,8 +143,15 @@ class WindowsShellService with WindowListener, TrayListener {
   }
 
   @override
+  void onWindowMinimize() => WindowsAppBootstrap.mainWindowVisible.value = false;
+
+  @override
+  void onWindowRestore() => WindowsAppBootstrap.mainWindowVisible.value = true;
+
+  @override
   void onWindowClose() async {
     if (_desktopCubit.state.minimizeToTrayOnClose) {
+      WindowsAppBootstrap.mainWindowVisible.value = false;
       await windowManager.hide();
     } else {
       await exitApplication();
@@ -153,9 +162,7 @@ class WindowsShellService with WindowListener, TrayListener {
   void onTrayIconMouseDown() => unawaited(showAndFocusWindow());
 
   @override
-  void onTrayIconRightMouseDown() {
-    unawaited(trayManager.popUpContextMenu());
-  }
+  void onTrayIconRightMouseDown() => unawaited(trayManager.popUpContextMenu());
 
   @override
   void onTrayMenuItemClick(MenuItem menuItem) {
@@ -169,9 +176,7 @@ class WindowsShellService with WindowListener, TrayListener {
       case 'recenter_island':
         unawaited(_desktopCubit.resetCustomPosition().then((_) => rebuildTrayMenu()));
       case 'toggle_island':
-        unawaited(
-          _desktopCubit.toggleIslandVisibility().then((_) => rebuildTrayMenu()),
-        );
+        unawaited(_desktopCubit.toggleIslandVisibility().then((_) => rebuildTrayMenu()));
       case 'exit':
         unawaited(exitApplication());
     }
@@ -180,6 +185,7 @@ class WindowsShellService with WindowListener, TrayListener {
   Future<void> _toggleWindowVisible() async {
     try {
       if (await windowManager.isVisible()) {
+        WindowsAppBootstrap.mainWindowVisible.value = false;
         await windowManager.hide();
       } else {
         await showAndFocusWindow();

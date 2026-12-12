@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../../features/azkar/presentation/cubit/timed_azkar_cubit.dart';
+import '../../../features/hadith/presentation/cubit/daily_hadith_cubit.dart';
 import '../../../features/notifications/data/datasources/windows_alarm_runtime.dart';
 import '../../../features/notifications/data/datasources/windows_island_bridge.dart';
 import '../../../features/notifications/data/datasources/windows_live_hud_snapshot.dart';
@@ -79,11 +80,14 @@ class WindowsProIslandBinder {
         }
       },
       onSaveIslandPositionAction: (xRatio) async => desktop?.setCustomXRatio(xRatio),
+      onToggleExpandAction: (expanded) async =>
+          desktop?.setIslandExpanded(expanded, pushConfig: false),
     );
 
     _cancelStreams();
     for (final cubit in [
       if (sl.isRegistered<DailyWirdCubit>()) sl<DailyWirdCubit>().stream,
+      if (sl.isRegistered<DailyHadithCubit>()) sl<DailyHadithCubit>().stream,
       if (sl.isRegistered<WorshipCheckinCubit>()) sl<WorshipCheckinCubit>().stream,
       if (sl.isRegistered<DailySalawatCubit>()) sl<DailySalawatCubit>().stream,
     ]) {

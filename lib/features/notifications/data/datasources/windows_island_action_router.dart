@@ -16,6 +16,7 @@ class WindowsIslandActionRouter {
   Future<void> Function()? onWirdMarkDoneAction;
   Future<void> Function()? onHadithNextAction;
   Future<void> Function(bool minimized)? onToggleMiniAction;
+  Future<void> Function(bool expanded)? onToggleExpandAction;
   Future<void> Function({bool forceSalawat})? onTasbeehStepAction;
   VoidCallback? onTasbeehSwitchAction;
   VoidCallback? onFocusToggleAction;
@@ -53,6 +54,7 @@ class WindowsIslandActionRouter {
     Future<void> Function({bool forceSalawat})? tasbeehStep, VoidCallback? tasbeehSwitch,
     VoidCallback? focusToggle, Future<void> Function()? dndToggle,
     Future<void> Function()? audioToggle, Future<void> Function(double xRatio)? saveX,
+    Future<void> Function(bool expanded)? toggleExpand,
   }) {
     compactExtrasProvider = extras ?? compactExtrasProvider;
     onDhikrSkipAction = dhikrSkip ?? onDhikrSkipAction;
@@ -62,6 +64,7 @@ class WindowsIslandActionRouter {
     onDndToggleAction = dndToggle ?? onDndToggleAction;
     onAudioToggleAction = audioToggle ?? onAudioToggleAction;
     onSaveIslandPositionAction = saveX ?? onSaveIslandPositionAction;
+    onToggleExpandAction = toggleExpand ?? onToggleExpandAction;
   }
 
   /// Routes an interactive Island button, drag event, hotkey, or notification action.
@@ -85,6 +88,13 @@ class WindowsIslandActionRouter {
       case 'toggle_mini_island':
       case 'hotkey_toggle_mini':
         await onToggleMiniAction?.call(payload['minimized'] == 'true');
+        return;
+      case 'toggle_expand_island':
+        await onToggleExpandAction?.call(payload['expanded'] == 'true');
+        return;
+      case 'hadith_stream_next':
+        await onHadithNextAction?.call();
+        refreshCompact();
         return;
       case 'save_island_x':
         final x = double.tryParse(payload['xRatio']?.toString() ?? '-1') ?? -1.0;

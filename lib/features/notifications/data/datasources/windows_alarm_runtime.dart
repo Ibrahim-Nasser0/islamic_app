@@ -27,7 +27,6 @@ class WindowsAlarmRuntime {
   final List<Timer> _prayerTimers = [];
   Timer? _salawatTimer;
   Timer? _ticker;
-  bool _preAdhanTickerActive = false;
   String _lastCompactSig = '';
   final Set<String> _suppressedCheckins = {};
   List<Map<String, dynamic>> _prayerEntries = const [];
@@ -65,16 +64,18 @@ class WindowsAlarmRuntime {
     );
   }
 
-  /// Registers Phase 2 Pro callbacks without bloating [configureCallbacks].
+  /// Registers Phase 2/3 Pro callbacks without bloating [configureCallbacks].
   void configureProCallbacks({
     CompactExtrasProvider? compactExtrasProvider, Future<void> Function()? onDhikrSkipAction,
     Future<void> Function({bool forceSalawat})? onTasbeehStepAction, VoidCallback? onTasbeehSwitchAction,
     VoidCallback? onFocusToggleAction, Future<void> Function()? onDndToggleAction,
     Future<void> Function()? onAudioToggleAction, Future<void> Function(double xRatio)? onSaveIslandPositionAction,
+    Future<void> Function(bool expanded)? onToggleExpandAction,
   }) => _actions.setPro(
         extras: compactExtrasProvider, dhikrSkip: onDhikrSkipAction, tasbeehStep: onTasbeehStepAction,
         tasbeehSwitch: onTasbeehSwitchAction, focusToggle: onFocusToggleAction,
         dndToggle: onDndToggleAction, audioToggle: onAudioToggleAction, saveX: onSaveIslandPositionAction,
+        toggleExpand: onToggleExpandAction,
       );
 
   List<Map<String, dynamic>> get prayerEntries => _prayerEntries;
@@ -96,7 +97,7 @@ class WindowsAlarmRuntime {
     for (final entry in _prayerEntries) {
       _dispatcher.schedulePrayerEntry(entry: entry, payload: payload, now: now, suppressedKeys: _suppressedCheckins, enqueue: _scheduleTimer);
     }
-    _resetTicker(fast: false);
+    _resetTrayTicker();
     refreshCompactStatus();
     resyncSpiritualSpotlight();
   }
@@ -155,12 +156,15 @@ class WindowsAlarmRuntime {
   void refreshCompactStatus() {
     final snap = WindowsCompactHudSnapshot.compute(entries: _prayerEntries, now: _clock(), isAr: _isAr);
     final azkar = (_desktopStore?.load().islandShowAzkar ?? true) ? _actions.azkarSnapshotProvider?.call(isAr: _isAr) : null;
-    final extras = _actions.compactExtrasProvider?.call(prayerEntries: _prayerEntries, isAr: _isAr) ?? const WindowsIslandCompactExtras();
-    if (extras.preAdhanActive != _preAdhanTickerActive) _resetTicker(fast: extras.preAdhanActive);
+    final rawExtras = _actions.compactExtrasProvider?.call(prayerEntries: _prayerEntries, isAr: _isAr) ?? const WindowsIslandCompactExtras();
+    final extras = rawExtras.withPrayerEpochs(
+      prevEpochMs: snap?.prevPrayerEpochMs ?? 0,
+      nextEpochMs: snap?.nextPrayerEpochMs ?? 0,
+    );
     if (snap == null && azkar == null && !extras.focusActive && !extras.audioPlaying) return;
     if (snap != null) _actions.onTrayTooltipChanged?.call(snap.tooltip);
-    final pName = snap?.prayerName ?? (_isAr ? 'نُورَك' : 'Noorak'), cd = snap?.countdownText ?? '--:--';
-    final sig = '$pName|$cd|${azkar?.header}|${azkar?.actionLabel}|${extras.preAdhanLabel}|${extras.prayerGraceActive}|${extras.focusLabel}|${extras.tasbeehFormula}|${extras.tasbeehCountText}|${extras.wirdDone}|${extras.wirdTitle}|${extras.audioPlaying}|${extras.dndLabel}|${extras.seasonalBanner}';
+    final pName = snap?.prayerName ?? (_isAr ? 'نُورَك' : 'Noorak'), cd = snap?.countdownText ?? '--:--:--';
+    final sig = '$pName|${extras.nextPrayerEpochMs}|${azkar?.header}|${azkar?.actionLabel}|${extras.preAdhanActive}|${extras.prayerGraceActive}|${extras.focusLabel}|${extras.tasbeehFormula}|${extras.tasbeehCountText}|${extras.wirdDone}|${extras.wirdTitle}|${extras.hadithText}|${extras.preferHadithInStream}|${extras.audioPlaying}|${extras.dndLabel}|${extras.seasonalBanner}';
     if (sig == _lastCompactSig) return;
     _lastCompactSig = sig;
     unawaited(_island.updateCompact(
@@ -171,10 +175,9 @@ class WindowsAlarmRuntime {
     ));
   }
 
-  void _resetTicker({required bool fast}) {
-    _preAdhanTickerActive = fast;
+  void _resetTrayTicker() {
     _ticker?.cancel();
-    _ticker = Timer.periodic(Duration(seconds: fast ? 1 : 30), (_) => refreshCompactStatus());
+    _ticker = Timer.periodic(const Duration(seconds: 60), (_) => refreshCompactStatus());
   }
 
   Future<void> stopAudio() => _audio.stop();

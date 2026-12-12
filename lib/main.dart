@@ -181,7 +181,9 @@ class MyApp extends StatelessWidget {
                         maxScaleFactor: 1.25,
                       ),
                     ),
-                    child: AppUnfocus(child: child ?? const SizedBox.shrink()),
+                    child: WindowsAppBootstrap.wrapDesktopTickerGate(
+                      AppUnfocus(child: child ?? const SizedBox.shrink()),
+                    ),
                   );
                 },
               );

@@ -99,6 +99,9 @@ void main() {
       ];
       final compact = WindowsCompactHudSnapshot.compute(entries: prodEntries, now: now, isAr: true);
       expect(compact?.prayerName, 'العصر');
+      expect(compact?.countdownText, '02:35:00');
+      expect(compact?.nextPrayerEpochMs, DateTime(2026, 12, 12, 14, 45).millisecondsSinceEpoch);
+      expect(compact?.prevPrayerEpochMs, DateTime(2026, 12, 12, 12, 0).millisecondsSinceEpoch);
       final live = WindowsLiveHudSnapshot.compute(entries: prodEntries, now: now, isAr: true);
       expect(live.prayerGraceActive, isTrue);
       expect(live.prayerGraceTitle, contains('الظهر'));
@@ -150,6 +153,7 @@ void main() {
       var switched = false;
       var focused = false;
       var dndToggled = false;
+      bool? expandedState;
       double? savedX;
       runtime.configureProCallbacks(
         onDhikrSkipAction: () async => skipped = true,
@@ -158,6 +162,7 @@ void main() {
         onFocusToggleAction: () => focused = true,
         onDndToggleAction: () async => dndToggled = true,
         onSaveIslandPositionAction: (x) async => savedX = x,
+        onToggleExpandAction: (e) async => expandedState = e,
       );
 
       await runtime.handleIslandAction('azkar_skip', const {});
@@ -166,9 +171,11 @@ void main() {
       await runtime.handleIslandAction('focus_toggle', const {});
       await runtime.handleIslandAction('dnd_toggle', const {});
       await runtime.handleIslandAction('save_island_x', {'xRatio': '0.35'});
+      await runtime.handleIslandAction('toggle_expand_island', {'expanded': 'false'});
 
       expect(skipped && stepped && switched && focused && dndToggled, isTrue);
       expect(savedX, closeTo(0.35, 0.001));
+      expect(expandedState, isFalse);
     });
 
     testWidgets('SettingsDesktopCard exposes idle dim, hotkeys toggles & recenter button when dragged', (tester) async {
@@ -208,9 +215,17 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.text('win_island_open'.tr()), findsOneWidget);
+      expect(find.text('win_island_compact'.tr()), findsOneWidget);
       expect(find.text('win_island_idle_dim_title'.tr()), findsOneWidget);
       expect(find.text('win_island_hotkeys_title'.tr()), findsOneWidget);
       expect(find.text('win_island_recenter_btn'.tr()), findsOneWidget);
+
+      await tester.tap(find.text('win_island_compact'.tr()));
+      await tester.pumpAndSettle();
+      expect(cubit.state.islandMode, WindowsIslandMode.alwaysCompact);
+      expect(cubit.state.islandExpanded, isFalse);
+      expect(find.text('win_island_auto_open_azkar_title'.tr()), findsOneWidget);
 
       await tester.tap(find.text('win_island_recenter_btn'.tr()));
       await tester.pumpAndSettle();

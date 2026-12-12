@@ -9,9 +9,14 @@ project(runner LANGUAGES CXX)
 add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
   "island/noorak_island_renderer.cpp"
+  "island/noorak_island_render_pass.cpp"
+  "island/noorak_island_primitives.cpp"
   "island/noorak_island_paging.cpp"
-  "island/noorak_island_tabs.cpp"
+  "island/noorak_island_deck.cpp"
   "island/noorak_island_window.cpp"
+  "island/noorak_island_window_state.cpp"
+  "island/noorak_island_window_paint.cpp"
+  "island/noorak_island_window_input.cpp"
   "main.cpp"
   "utils.cpp"
   "win32_window.cpp"
@@ -37,7 +42,7 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 # Add dependency libraries and include directories. Add any application-specific
 # dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
-target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib" "d2d1.lib" "dwrite.lib" "shell32.lib")
+target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib" "d2d1.lib" "dwrite.lib" "shell32.lib" "wtsapi32.lib")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
 # Run the Flutter tool portions of the build. This must not be removed.

@@ -16,6 +16,7 @@ enum WindowsNavStyle {
 
 /// Display policy for the native Win32/Direct2D Dynamic Island overlay.
 enum WindowsIslandMode {
+  alwaysOpen('always_open'),
   alwaysCompact('always_compact'),
   alertsOnly('alerts_only'),
   off('off');
@@ -24,7 +25,7 @@ enum WindowsIslandMode {
   const WindowsIslandMode(this.key);
 
   static WindowsIslandMode fromKey(String? raw) =>
-      values.firstWhere((e) => e.key == raw, orElse: () => alwaysCompact);
+      values.firstWhere((e) => e.key == raw, orElse: () => alwaysOpen);
 }
 
 /// Horizontal anchor for the Dynamic Island capsule on the primary monitor.
@@ -47,6 +48,8 @@ class WindowsDesktopPrefs extends Equatable {
   final WindowsIslandPosition islandPosition;
   final bool hideIslandInFullscreen;
   final bool islandMinimized;
+  final bool islandExpanded;
+  final bool islandAutoOpenAzkar;
   final bool islandShowAzkar;
   final bool islandShowSpiritualSpotlight;
   final int islandSpotlightIntervalMinutes;
@@ -60,10 +63,12 @@ class WindowsDesktopPrefs extends Equatable {
 
   const WindowsDesktopPrefs({
     this.navStyle = WindowsNavStyle.auto,
-    this.islandMode = WindowsIslandMode.alwaysCompact,
+    this.islandMode = WindowsIslandMode.alwaysOpen,
     this.islandPosition = WindowsIslandPosition.topCenter,
     this.hideIslandInFullscreen = true,
     this.islandMinimized = false,
+    this.islandExpanded = true,
+    this.islandAutoOpenAzkar = true,
     this.islandShowAzkar = true,
     this.islandShowSpiritualSpotlight = true,
     this.islandSpotlightIntervalMinutes = 30,
@@ -82,6 +87,8 @@ class WindowsDesktopPrefs extends Equatable {
     WindowsIslandPosition? islandPosition,
     bool? hideIslandInFullscreen,
     bool? islandMinimized,
+    bool? islandExpanded,
+    bool? islandAutoOpenAzkar,
     bool? islandShowAzkar,
     bool? islandShowSpiritualSpotlight,
     int? islandSpotlightIntervalMinutes,
@@ -100,6 +107,8 @@ class WindowsDesktopPrefs extends Equatable {
       hideIslandInFullscreen:
           hideIslandInFullscreen ?? this.hideIslandInFullscreen,
       islandMinimized: islandMinimized ?? this.islandMinimized,
+      islandExpanded: islandExpanded ?? this.islandExpanded,
+      islandAutoOpenAzkar: islandAutoOpenAzkar ?? this.islandAutoOpenAzkar,
       islandShowAzkar: islandShowAzkar ?? this.islandShowAzkar,
       islandShowSpiritualSpotlight:
           islandShowSpiritualSpotlight ?? this.islandShowSpiritualSpotlight,
@@ -127,6 +136,8 @@ class WindowsDesktopPrefs extends Equatable {
         islandPosition,
         hideIslandInFullscreen,
         islandMinimized,
+        islandExpanded,
+        islandAutoOpenAzkar,
         islandShowAzkar,
         islandShowSpiritualSpotlight,
         islandSpotlightIntervalMinutes,

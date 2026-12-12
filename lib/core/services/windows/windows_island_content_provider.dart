@@ -14,6 +14,7 @@ import '../../../features/notifications/data/datasources/windows_live_hud_snapsh
 import '../../../features/quran/presentation/cubit/daily_wird_cubit.dart';
 import '../../../features/seasonal/presentation/cubit/eid_audio_cubit.dart';
 import '../../../features/worship_stats/presentation/cubit/worship_checkin_cubit.dart';
+import 'windows_desktop_cubit.dart';
 import 'windows_island_focus_service.dart';
 import 'windows_island_seasonal_helper.dart';
 import 'windows_island_tasbeeh_helper.dart';
@@ -142,6 +143,19 @@ class WindowsIslandContentProvider {
         ? (isAr ? 'الأذان يصدح الآن' : 'Adhan Playing')
         : (eidAudio ? (isAr ? 'تكبيرات العيد' : 'Eid Takbeerat') : '');
 
+    var hadithText = '';
+    if (sl.isRegistered<DailyHadithCubit>()) {
+      final hCubit = sl<DailyHadithCubit>();
+      if (hCubit.state.entry == null) unawaited(hCubit.loadDailyHadith());
+      hadithText = hCubit.state.entry?.hadith.arabicText ?? '';
+    }
+    final cadenceMin = sl.isRegistered<WindowsDesktopCubit>()
+        ? sl<WindowsDesktopCubit>().state.islandSpotlightIntervalMinutes
+        : 30;
+    final preferHadith = hadithText.isNotEmpty &&
+        ((now.millisecondsSinceEpoch ~/ (cadenceMin.clamp(5, 240) * 60000)).isOdd ||
+            seasonal.wirdDone);
+
     return WindowsIslandCompactExtras(
       azkarSkipLabel: isAr ? 'إتمام الذكر' : 'Finish Dhikr',
       preAdhanActive: live.preAdhanActive,
@@ -166,6 +180,10 @@ class WindowsIslandContentProvider {
       wirdText: seasonal.wirdText,
       wirdDone: seasonal.wirdDone,
       wirdActionLabel: seasonal.wirdActionLabel,
+      hadithTitle: isAr ? 'حديث اليوم الشريف' : 'Prophetic Hadith',
+      hadithText: hadithText,
+      hadithActionLabel: isAr ? 'حديث آخر ↻' : 'Another ↻',
+      preferHadithInStream: preferHadith,
       audioPlaying: adhanAudio || eidAudio,
       audioTitle: audioTitle,
     );
