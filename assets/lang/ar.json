@@ -692,5 +692,15 @@
   "win_interval_60m": "60 د",
   "win_interval_120m": "120 د",
   "win_island_mini_title": "التصغير لأيقونة نُورَك (۞)",
-  "win_island_mini_sub": "إبقاء الجزيرة مصغّرة في شكل نجمة صغيرة ويمكن تكبيرها بالنقر"
+  "win_island_mini_sub": "إبقاء الجزيرة مصغّرة في شكل نجمة صغيرة ويمكن تكبيرها بالنقر",
+  "hero_azkar_today_label": "أذكار اليوم",
+  "hero_azkar_morning_initial": "ص",
+  "hero_azkar_evening_initial": "م",
+  "hero_weekly_prayers_label": "سجل الأسبوع",
+  "hero_streak_compact": "{days} يوم",
+  "hero_quran_khatma_label": "ختمة القرآن",
+  "hero_juz_short": "ج {juz}",
+  "hero_wird_done_badge": "✓ ورد اليوم",
+  "hero_wird_pending_badge": "واصل وردك",
+  "hero_tasbeeh_short": "التسبيح: {count}"
 }

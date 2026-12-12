@@ -20,6 +20,7 @@ class HomePrayerSlivers {
     required GlobalKey heroKey,
     required double bottomClearance,
     VoidCallback? onOpenAzkarTab,
+    VoidCallback? onOpenWorshipTab,
   }) {
     return [
       SliverToBoxAdapter(
@@ -60,6 +61,7 @@ class HomePrayerSlivers {
               heroKey: heroKey,
               spec: spec,
               onOpenAzkarTab: onOpenAzkarTab,
+              onOpenWorshipTab: onOpenWorshipTab,
             ),
           ),
         ),

@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 
 import '../../../../core/widgets/widgets.dart';
 import '../../../settings/presentation/views/widgets/settings_hero_painter.dart';
+import '../../presentation/models/desktop_hero_telemetry_model.dart';
 import '../../presentation/models/time_of_day_atmosphere.dart';
 import 'desktop/home_desktop_hero_content.dart';
 import 'hero_card_daily_dock.dart';
@@ -31,12 +32,15 @@ class KaabaAtmosphericHeroCard extends StatelessWidget {
   final String smartAnchorValue;
   final bool smartAnchorHighlight;
   final String? todayOccasionLabel;
+  final DesktopHeroTelemetry desktopTelemetry;
   final bool widescreenDesktop;
   final VoidCallback? onLocationTap;
   final VoidCallback? onDateTap;
   final VoidCallback? onWorshipTap;
+  final VoidCallback? onAzkarTap;
   final VoidCallback? onSalawatTap;
   final VoidCallback? onSmartAnchorTap;
+  final VoidCallback? onQuranTap;
 
   const KaabaAtmosphericHeroCard({
     super.key,
@@ -57,12 +61,15 @@ class KaabaAtmosphericHeroCard extends StatelessWidget {
     this.smartAnchorValue = '--:--',
     this.smartAnchorHighlight = false,
     this.todayOccasionLabel,
+    this.desktopTelemetry = const DesktopHeroTelemetry(),
     this.widescreenDesktop = false,
     this.onLocationTap,
     this.onDateTap,
     this.onWorshipTap,
+    this.onAzkarTap,
     this.onSalawatTap,
     this.onSmartAnchorTap,
+    this.onQuranTap,
   });
 
   @override
@@ -144,12 +151,11 @@ class KaabaAtmosphericHeroCard extends StatelessWidget {
                   intervalProgress: intervalProgress, isManualLocation: isManualLocation,
                   isRefreshingLocation: isRefreshingLocation,
                   completedPrayersCount: completedPrayersCount, salawatCount: salawatCount,
-                  smartAnchorIcon: smartAnchorIcon, smartAnchorLabel: smartAnchorLabel,
-                  smartAnchorValue: smartAnchorValue, smartAnchorHighlight: smartAnchorHighlight,
-                  todayOccasionLabel: todayOccasionLabel, atmosphere: atmosphere,
-                  onLocationTap: onLocationTap, onDateTap: onDateTap,
-                  onWorshipTap: onWorshipTap, onSalawatTap: onSalawatTap,
-                  onSmartAnchorTap: onSmartAnchorTap,
+                  telemetry: desktopTelemetry, todayOccasionLabel: todayOccasionLabel,
+                  atmosphere: atmosphere, onLocationTap: onLocationTap,
+                  onDateTap: onDateTap, onWorshipTap: onWorshipTap,
+                  onAzkarTap: onAzkarTap, onSalawatTap: onSalawatTap,
+                  onQuranTap: onQuranTap,
                 )
               else
                 Padding(

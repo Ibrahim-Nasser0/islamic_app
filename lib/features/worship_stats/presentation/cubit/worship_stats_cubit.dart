@@ -6,13 +6,15 @@ import '../../domain/repositories/worship_stats_repository.dart';
 import 'worship_stats_state.dart';
 
 class WorshipStatsCubit extends Cubit<WorshipStatsState> {
-  final WorshipStatsRepository _repository;
+  final WorshipStatsRepository? _repository;
 
-  WorshipStatsCubit({required WorshipStatsRepository repository})
+  WorshipStatsCubit({WorshipStatsRepository? repository})
       : _repository = repository,
         super(const WorshipStatsState());
 
   Future<void> loadDashboard({int? windowDays, DateTime? now}) async {
+    final repo = _repository;
+    if (repo == null) return;
     final targetWindow = windowDays ?? state.windowDays;
     if (state.summary.todayDateKey.isEmpty) {
       emit(state.copyWith(isLoading: true, windowDays: targetWindow));
@@ -20,7 +22,7 @@ class WorshipStatsCubit extends Cubit<WorshipStatsState> {
       emit(state.copyWith(windowDays: targetWindow));
     }
 
-    final result = await _repository.getSummary(
+    final result = await repo.getSummary(
       windowDays: targetWindow,
       now: now,
     );
@@ -44,9 +46,10 @@ class WorshipStatsCubit extends Cubit<WorshipStatsState> {
   }
 
   Future<void> toggleTodayPrayer(PrayerType type) async {
+    final repo = _repository;
     final key = state.summary.todayDateKey;
-    if (key.isEmpty || type == PrayerType.sunrise) return;
-    final res = await _repository.togglePrayer(key, type);
+    if (repo == null || key.isEmpty || type == PrayerType.sunrise) return;
+    final res = await repo.togglePrayer(key, type);
     await res.fold(
       (failure) async {
         debugPrint('[WorshipStatsCubit] togglePrayer($type) failed: ${failure.message}');
@@ -57,9 +60,10 @@ class WorshipStatsCubit extends Cubit<WorshipStatsState> {
   }
 
   Future<void> toggleTodayFasting() async {
+    final repo = _repository;
     final key = state.summary.todayDateKey;
-    if (key.isEmpty) return;
-    final res = await _repository.toggleFasting(key);
+    if (repo == null || key.isEmpty) return;
+    final res = await repo.toggleFasting(key);
     await res.fold(
       (failure) async {
         debugPrint('[WorshipStatsCubit] toggleFasting failed: ${failure.message}');

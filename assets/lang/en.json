@@ -692,5 +692,15 @@
   "win_interval_60m": "60m",
   "win_interval_120m": "2h",
   "win_island_mini_title": "Mini Rub el-Hizb badge (۞)",
-  "win_island_mini_sub": "Keep Island collapsed to a small emblem until tapped"
+  "win_island_mini_sub": "Keep Island collapsed to a small emblem until tapped",
+  "hero_azkar_today_label": "Today's Azkar",
+  "hero_azkar_morning_initial": "M",
+  "hero_azkar_evening_initial": "E",
+  "hero_weekly_prayers_label": "Weekly Log",
+  "hero_streak_compact": "{days}d",
+  "hero_quran_khatma_label": "Quran Khatma",
+  "hero_juz_short": "Juz {juz}",
+  "hero_wird_done_badge": "✓ Daily Wird",
+  "hero_wird_pending_badge": "Continue Wird",
+  "hero_tasbeeh_short": "Tasbeeh: {count}"
 }

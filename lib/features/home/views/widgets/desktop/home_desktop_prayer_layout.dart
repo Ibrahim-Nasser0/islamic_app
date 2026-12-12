@@ -20,12 +20,14 @@ class HomeDesktopPrayerLayout extends StatelessWidget {
   final GlobalKey heroKey;
   final ResponsiveSpec spec;
   final VoidCallback? onOpenAzkarTab;
+  final VoidCallback? onOpenWorshipTab;
 
   const HomeDesktopPrayerLayout({
     super.key,
     required this.heroKey,
     required this.spec,
     this.onOpenAzkarTab,
+    this.onOpenWorshipTab,
   });
 
   @override
@@ -42,7 +44,11 @@ class HomeDesktopPrayerLayout extends StatelessWidget {
             index: 0,
             child: KeyedSubtree(
               key: heroKey,
-              child: const HomeHeroCardSlot(widescreenDesktop: true),
+              child: HomeHeroCardSlot(
+                widescreenDesktop: true,
+                onOpenAzkarTab: onOpenAzkarTab,
+                onOpenWorshipTab: onOpenWorshipTab,
+              ),
             ),
           ),
           Gap(bandGap),

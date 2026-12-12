@@ -32,7 +32,10 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _primaryTabs = [
-      HomePrayerView(onOpenAzkarTab: () => _selectTab(2)),
+      HomePrayerView(
+        onOpenAzkarTab: () => _selectTab(2),
+        onOpenWorshipTab: () => _selectTab(4),
+      ),
       const QuranTabView(),
       const AzkarTabView(),
       const AhadithTabView(),
