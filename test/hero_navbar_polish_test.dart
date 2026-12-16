@@ -4,7 +4,7 @@ import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_app/core/theme/app_theme.dart';
-import 'package:islamic_app/core/widgets/navbar/morphing_nav_bar.dart';
+import 'package:islamic_app/core/widgets/navbar/mobile/morphing_nav_bar.dart';
 import 'package:islamic_app/features/home/views/widgets/kaaba_atmospheric_hero_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api/api_interceptors.dart';
 import '../config/app_config.dart';
+import 'injection_notifications_module.dart';
 import 'injection_wave1_module.dart';
 import 'injection_wave4_module.dart';
 import 'injection_worship_module.dart';
@@ -17,11 +18,6 @@ import '../database/daos/tasbeeh_dao.dart';
 import '../database/hadith_catalog_database.dart';
 import '../database/shared_prefs_migrator.dart';
 import '../theme/theme_cubit.dart';
-import '../services/native/native_alarm_bridge_service.dart';
-import '../services/native/permission_readiness_cubit.dart';
-import '../services/notification/notification_service.dart';
-import '../services/notification/prayer_alarm_scheduler.dart';
-import '../services/notification/azkar_alarm_scheduler.dart';
 import '../../features/home/data/datasources/location_service.dart';
 import '../../features/home/data/datasources/prayer_calculation_service.dart';
 import '../../features/home/data/repositories/prayer_repository_impl.dart';
@@ -135,23 +131,10 @@ Future<void> init() async {
   sl.registerFactory(() => HadithCubit(repository: sl()));
   sl.registerLazySingleton(() => DailyHadithCubit(repository: sl(), prefs: sl()));
 
-  // Settings & Native Alarms
+  // Settings & Notifications Feature
   sl.registerLazySingleton<SettingsLocalDataSource>(
       () => SettingsLocalDataSourceImpl(sl(), quranDao: sl(), tasbeehDao: sl()));
-  sl.registerLazySingleton<NativeAlarmBridgeService>(
-      () => NativeAlarmBridgeService());
-  sl.registerLazySingleton<NotificationService>(() => NotificationService());
-  sl.registerLazySingleton<PrayerAlarmScheduler>(
-      () => PrayerAlarmScheduler(calculationService: sl(), nativeBridge: sl()));
-  sl.registerLazySingleton<AzkarAlarmScheduler>(
-      () => AzkarAlarmScheduler(nativeBridge: sl()));
-  sl.registerFactory(() => PermissionReadinessCubit(
-        bridge: sl(),
-        notificationService: sl(),
-        prayerScheduler: sl(),
-        azkarScheduler: sl(),
-        settingsDs: sl(),
-      ));
+  registerNotificationsModule(sl);
 
   // Mosques Feature
   sl.registerLazySingleton<MosquesRemoteDataSource>(

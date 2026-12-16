@@ -3,65 +3,44 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/di/injection_container.dart';
 import '../../../../core/responsive/responsive_content_frame.dart';
 import '../../../../core/responsive/window_size_class.dart';
 import '../../../../core/services/location_preference_service.dart';
-import '../../../../core/services/native/permission_readiness_cubit.dart';
 import '../../../azkar/presentation/cubit/timed_azkar_cubit.dart';
-import '../../../hadith/data/datasources/hadith_local_data_source.dart';
-import '../../../hadith/data/repositories/hadith_repository_impl.dart';
-import '../../../hadith/presentation/cubit/daily_hadith_cubit.dart';
-import '../../../quran/presentation/cubit/daily_wird_cubit.dart';
-import '../../../seasonal/presentation/cubit/seasonal_cubit.dart';
-import '../../../worship_stats/presentation/cubit/daily_salawat_cubit.dart';
-import '../../../worship_stats/presentation/cubit/worship_checkin_cubit.dart';
 import '../../presentation/cubit/prayer_times_cubit.dart';
 import '../../presentation/cubit/prayer_times_state.dart';
 import 'compact_pinned_hero_card.dart';
 import 'home_location_handler.dart';
 import 'home_prayer_slivers.dart';
+import 'home_worship_providers.dart';
 
 /// Tab 0: Home & Prayer Times backed by [CustomScrollView] and pinned mini Hero HUD.
 class HomePrayerView extends StatelessWidget {
   final VoidCallback? onOpenAzkarTab;
+  final VoidCallback? onOpenWorshipTab;
 
-  const HomePrayerView({super.key, this.onOpenAzkarTab});
+  const HomePrayerView({
+    super.key,
+    this.onOpenAzkarTab,
+    this.onOpenWorshipTab,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (_) => sl<PrayerTimesCubit>()..loadPrayerTimes()),
-        BlocProvider(create: (_) => sl<PermissionReadinessCubit>()..refresh()),
-        BlocProvider.value(value: sl<TimedAzkarCubit>()..ensureLoaded()),
-        BlocProvider.value(value: sl<DailyWirdCubit>()..loadWird()),
-        if (sl.isRegistered<DailyHadithCubit>())
-          BlocProvider.value(value: sl<DailyHadithCubit>()..loadDailyHadith())
-        else
-          BlocProvider(create: (_) => DailyHadithCubit(repository: HadithRepositoryImpl(localDataSource: HadithLocalDataSourceImpl()))..loadDailyHadith()),
-        if (sl.isRegistered<WorshipCheckinCubit>())
-          BlocProvider.value(value: sl<WorshipCheckinCubit>()..loadToday())
-        else
-          BlocProvider(create: (_) => WorshipCheckinCubit()),
-        if (sl.isRegistered<DailySalawatCubit>())
-          BlocProvider.value(value: sl<DailySalawatCubit>()..loadToday())
-        else
-          BlocProvider(create: (_) => DailySalawatCubit()),
-        if (sl.isRegistered<SeasonalCubit>())
-          BlocProvider.value(value: sl<SeasonalCubit>()..refresh())
-        else
-          BlocProvider(create: (_) => SeasonalCubit()..refresh()),
-      ],
-      child: _HomePrayerContent(onOpenAzkarTab: onOpenAzkarTab),
+    return HomeWorshipProviders(
+      child: _HomePrayerContent(
+        onOpenAzkarTab: onOpenAzkarTab,
+        onOpenWorshipTab: onOpenWorshipTab,
+      ),
     );
   }
 }
 
 class _HomePrayerContent extends StatefulWidget {
   final VoidCallback? onOpenAzkarTab;
+  final VoidCallback? onOpenWorshipTab;
 
-  const _HomePrayerContent({this.onOpenAzkarTab});
+  const _HomePrayerContent({this.onOpenAzkarTab, this.onOpenWorshipTab});
 
   @override
   State<_HomePrayerContent> createState() => _HomePrayerContentState();
@@ -135,6 +114,9 @@ class _HomePrayerContentState extends State<_HomePrayerContent> {
   @override
   Widget build(BuildContext context) {
     final bottomPad = context.bottomNavClearance();
+    // Desktop (>= 1024 dp) shows the full Hero cockpit only; no pinned compact card.
+    final showPinnedCompact = WindowSizeClass.fromWidth(MediaQuery.sizeOf(context).width) !=
+        WindowSizeClass.expanded;
 
     return BlocListener<PrayerTimesCubit, PrayerTimesState>(
       listenWhen: (prev, curr) =>
@@ -158,9 +140,11 @@ class _HomePrayerContentState extends State<_HomePrayerContent> {
               heroKey: _heroCardKey,
               bottomClearance: bottomPad,
               onOpenAzkarTab: widget.onOpenAzkarTab,
+              onOpenWorshipTab: widget.onOpenWorshipTab,
             ),
           ),
-          Positioned(
+          if (showPinnedCompact)
+            Positioned(
             top: 8.h,
             left: 0,
             right: 0,

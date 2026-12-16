@@ -154,11 +154,16 @@ To maintain 100% UI consistency across the app, **NEVER** build ad-hoc dialogs, 
   - Large: `Gap(16.w)` / `Gap(16.h)`
   - Section: `Gap(24.h)`
 - **Responsive Metrics (`ScreenUtil`)**: All dimensions, typography, padding, margins, icon sizes, and border radii MUST use `flutter_screenutil` extensions (`.w`, `.h`, `.sp`, `.r`).
-- **Multi-Breakpoint Responsive Standards (`AppResponsive`)**:
-  - Use `AppResponsive.value<T>()` or switch expressions on breakpoint sizes (`mobile`, `tablet`, `desktop`).
-  - Standardized screen and card padding:
-    - Screen padding: `EdgeInsets.all(12.r)` (mobile), `EdgeInsets.all(16.r)` (tablet).
-    - Inner card padding: `EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h)`.
+- **3-Tier Adaptive × 5-Tier Granular Responsive Architecture (`lib/core/responsive/responsive.dart`)**:
+  - **Macro Device Classes (`WindowSizeClass`)**:
+    - **Mobile (`compact`, `< 600 dp`)**: Floating Bottom Capsule (`MorphingNavBar`) + `CustomAppBar` — granular tiers in `mobile_responsive_spec.dart` (`sm < 360`, `md 360–399`, `lg 400–449`, `xl 450–519`, `xxl 520–599`).
+    - **Tablet (`medium`, `600 – 1023 dp`)**: Side Navigation Rail (`SanctuaryNavRail`) + `CustomAppBar` — granular tiers in `tablet_responsive_spec.dart` (`sm 600–699`, `md 700–799`, `lg 800–879`, `xl 880–959`, `xxl 960–1023`).
+    - **Desktop (`expanded`, `>= 1024 dp`)**: Integrated Top Navigation Bar (`SanctuaryTopNavBar`) — granular tiers in `desktop_responsive_spec.dart` (`sm 1024–1199`, `md 1200–1399`, `lg 1400–1679`, `xl 1680–1919`, `xxl >= 1920`).
+  - Use **`AdaptiveLayoutBuilder`** for simple 3-device swaps, **`AdaptiveLayoutBuilder.tiered`** with `AdaptiveTierSlot(sm:, md:, lg:, xl:, xxl:)` (with automatic downward cascading fallback when a device only needs a subset of tiers) for fine-grained tuning, and **`AdaptiveLayoutBuilder.spec`** / `context.responsive` (`ResponsiveSpec`) for shared responsive widgets.
+- **Device-Folder Convention for `widgets/` (`Root = Shared` + `mobile/` / `tablet/` / `desktop/`)**:
+  - **`widgets/` root (Shared Responsive)**: All widgets that scale fluidly across all devices without structural swaps live directly inside `widgets/` (do NOT create an extra `shared/` wrapper folder).
+  - **`widgets/mobile/`, `widgets/tablet/`, `widgets/desktop/` (Adaptive Layouts Only)**: Create device subfolders ONLY when a component or feature genuinely swaps structural layout per form factor (reference implementation: `lib/core/widgets/navbar/`).
+  - **Zero Duplication Rule**: Device folders MUST hold thin composition/layout shells ONLY — they compose the shared widgets from `widgets/` root and bind to the same `Cubit` (SSOT + UDF). Never duplicate business logic or shared cards per device.
 - **Theme Color Palette**: Derive colors from `Theme.of(context)` and `AppColors` to support seamless Dark/Light Mode switching.
 
 ---

@@ -1,24 +1,23 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:flutter/material.dart';
 
 import '../../../core/di/injection_container.dart';
-import '../../../core/responsive/responsive_content_frame.dart';
+import '../../../core/responsive/responsive.dart';
 import '../../../core/utils/extensions.dart';
 import '../../../core/utils/haptics.dart';
 import '../../../core/widgets/custom_app_bar.dart';
 import '../../../core/widgets/custom_bottom_sheet.dart';
 import '../../../core/widgets/custom_filter_dropdown.dart';
-import '../../../core/widgets/custom_segmented_control.dart';
 import '../../../core/widgets/custom_skeleton.dart';
 import '../presentation/cubit/seasonal_cubit.dart';
 import '../presentation/cubit/seasonal_state.dart';
+import 'widgets/desktop/ramadan_desktop_layout.dart';
+import 'widgets/mobile/ramadan_mobile_layout.dart';
 import 'widgets/ramadan_audio_sheet.dart';
-import 'widgets/ramadan_day_hero_card.dart';
-import 'widgets/ramadan_imsakiyah_table.dart';
-import 'widgets/ramadan_last_ten_tab.dart';
+import 'widgets/tablet/ramadan_tablet_layout.dart';
 
 /// Ramadan Imsakiya (30-day astronomical timetable) & Last 10 Nights devotions screen.
 class RamadanModeScreen extends StatelessWidget {
@@ -60,10 +59,13 @@ class _RamadanModeView extends StatelessWidget {
                     .toList(),
                 onSelected: context.read<SeasonalCubit>().setImsakOffsetMinutes,
                 trigger: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w.clamp(8.0, 14.0),
+                    vertical: 6.h.clamp(5.0, 8.0),
+                  ),
                   decoration: BoxDecoration(
                     color: appColors.surfaceSubtle,
-                    borderRadius: BorderRadius.circular(12.r),
+                    borderRadius: BorderRadius.circular(12.r.clamp(10.0, 14.0)),
                     border: Border.all(color: appColors.cardBorder, width: 0.8),
                   ),
                   child: Text(
@@ -71,7 +73,7 @@ class _RamadanModeView extends StatelessWidget {
                       namedArgs: {'min': '${state.imsakOffsetMinutes}'},
                     ),
                     style: TextStyle(
-                      fontSize: 11.sp,
+                      fontSize: 11.sp.clamp(10.0, 13.0),
                       fontWeight: FontWeight.w700,
                       color: appColors.textPrimary,
                     ),
@@ -98,7 +100,7 @@ class _RamadanModeView extends StatelessWidget {
               );
             },
           ),
-          Gap(4.w),
+          Gap(4.w.clamp(3.0, 8.0)),
         ],
       ),
       body: BlocBuilder<SeasonalCubit, SeasonalState>(
@@ -111,8 +113,8 @@ class _RamadanModeView extends StatelessWidget {
             p.resolution != c.resolution,
         builder: (context, state) {
           if (state.isLoading || state.imsakiyah.isEmpty) {
-            return Padding(
-              padding: EdgeInsets.all(16.r),
+            return ResponsiveContentFrame(
+              padding: EdgeInsets.all(16.r.clamp(12.0, 24.0)),
               child: const CustomSkeleton(height: 360),
             );
           }
@@ -120,39 +122,29 @@ class _RamadanModeView extends StatelessWidget {
           final cubit = context.read<SeasonalCubit>();
           final todayDay = state.todayRamadanDay ?? state.imsakiyah.first;
 
-          return SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            padding: EdgeInsets.symmetric(vertical: 14.h),
-            child: ResponsiveContentFrame(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  RamadanDayHeroCard(
-                    hijriYear: state.resolution.hijriYear,
-                    day: todayDay,
-                  ),
-                  Gap(14.h),
-                  CustomSegmentedControl(
-                    options: [
-                      'ramadan_tab_imsakiyah'.tr(),
-                      'ramadan_tab_last_ten'.tr(),
-                    ],
-                    selectedIndex: state.ramadanTabIndex,
-                    onValueChanged: cubit.selectRamadanTab,
-                  ),
-                  Gap(14.h),
-                  if (state.ramadanTabIndex == 0)
-                    RamadanImsakiyahTable(
-                      days: state.imsakiyah,
-                      activeRamadanDay: todayDay.ramadanDay,
-                    )
-                  else
-                    RamadanLastTenTab(
-                      checkedIds: state.checkedQadrIds,
-                      onToggleItem: cubit.toggleQadrItem,
-                    ),
-                  Gap(24.h),
-                ],
+          return AdaptiveLayoutBuilder.tiered(
+            mobile: AdaptiveTierSlot.all(
+              (ctx, constraints, spec) => RamadanMobileLayout(
+                state: state,
+                cubit: cubit,
+                todayDay: todayDay,
+                spec: spec,
+              ),
+            ),
+            tablet: AdaptiveTierSlot.all(
+              (ctx, constraints, spec) => RamadanTabletLayout(
+                state: state,
+                cubit: cubit,
+                todayDay: todayDay,
+                spec: spec,
+              ),
+            ),
+            desktop: AdaptiveTierSlot.all(
+              (ctx, constraints, spec) => RamadanDesktopLayout(
+                state: state,
+                cubit: cubit,
+                todayDay: todayDay,
+                spec: spec,
               ),
             ),
           );

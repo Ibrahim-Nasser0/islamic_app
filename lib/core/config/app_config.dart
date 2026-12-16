@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/foundation.dart';
 
 /// Application Configuration
@@ -13,6 +15,25 @@ class AppConfig {
     'BUILD_NUMBER',
     defaultValue: '12',
   );
+  static const String desktopVersion = String.fromEnvironment(
+    'DESKTOP_VERSION',
+    defaultValue: '0.1.0-beta.1',
+  );
+  static const String desktopBuildNumber = String.fromEnvironment(
+    'DESKTOP_BUILD_NUMBER',
+    defaultValue: '1',
+  );
+
+  /// True when running on a Desktop OS (`Windows`, `macOS`, `Linux`) during Desktop Beta.
+  static bool isDesktopPlatform({bool? override}) =>
+      override ??
+      (!kIsWeb &&
+          (Platform.isWindows || Platform.isMacOS || Platform.isLinux));
+
+  /// Returns platform-specific release version (`desktopVersion` on Desktop, `appVersion` on Mobile).
+  static String displayVersion({bool? desktopOverride}) =>
+      isDesktopPlatform(override: desktopOverride) ? desktopVersion : appVersion;
+
   static const String webSite = 'https://noorak.vercel.app/';
 
   // Developer Info

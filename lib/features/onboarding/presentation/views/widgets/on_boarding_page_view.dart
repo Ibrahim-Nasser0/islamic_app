@@ -4,10 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:islamic_app/core/di/injection_container.dart' as di;
-import 'package:islamic_app/core/services/native/permission_readiness_cubit.dart';
 import 'package:islamic_app/core/utils/constants.dart';
 import 'package:islamic_app/core/utils/extensions.dart';
 import 'package:islamic_app/core/utils/haptics.dart';
+import 'package:islamic_app/features/notifications/presentation/cubit/permission_readiness_cubit.dart';
 
 import '../../cubit/onboarding_cubit.dart';
 import '../../models/page_view_item_model.dart';

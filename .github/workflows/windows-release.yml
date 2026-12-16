@@ -1,0 +1,237 @@
+name: Build & Release Windows Beta (Installer & Portable)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+    inputs:
+      build_windows:
+        description: 'Build Windows Desktop Beta (Setup EXE & Portable ZIP)'
+        required: true
+        type: boolean
+        default: true
+      version_override:
+        description: 'Optional Desktop version override (e.g. 0.1.0-beta.1 or 0.2.0; leave empty to auto-increment beta)'
+        required: false
+        type: string
+        default: ''
+      prerelease:
+        description: 'Mark GitHub Release as Pre-release (Beta)'
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    name: Build Windows x64 (Beta)
+    if: github.event_name != 'workflow_dispatch' || inputs.build_windows
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up NuGet
+        uses: NuGet/setup-nuget@v2
+
+      - name: Set up Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies & verify
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test
+
+      - name: Resolve Desktop Beta Version & Tag
+        id: version
+        shell: pwsh
+        env:
+          INPUT_VERSION_OVERRIDE: ${{ inputs.version_override }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          $override = ("$($env:INPUT_VERSION_OVERRIDE)").Trim()
+          if ($override.StartsWith('desktop-v')) {
+            $override = $override.Substring('desktop-v'.Length)
+          } elseif ($override.StartsWith('v')) {
+            $override = $override.Substring(1)
+          }
+
+          if ($override) {
+            $desktopVersion = $override
+          } else {
+            $configContent = Get-Content -Raw 'lib/core/config/app_config.dart'
+            if ($configContent -match "desktopVersion[\s\S]*?defaultValue:\s*'([0-9]+\.[0-9]+\.[0-9]+)") {
+              $baseCore = $Matches[1]
+            } else {
+              $baseCore = '0.1.0'
+            }
+
+            try {
+              git fetch --tags --force
+            } catch {
+              Write-Warning "Failed to refresh remote tags: $_"
+            }
+            $existingTags = git tag -l "desktop-v$baseCore-beta.*"
+            $maxBeta = 0
+            foreach ($tag in $existingTags) {
+              $trimmed = $tag.Trim()
+              if ($trimmed -match "^desktop-v$([regex]::Escape($baseCore))-beta\.([0-9]+)$") {
+                $num = [int]$Matches[1]
+                if ($num -gt $maxBeta) { $maxBeta = $num }
+              }
+            }
+            $nextBeta = $maxBeta + 1
+            $desktopVersion = "$baseCore-beta.$nextBeta"
+          }
+
+          if ($desktopVersion -match '^([0-9]+\.[0-9]+\.[0-9]+)') {
+            $semverCore = $Matches[1]
+          } else {
+            $semverCore = '0.1.0'
+          }
+
+          $desktopTag = "desktop-v$desktopVersion"
+          $buildNumber = '${{ github.run_number }}'
+          $isPrerelease = if ($env:INPUT_PRERELEASE -eq 'false') { 'false' } else { 'true' }
+
+          Write-Host "Resolved Desktop Beta version: $desktopVersion (core: $semverCore, tag: $desktopTag, build: $buildNumber, prerelease: $isPrerelease)"
+
+          "desktop_version=$desktopVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "semver_core=$semverCore"       | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "desktop_tag=$desktopTag"       | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "build_number=$buildNumber"     | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "is_prerelease=$isPrerelease"   | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
+          "DESKTOP_VERSION=$desktopVersion" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "SEMVER_CORE=$semverCore"         | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "DESKTOP_TAG=$desktopTag"         | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "BUILD_NUMBER=$buildNumber"       | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Build Windows Release (${{ steps.version.outputs.desktop_tag }})
+        shell: pwsh
+        run: |
+          flutter build windows --release `
+            --build-number=$env:BUILD_NUMBER `
+            --build-name=$env:SEMVER_CORE `
+            --dart-define=DESKTOP_VERSION=$env:DESKTOP_VERSION `
+            --dart-define=DESKTOP_BUILD_NUMBER=$env:BUILD_NUMBER
+
+      - name: Package Portable ZIP & Windows Installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $releaseDir = Resolve-Path 'build\windows\x64\runner\Release'
+          $stageDir = Join-Path (Get-Location) 'dist\Noorak-Desktop-Portable'
+          if (Test-Path $stageDir) { Remove-Item -Recurse -Force $stageDir }
+          New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
+
+          Get-ChildItem -Path $releaseDir -Force | Where-Object {
+            $_.Extension -notin @('.pdb', '.lib', '.exp')
+          } | ForEach-Object {
+            Copy-Item -Path $_.FullName -Destination $stageDir -Recurse -Force
+          }
+
+          $zipName = "Noorak-Desktop-$env:DESKTOP_TAG-windows-x64.zip"
+          if (Test-Path $zipName) { Remove-Item -Force $zipName }
+          Compress-Archive -Path "$stageDir\*" -DestinationPath $zipName -CompressionLevel Optimal
+
+          $isccCandidates = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "${env:ProgramFiles}\Inno Setup 6\ISCC.exe"
+          )
+          $iscc = $isccCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            Write-Host 'Inno Setup 6 not preinstalled; installing via Chocolatey...'
+            choco install innosetup -y --no-progress
+            $iscc = $isccCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (-not $iscc) {
+            throw 'ISCC.exe (Inno Setup 6 compiler) could not be found.'
+          }
+
+          $setupBase = "Noorak-Desktop-$env:DESKTOP_TAG-setup-x64"
+          $outDir = (Get-Location).Path
+          & $iscc `
+            "/DAppVersion=$env:DESKTOP_VERSION" `
+            "/DBuildDir=$stageDir" `
+            "/DOutputDir=$outDir" `
+            "/DOutputBaseFilename=$setupBase" `
+            'windows\installer\noorak_setup.iss'
+          if ($LASTEXITCODE -ne 0) {
+            throw "Inno Setup compilation failed with exit code $LASTEXITCODE"
+          }
+
+          "ZIP_FILE=$zipName"           | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "SETUP_FILE=$setupBase.exe"   | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Generate SHA-256 Checksums & Release Notes
+        shell: pwsh
+        run: |
+          $setupHash = (Get-FileHash -Path $env:SETUP_FILE -Algorithm SHA256).Hash.ToLowerInvariant()
+          $zipHash   = (Get-FileHash -Path $env:ZIP_FILE   -Algorithm SHA256).Hash.ToLowerInvariant()
+
+          $sums = @(
+            "$setupHash  $env:SETUP_FILE",
+            "$zipHash  $env:ZIP_FILE"
+          )
+          [System.IO.File]::WriteAllLines((Join-Path (Get-Location) 'SHA256SUMS.txt'), $sums, [System.Text.UTF8Encoding]::new($false))
+
+          $lines = @(
+            ('## نُورَك (Noorak) — Desktop Beta (' + $env:DESKTOP_VERSION + ')'),
+            '',
+            '> **Windows Desktop Beta (Pre-release)** — هذا مسار إصدارات سطح المكتب ويحمل ترقيماً مستقلاً عن إصدارات Android (`1.1.0`).',
+            '',
+            '### تحميل نسخة Windows (x64)',
+            ('- **مثبّت Windows (موصى به / Installer)**: `' + $env:SETUP_FILE + '`'),
+            ('- **النسخة المحمولة (بدون تثبيت / Portable ZIP)**: `' + $env:ZIP_FILE + '`'),
+            '- **ملف التحقق من السلامة**: `SHA256SUMS.txt`',
+            '',
+            '### التحقق من التكامل (SHA-256)',
+            '| الملف | SHA-256 |',
+            '| :--- | :--- |',
+            ('| `' + $env:SETUP_FILE + '` | `' + $setupHash + '` |'),
+            ('| `' + $env:ZIP_FILE + '` | `' + $zipHash + '` |'),
+            '',
+            '---',
+            ('*Automated CI/CD Windows Desktop Beta build #' + $env:BUILD_NUMBER + ' from commit `${{ github.sha }}`.*')
+          )
+          [System.IO.File]::WriteAllLines((Join-Path (Get-Location) 'RELEASE_BODY.md'), $lines, [System.Text.UTF8Encoding]::new($false))
+
+      - name: Attest Build Provenance
+        continue-on-error: true
+        uses: actions/attest@v4
+        with:
+          subject-checksums: SHA256SUMS.txt
+          create-storage-record: false
+
+      - name: Publish Windows Beta Release to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.desktop_tag }}
+          name: Noorak Desktop Beta ${{ steps.version.outputs.desktop_version }}
+          body_path: RELEASE_BODY.md
+          files: |
+            ${{ env.SETUP_FILE }}
+            ${{ env.ZIP_FILE }}
+            SHA256SUMS.txt
+          draft: false
+          prerelease: ${{ steps.version.outputs.is_prerelease == 'true' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

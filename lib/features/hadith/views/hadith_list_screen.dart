@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 
 import '../../../core/di/injection_container.dart';
+import '../../../core/responsive/responsive.dart';
 import '../../../core/routes/app_router.dart';
 import '../../../core/routes/routes.dart';
 import '../../../core/utils/extensions.dart';
@@ -12,10 +13,11 @@ import '../../../core/widgets/custom_app_bar.dart';
 import '../../../core/widgets/custom_skeleton.dart';
 import '../presentation/cubit/hadith_cubit.dart';
 import '../presentation/cubit/hadith_state.dart';
+import 'widgets/desktop/hadith_list_desktop_layout.dart';
 import 'widgets/hadith_card_item.dart';
 import 'widgets/hadith_filter_bar.dart';
 
-/// Paginated Hadith catalog screen with isolated search/filter header and localized defaults.
+/// Paginated Hadith catalog supporting Mobile/Tablet list and Desktop Master-Detail view.
 class HadithListScreen extends StatelessWidget {
   final String bookId;
   final String bookTitle;
@@ -111,7 +113,7 @@ class _HadithListViewState extends State<_HadithListView> {
                   p.hadiths != c.hadiths ||
                   p.isLoadingMore != c.isLoadingMore ||
                   p.errorMessage != c.errorMessage,
-              builder: (_, state) => _buildListBody(state, appColors),
+              builder: (_, state) => _buildBody(state, appColors),
             ),
           ),
         ],
@@ -119,7 +121,7 @@ class _HadithListViewState extends State<_HadithListView> {
     );
   }
 
-  Widget _buildListBody(HadithState state, AppThemeColors appColors) {
+  Widget _buildBody(HadithState state, AppThemeColors appColors) {
     if (state.isLoading) {
       return Padding(
         padding: EdgeInsets.all(16.r),
@@ -138,11 +140,33 @@ class _HadithListViewState extends State<_HadithListView> {
         ),
       );
     }
+
+    return AdaptiveLayoutBuilder.tiered(
+      mobile: AdaptiveTierSlot.all((_, _, spec) => _buildSingleList(state, spec)),
+      tablet: AdaptiveTierSlot.all(
+        (_, _, spec) => Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: spec.contentMaxWidth),
+            child: _buildSingleList(state, spec),
+          ),
+        ),
+      ),
+      desktop: AdaptiveTierSlot.all(
+        (_, _, spec) => HadithListDesktopLayout(
+          state: state,
+          scrollController: _scrollController,
+          spec: spec,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSingleList(HadithState state, ResponsiveSpec spec) {
     return ListView.separated(
       controller: _scrollController,
       physics: const BouncingScrollPhysics(),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 32.h),
+      padding: EdgeInsets.fromLTRB(spec.horizontalGutter, 0, spec.horizontalGutter, 32.h),
       itemCount: state.hadiths.length + (state.isLoadingMore ? 1 : 0),
       separatorBuilder: (_, _) => Gap(12.h),
       itemBuilder: (context, index) {

@@ -9,7 +9,9 @@ import 'package:islamic_app/core/routes/routes.dart';
 import 'package:islamic_app/core/utils/extensions.dart';
 import 'package:islamic_app/core/utils/haptics.dart';
 import 'package:islamic_app/core/widgets/custom_bottom_sheet.dart';
+import 'package:islamic_app/core/widgets/islamic/desktop_beta_badge.dart';
 import 'package:islamic_app/features/settings/presentation/views/widgets/audio_credits_sheet.dart';
+import 'package:islamic_app/features/settings/presentation/views/widgets/settings_about_action_row.dart';
 import 'package:islamic_app/features/settings/presentation/views/widgets/settings_icon_badge.dart';
 
 /// Unified App Info card consolidating Share, Privacy Policy, Audio Credits & Waqf note.
@@ -58,12 +60,46 @@ class SettingsAboutCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('app_name'.tr(), style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            'app_name'.tr(),
+                            style: TextStyle(
+                              fontSize: 15.sp.clamp(14.0, 17.0),
+                              fontWeight: FontWeight.bold,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                          ),
+                        ),
+                        if (AppConfig.isDesktopPlatform()) ...[
+                          Gap(8.w.clamp(6.0, 10.0)),
+                          const DesktopBetaBadge(compact: true),
+                        ],
+                      ],
+                    ),
                     Gap(2.h),
                     Text(
-                      'app_version_label'.tr(namedArgs: {'version': AppConfig.appVersion}),
-                      style: TextStyle(fontSize: 12.sp, color: appColors.accentGold, fontWeight: FontWeight.w500),
+                      'app_version_label'.tr(
+                        namedArgs: {'version': AppConfig.displayVersion()},
+                      ),
+                      style: TextStyle(
+                        fontSize: 12.sp.clamp(11.0, 13.5),
+                        color: appColors.accentGold,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
+                    if (AppConfig.isDesktopPlatform()) ...[
+                      Gap(2.h),
+                      Text(
+                        'win_desktop_beta_note'.tr(),
+                        style: TextStyle(
+                          fontSize: 11.sp.clamp(10.0, 12.5),
+                          color: appColors.textMuted,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -72,7 +108,7 @@ class SettingsAboutCard extends StatelessWidget {
           Gap(10.h),
           Divider(color: appColors.cardBorder, height: 1),
           Gap(4.h),
-          _AboutActionRow(
+          SettingsAboutActionRow(
             icon: FlutterIslamicIcons.solidPrayer,
             title: 'share_app_title'.tr(),
             subtitle: 'share_app_desc'.tr(),
@@ -80,7 +116,7 @@ class SettingsAboutCard extends StatelessWidget {
             onTap: () => _shareApp(context, theme),
           ),
           Divider(color: appColors.cardBorder, height: 1),
-          _AboutActionRow(
+          SettingsAboutActionRow(
             icon: Icons.privacy_tip_outlined,
             title: 'privacy_policy_title'.tr(),
             subtitle: 'privacy_policy_subtitle'.tr(),
@@ -129,63 +165,6 @@ class SettingsAboutCard extends StatelessWidget {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _AboutActionRow extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final IconData trailingIcon;
-  final VoidCallback onTap;
-
-  const _AboutActionRow({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.trailingIcon,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = context.appColors;
-
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12.r),
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 9.h, horizontal: 2.w),
-          child: Row(
-            children: [
-              SettingsIconBadge(icon: icon),
-              Gap(12.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 13.5.sp,
-                        fontWeight: FontWeight.w600,
-                        color: theme.colorScheme.onSurface,
-                      ),
-                    ),
-                    Gap(2.h),
-                    Text(subtitle, style: TextStyle(fontSize: 11.5.sp, color: appColors.textMuted)),
-                  ],
-                ),
-              ),
-              Icon(trailingIcon, size: 15.sp, color: appColors.accentGold),
-            ],
-          ),
-        ),
       ),
     );
   }

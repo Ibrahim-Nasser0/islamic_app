@@ -19,8 +19,10 @@ class OctagonalIconFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appColors = context.appColors;
-    final s = size.w;
-    final inner = (size * 0.82).w;
+    final s = size.w.clamp(size * 0.85, size * 1.25);
+    final inner = s * 0.82;
+    final cornerOuter = s * 0.20;
+    final cornerInner = s * 0.24;
 
     return SizedBox(
       width: s,
@@ -34,7 +36,7 @@ class OctagonalIconFrame extends StatelessWidget {
               width: inner,
               height: inner,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular((size * 0.2).r),
+                borderRadius: BorderRadius.circular(cornerOuter),
                 color: active
                     ? appColors.emeraldBevelTop.withValues(alpha: 0.16)
                     : appColors.surfaceSubtle,
@@ -51,7 +53,7 @@ class OctagonalIconFrame extends StatelessWidget {
             width: inner,
             height: inner,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular((size * 0.24).r),
+              borderRadius: BorderRadius.circular(cornerInner),
               gradient: active
                   ? LinearGradient(
                       begin: Alignment.topCenter,

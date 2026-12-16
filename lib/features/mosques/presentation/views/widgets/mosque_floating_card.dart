@@ -57,7 +57,12 @@ class MosqueFloatingCard extends StatelessWidget {
                   color: isNearest ? appColors.accentGold : theme.colorScheme.primary,
                 ),
                 Padding(
-                  padding: EdgeInsets.fromLTRB(14.w, 10.h, 10.w, 12.h),
+                  padding: EdgeInsets.fromLTRB(
+                    14.w.clamp(12.0, 18.0),
+                    10.h.clamp(8.0, 12.0),
+                    10.w.clamp(8.0, 14.0),
+                    12.h.clamp(8.0, 13.0),
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -124,33 +129,37 @@ class MosqueFloatingCard extends StatelessWidget {
                                 AppHaptics.light();
                                 onClose!();
                               },
-                              icon: Icon(Icons.close_rounded, size: 19.sp, color: appColors.textMuted),
+                              icon: Icon(
+                                Icons.close_rounded,
+                                size: 19.sp.clamp(17.0, 22.0),
+                                color: appColors.textMuted,
+                              ),
                               constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                             ),
                         ],
                       ),
-                      Gap(9.h),
+                      Gap(9.h.clamp(6.0, 10.0)),
                       SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: Row(
                           children: [
                             if (isNearest) ...[
                               MosqueMetricChip(icon: Icons.star_rounded, label: 'mosque_nearest'.tr(), color: appColors.accentGold),
-                              Gap(6.w),
+                              Gap(6.w.clamp(5.0, 8.0)),
                             ],
                             MosqueMetricChip(icon: Icons.place_outlined, label: MosqueMetricChip.formatDistance(mosque), color: theme.colorScheme.primary),
-                            Gap(6.w),
+                            Gap(6.w.clamp(5.0, 8.0)),
                             MosqueMetricChip(icon: Icons.directions_walk_rounded, label: 'walking_approx'.tr(namedArgs: {'time': '${mosque.walkingMinutes}'}), color: appColors.accentGold),
-                            Gap(6.w),
+                            Gap(6.w.clamp(5.0, 8.0)),
                             MosqueMetricChip(icon: Icons.directions_car_rounded, label: 'driving_approx'.tr(namedArgs: {'time': '${mosque.drivingMinutes}'}), color: appColors.textSecondary),
                           ],
                         ),
                       ),
-                      Gap(10.h),
+                      Gap(10.h.clamp(7.0, 11.0)),
                       CustomButton(
                         text: 'get_directions'.tr(),
                         icon: Icons.navigation_rounded,
-                        height: 44.h,
+                        height: 44.h.clamp(40.0, 46.0),
                         borderRadius: 13,
                         fontSize: 13.5.sp.clamp(12.0, 16.0),
                         gradient: LinearGradient(

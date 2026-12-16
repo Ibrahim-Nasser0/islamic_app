@@ -73,7 +73,7 @@ class _MosqueFloatingDeckState extends State<MosqueFloatingDeck> {
     return SafeArea(
       top: false,
       child: SizedBox(
-        height: 204.h.clamp(192.0, 240.0),
+        height: 218.h.clamp(212.0, 252.0),
         child: PageView.builder(
           controller: _pageController,
           itemCount: widget.mosques.length,
@@ -82,7 +82,10 @@ class _MosqueFloatingDeckState extends State<MosqueFloatingDeck> {
             widget.onSelectMosque(widget.mosques[index]);
           },
           itemBuilder: (context, index) => Padding(
-            padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 8.h),
+            padding: EdgeInsets.symmetric(
+              horizontal: 5.w.clamp(4.0, 8.0),
+              vertical: 8.h.clamp(6.0, 10.0),
+            ),
             child: MosqueFloatingCard(
               mosque: widget.mosques[index],
               isNearest: index == 0,

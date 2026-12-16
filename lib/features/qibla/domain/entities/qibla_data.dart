@@ -5,6 +5,8 @@ class QiblaData extends Equatable {
   final double qiblaDirection;
   final double deviceHeading;
   final double distanceKm;
+  final double latitude;
+  final double longitude;
   final String locationName;
   final String locationNameEn;
   final bool hasCompass;
@@ -13,6 +15,8 @@ class QiblaData extends Equatable {
     required this.qiblaDirection,
     required this.deviceHeading,
     required this.distanceKm,
+    this.latitude = 30.0444,
+    this.longitude = 31.2357,
     required this.locationName,
     this.locationNameEn = '',
     this.hasCompass = true,
@@ -43,6 +47,8 @@ class QiblaData extends Equatable {
         qiblaDirection,
         deviceHeading,
         distanceKm,
+        latitude,
+        longitude,
         locationName,
         locationNameEn,
         hasCompass,
