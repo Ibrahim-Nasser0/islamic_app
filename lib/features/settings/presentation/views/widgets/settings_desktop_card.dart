@@ -11,6 +11,7 @@ import '../../../../../core/widgets/animations/button_animation.dart';
 import '../../../../../core/widgets/custom_button.dart';
 import '../../../../../core/widgets/custom_segmented_control.dart';
 import '../../../../../core/widgets/custom_switcher_tile.dart';
+import '../../../../../core/widgets/islamic/desktop_beta_badge.dart';
 import '../../../domain/entities/windows_desktop_prefs.dart';
 import 'settings_desktop_island_options.dart';
 
@@ -54,6 +55,8 @@ class SettingsDesktopCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                  Gap(6.w.clamp(4.0, 8.0)),
+                  const DesktopBetaBadge(showVersion: true, compact: true),
                 ],
               ),
               Gap(12.h),

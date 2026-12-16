@@ -2,9 +2,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 
+import '../../../config/app_config.dart';
 import '../../../responsive/responsive_spec.dart';
 import '../../../utils/extensions.dart';
 import '../../../utils/haptics.dart';
+import '../../islamic/desktop_beta_badge.dart';
 import '../../islamic/octagonal_icon_frame.dart';
 
 /// Interactive Noorak brand crest & typography adapting across Desktop tiers (`sm`..`xxl`).
@@ -73,16 +75,27 @@ class _DesktopBrandLockupState extends State<DesktopBrandLockup> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'app_name'.tr(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: appColors.textPrimary,
-                      height: 1.12,
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          'app_name'.tr(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: appColors.textPrimary,
+                            height: 1.12,
+                          ),
+                        ),
+                      ),
+                      if (AppConfig.isDesktopPlatform()) ...[
+                        const Gap(6),
+                        const DesktopBetaBadge(compact: true),
+                      ],
+                    ],
                   ),
                   if (showTagline)
                     ConstrainedBox(

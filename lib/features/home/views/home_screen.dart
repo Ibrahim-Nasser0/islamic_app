@@ -82,6 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
         icon: FlutterIslamicIcons.solidSajadah,
         activeIcon: FlutterIslamicIcons.solidSajadah,
         label: 'nav_worship_stats'.tr(),
+        showInBottomBar: false,
       ),
     ];
 

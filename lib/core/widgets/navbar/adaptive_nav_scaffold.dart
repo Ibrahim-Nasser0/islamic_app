@@ -60,7 +60,10 @@ class AdaptiveNavScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bodyStack = IndexedStack(index: currentIndex, children: tabs);
+    final mobileEntries = [
+      for (var i = 0; i < items.length; i++)
+        if (items[i].showInBottomBar) (index: i, item: items[i]),
+    ];
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -69,6 +72,15 @@ class AdaptiveNavScaffold extends StatelessWidget {
         final extendRail = spec.extendNavRail;
         final showBismillah =
             constraints.maxWidth >= 920 && constraints.maxHeight >= 640;
+
+        final mobileSelectedSlot =
+            mobileEntries.indexWhere((e) => e.index == currentIndex);
+        final stackIndex = (mode == AdaptiveNavMode.bottomBar &&
+                mobileSelectedSlot < 0 &&
+                mobileEntries.isNotEmpty)
+            ? mobileEntries.first.index
+            : currentIndex;
+        final bodyStack = IndexedStack(index: stackIndex, children: tabs);
 
         final scaffold = switch (mode) {
           AdaptiveNavMode.topBar => Scaffold(
@@ -101,9 +113,9 @@ class AdaptiveNavScaffold extends StatelessWidget {
               appBar: const CustomAppBar(),
               body: bodyStack,
               bottomNavigationBar: MorphingNavBar(
-                currentIndex: currentIndex,
-                items: items,
-                onTap: onTap,
+                currentIndex: mobileSelectedSlot >= 0 ? mobileSelectedSlot : 0,
+                items: [for (final e in mobileEntries) e.item],
+                onTap: (slot) => onTap(mobileEntries[slot].index),
               ),
             ),
         };

@@ -18,7 +18,7 @@ class WindowsShellService with WindowListener, TrayListener {
   final WindowsAlarmRuntime _runtime;
   final WindowsIslandBridge _island;
   bool _initialized = false;
-  String _currentTooltip = 'Noorak — نُورَك';
+  String _currentTooltip = 'Noorak Beta — نُورَك';
 
   WindowsShellService({
     required WindowsDesktopCubit desktopCubit,
@@ -39,7 +39,7 @@ class WindowsShellService with WindowListener, TrayListener {
         center: true,
         backgroundColor: Color(0xFF0A1D18),
         titleBarStyle: TitleBarStyle.hidden,
-        title: 'Noorak',
+        title: 'Noorak Beta',
       );
       await windowManager.waitUntilReadyToShow(options, () async {
         await windowManager.setPreventClose(true);

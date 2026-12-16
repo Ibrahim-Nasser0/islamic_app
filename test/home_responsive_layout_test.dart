@@ -149,8 +149,14 @@ void main() {
         expect(find.byType(HeroDayArc), findsOneWidget);
         expect(find.byType(HomeDesktopQuickBar), findsOneWidget);
         expect(find.byType(CompactPinnedHeroCard), findsNothing);
+        expect(find.text('nav_worship_stats'.tr()), findsOneWidget);
       } else {
         expect(find.byType(CompactPinnedHeroCard), findsOneWidget);
+        if (expectedNav == AdaptiveNavMode.bottomBar) {
+          expect(find.text('nav_worship_stats'.tr()), findsNothing);
+        } else {
+          expect(find.text('nav_worship_stats'.tr()), findsOneWidget);
+        }
       }
 
       // Clear widget tree cleanly so timers (e.g. PrayerTimesCubit) dispose.

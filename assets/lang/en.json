@@ -716,5 +716,8 @@
   "win_restore": "Restore Down",
   "win_close_app": "Close Application",
   "nav_return_home_tooltip": "Return to Home",
-  "hero_day_arc_label": "Today's Arc"
+  "hero_day_arc_label": "Today's Arc",
+  "desktop_beta_badge": "BETA",
+  "desktop_beta_tooltip": "First Desktop Beta Release",
+  "win_desktop_beta_note": "First Desktop Beta release — actively refined"
 }
