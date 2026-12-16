@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 
 import '../../../../core/widgets/widgets.dart';
 import '../../../settings/presentation/views/widgets/settings_hero_painter.dart';
+import '../../domain/entities/prayer_time_entry.dart';
 import '../../presentation/models/desktop_hero_telemetry_model.dart';
 import '../../presentation/models/time_of_day_atmosphere.dart';
 import 'desktop/home_desktop_hero_content.dart';
@@ -33,6 +34,7 @@ class KaabaAtmosphericHeroCard extends StatelessWidget {
   final bool smartAnchorHighlight;
   final String? todayOccasionLabel;
   final DesktopHeroTelemetry desktopTelemetry;
+  final List<PrayerTimeEntry> prayers;
   final bool widescreenDesktop;
   final VoidCallback? onLocationTap;
   final VoidCallback? onDateTap;
@@ -62,6 +64,7 @@ class KaabaAtmosphericHeroCard extends StatelessWidget {
     this.smartAnchorHighlight = false,
     this.todayOccasionLabel,
     this.desktopTelemetry = const DesktopHeroTelemetry(),
+    this.prayers = const [],
     this.widescreenDesktop = false,
     this.onLocationTap,
     this.onDateTap,
@@ -140,8 +143,8 @@ class KaabaAtmosphericHeroCard extends StatelessWidget {
                 HomeDesktopHeroContent(
                   location: location, hijriDate: hijriDate, gregorianDate: gregorianDate,
                   nextPrayerName: nextPrayerName, nextPrayerTime: nextPrayerTime,
-                  remainingTime: remainingTime, prevPrayerLabel: prevPrayerLabel,
-                  intervalProgress: intervalProgress, isManualLocation: isManualLocation,
+                  remainingTime: remainingTime, prayers: prayers,
+                  isManualLocation: isManualLocation,
                   isRefreshingLocation: isRefreshingLocation,
                   completedPrayersCount: completedPrayersCount, salawatCount: salawatCount,
                   telemetry: desktopTelemetry, todayOccasionLabel: todayOccasionLabel,

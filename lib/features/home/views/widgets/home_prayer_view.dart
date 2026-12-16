@@ -114,6 +114,9 @@ class _HomePrayerContentState extends State<_HomePrayerContent> {
   @override
   Widget build(BuildContext context) {
     final bottomPad = context.bottomNavClearance();
+    // Desktop (>= 1024 dp) shows the full Hero cockpit only; no pinned compact card.
+    final showPinnedCompact = WindowSizeClass.fromWidth(MediaQuery.sizeOf(context).width) !=
+        WindowSizeClass.expanded;
 
     return BlocListener<PrayerTimesCubit, PrayerTimesState>(
       listenWhen: (prev, curr) =>
@@ -140,7 +143,8 @@ class _HomePrayerContentState extends State<_HomePrayerContent> {
               onOpenWorshipTab: widget.onOpenWorshipTab,
             ),
           ),
-          Positioned(
+          if (showPinnedCompact)
+            Positioned(
             top: 8.h,
             left: 0,
             right: 0,

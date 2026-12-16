@@ -14,6 +14,9 @@ import 'package:islamic_app/features/azkar/presentation/cubit/timed_azkar_cubit.
 import 'package:islamic_app/features/home/domain/repositories/prayer_repository.dart';
 import 'package:islamic_app/features/home/presentation/cubit/prayer_times_cubit.dart';
 import 'package:islamic_app/features/home/views/home_screen.dart';
+import 'package:islamic_app/features/home/views/widgets/compact_pinned_hero_card.dart';
+import 'package:islamic_app/features/home/views/widgets/desktop/hero_day_arc.dart';
+import 'package:islamic_app/features/home/views/widgets/desktop/hero_focus_zone.dart';
 import 'package:islamic_app/features/home/views/widgets/desktop/home_desktop_hero_content.dart';
 import 'package:islamic_app/features/home/views/widgets/desktop/home_desktop_quick_bar.dart';
 import 'package:islamic_app/features/notifications/presentation/cubit/permission_readiness_cubit.dart';
@@ -142,7 +145,12 @@ void main() {
       );
       if (expectedNav == AdaptiveNavMode.topBar) {
         expect(find.byType(HomeDesktopHeroContent), findsOneWidget);
+        expect(find.byType(HeroFocusZone), findsOneWidget);
+        expect(find.byType(HeroDayArc), findsOneWidget);
         expect(find.byType(HomeDesktopQuickBar), findsOneWidget);
+        expect(find.byType(CompactPinnedHeroCard), findsNothing);
+      } else {
+        expect(find.byType(CompactPinnedHeroCard), findsOneWidget);
       }
 
       // Clear widget tree cleanly so timers (e.g. PrayerTimesCubit) dispose.

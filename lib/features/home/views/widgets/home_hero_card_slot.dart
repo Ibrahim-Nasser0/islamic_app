@@ -104,6 +104,7 @@ class HomeHeroCardSlot extends StatelessWidget {
         return KaabaAtmosphericHeroCard(
           widescreenDesktop: widescreenDesktop,
           desktopTelemetry: telemetry,
+          prayers: schedule.prayers,
           location: schedule.getLocalizedLocation(lang),
           hijriDate: schedule.getHijriDate(lang),
           gregorianDate: DateFormat('d MMMM yyyy', lang).format(schedule.date),

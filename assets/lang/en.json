@@ -715,5 +715,6 @@
   "switch_to_dark_theme": "Switch to Dark Mode",
   "win_restore": "Restore Down",
   "win_close_app": "Close Application",
-  "nav_return_home_tooltip": "Return to Home"
+  "nav_return_home_tooltip": "Return to Home",
+  "hero_day_arc_label": "Today's Arc"
 }

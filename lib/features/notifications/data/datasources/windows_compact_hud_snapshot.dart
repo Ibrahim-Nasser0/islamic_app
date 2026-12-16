@@ -58,8 +58,11 @@ class WindowsCompactHudSnapshot {
     final progress = total > 0 && prevTime != null
         ? (now.difference(prevTime).inSeconds / total).clamp(0.0, 1.0)
         : 0.0;
+    final hour12 = nextTime.hour % 12 == 0 ? 12 : nextTime.hour % 12;
+    final period =
+        nextTime.hour >= 12 ? (isAr ? 'م' : 'PM') : (isAr ? 'ص' : 'AM');
     final timeStr =
-        '${nextTime.hour.toString().padLeft(2, '0')}:${nextTime.minute.toString().padLeft(2, '0')}';
+        '${hour12.toString().padLeft(2, '0')}:${nextTime.minute.toString().padLeft(2, '0')} $period';
 
     return WindowsCompactHudSnapshot(
       prayerName: name,

@@ -99,7 +99,10 @@ void main() {
       ];
       final compact = WindowsCompactHudSnapshot.compute(entries: prodEntries, now: now, isAr: true);
       expect(compact?.prayerName, 'العصر');
+      expect(compact?.timeText, '02:45 م');
       expect(compact?.countdownText, '02:35:00');
+      final compactEn = WindowsCompactHudSnapshot.compute(entries: prodEntries, now: now, isAr: false);
+      expect(compactEn?.timeText, '02:45 PM');
       expect(compact?.nextPrayerEpochMs, DateTime(2026, 12, 12, 14, 45).millisecondsSinceEpoch);
       expect(compact?.prevPrayerEpochMs, DateTime(2026, 12, 12, 12, 0).millisecondsSinceEpoch);
       final live = WindowsLiveHudSnapshot.compute(entries: prodEntries, now: now, isAr: true);

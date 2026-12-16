@@ -164,7 +164,7 @@ class WindowsAlarmRuntime {
     if (snap == null && azkar == null && !extras.focusActive && !extras.audioPlaying) return;
     if (snap != null) _actions.onTrayTooltipChanged?.call(snap.tooltip);
     final pName = snap?.prayerName ?? (_isAr ? 'نُورَك' : 'Noorak'), cd = snap?.countdownText ?? '--:--:--';
-    final sig = '$pName|${extras.nextPrayerEpochMs}|${azkar?.header}|${azkar?.actionLabel}|${extras.preAdhanActive}|${extras.prayerGraceActive}|${extras.focusLabel}|${extras.tasbeehFormula}|${extras.tasbeehCountText}|${extras.wirdDone}|${extras.wirdTitle}|${extras.hadithText}|${extras.preferHadithInStream}|${extras.audioPlaying}|${extras.dndLabel}|${extras.seasonalBanner}';
+    final sig = '$pName|${snap?.timeText}|${extras.nextPrayerEpochMs}|${azkar?.header}|${azkar?.actionLabel}|${extras.preAdhanActive}|${extras.prayerGraceActive}|${extras.focusLabel}|${extras.tasbeehFormula}|${extras.tasbeehCountText}|${extras.wirdDone}|${extras.wirdTitle}|${extras.hadithText}|${extras.preferHadithInStream}|${extras.audioPlaying}|${extras.dndLabel}|${extras.seasonalBanner}';
     if (sig == _lastCompactSig) return;
     _lastCompactSig = sig;
     unawaited(_island.updateCompact(

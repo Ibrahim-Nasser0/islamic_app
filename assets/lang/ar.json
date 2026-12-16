@@ -715,5 +715,6 @@
   "switch_to_dark_theme": "التبديل للوضع الداكن",
   "win_restore": "استعادة الحجم",
   "win_close_app": "إغلاق التطبيق",
-  "nav_return_home_tooltip": "العودة للرئيسية"
+  "nav_return_home_tooltip": "العودة للرئيسية",
+  "hero_day_arc_label": "قوس اليوم"
 }
