@@ -9,7 +9,7 @@ import 'package:timezone/data/latest.dart' as tz;
 import '../../domain/repositories/alarm_platform_gateway.dart';
 import 'android_notification_channels.dart';
 
-/// Injectable wrapper around `flutter_local_notifications` v19+ (Android, iOS, & Windows Toast).
+/// Injectable wrapper around `flutter_local_notifications` v23+ (Android, iOS, & Windows Toast).
 class LocalNotificationsService {
   static const String _legacyCleanedKey = 'legacy_fln_alarms_cleaned_v1';
   static const String _windowsAppUserModelId = 'com.ibrahimnasser.noorak';
@@ -52,11 +52,12 @@ class LocalNotificationsService {
         appName: 'Noorak',
         appUserModelId: _windowsAppUserModelId,
         guid: _windowsGuid,
+        groupName: 'noorak',
       ),
     );
     if (!Platform.isIOS) {
       await _plugin.initialize(
-        initSettings,
+        settings: initSettings,
         onDidReceiveNotificationResponse: onNotificationTap,
       );
       final launch = await _plugin.getNotificationAppLaunchDetails();
@@ -86,10 +87,10 @@ class LocalNotificationsService {
     if (!Platform.isWindows) return;
     try {
       await _plugin.show(
-        id,
-        title,
-        body,
-        NotificationDetails(
+        id: id,
+        title: title,
+        body: body,
+        notificationDetails: NotificationDetails(
           windows: WindowsNotificationDetails(
             actions: actions,
             scenario: scenario,
@@ -129,7 +130,7 @@ class LocalNotificationsService {
   Future<void> cancel(int id) async {
     if (Platform.isIOS) return;
     try {
-      await _plugin.cancel(id);
+      await _plugin.cancel(id: id);
     } catch (e) {
       // Non-critical: Plugin may not be initialized in headless unit tests
       debugPrint('[LocalNotificationsService] cancel($id) skipped: $e');
