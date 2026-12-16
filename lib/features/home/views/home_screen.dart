@@ -1,16 +1,23 @@
-import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
-import 'package:flutter/material.dart';
+import 'dart:io';
 
-import '../../../core/widgets/custom_app_bar.dart';
-import '../../../core/widgets/navbar/morphing_nav_bar.dart';
-import '../../../core/widgets/navbar/sanctuary_nav_rail.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
+
+import '../../../core/di/injection_container.dart';
+import '../../../core/responsive/window_size_class.dart';
+import '../../../core/services/windows/windows_desktop_cubit.dart';
+import '../../../core/widgets/navbar/adaptive_nav_scaffold.dart';
+import '../../settings/domain/entities/windows_desktop_prefs.dart';
+import '../presentation/cubit/prayer_times_cubit.dart';
 import 'widgets/ahadith_tab_view.dart';
 import 'widgets/azkar_tab_view.dart';
 import 'widgets/home_prayer_view.dart';
 import 'widgets/quran_tab_view.dart';
+import 'widgets/worship_tab_view.dart';
 
-/// Main Application Shell Screen with Custom AppBar and adaptive Navigation.
+/// Main Application Shell Screen delegating 3-tier navigation to [AdaptiveNavScaffold].
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -20,13 +27,16 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
-  late final List<Widget> _tabs;
+  late final List<Widget> _primaryTabs;
 
   @override
   void initState() {
     super.initState();
-    _tabs = [
-      HomePrayerView(onOpenAzkarTab: () => _selectTab(2)),
+    _primaryTabs = [
+      HomePrayerView(
+        onOpenAzkarTab: () => _selectTab(2),
+        onOpenWorshipTab: () => _selectTab(4),
+      ),
       const QuranTabView(),
       const AzkarTabView(),
       const AhadithTabView(),
@@ -38,6 +48,12 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() => _currentIndex = index);
     }
   }
+
+  AdaptiveNavMode? _mapOverride(WindowsNavStyle style) => switch (style) {
+        WindowsNavStyle.auto => null,
+        WindowsNavStyle.topBar => AdaptiveNavMode.topBar,
+        WindowsNavStyle.sideRail => AdaptiveNavMode.sideRail,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -62,46 +78,52 @@ class _HomeScreenState extends State<HomeScreen> {
         activeIcon: FlutterIslamicIcons.solidMohammad,
         label: 'ahadeth'.tr(),
       ),
+      NavItem(
+        icon: FlutterIslamicIcons.solidSajadah,
+        activeIcon: FlutterIslamicIcons.solidSajadah,
+        label: 'nav_worship_stats'.tr(),
+        showInBottomBar: false,
+      ),
     ];
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final useRail = constraints.maxWidth >= 600;
-        final isExpanded = constraints.maxWidth >= 960;
+    final tabs = [
+      ..._primaryTabs,
+      WorshipTabView(isActive: _currentIndex == 4),
+    ];
 
-        return Scaffold(
-          extendBody: !useRail,
-          appBar: const CustomAppBar(),
-          body: useRail
-              ? Row(
-                  children: [
-                    SanctuaryNavRail(
-                      currentIndex: _currentIndex,
-                      items: items,
-                      extended: isExpanded,
-                      onTap: (index) => setState(() => _currentIndex = index),
-                    ),
-                    Expanded(
-                      child: IndexedStack(
-                        index: _currentIndex,
-                        children: _tabs,
-                      ),
-                    ),
-                  ],
-                )
-              : IndexedStack(
-                  index: _currentIndex,
-                  children: _tabs,
-                ),
-          bottomNavigationBar: useRail
-              ? null
-              : MorphingNavBar(
-                  currentIndex: _currentIndex,
-                  onTap: (index) => setState(() => _currentIndex = index),
-                  items: items,
-                ),
-        );
-      },
-    );
+    final desktopCubit =
+        Platform.isWindows && sl.isRegistered<WindowsDesktopCubit>()
+            ? sl<WindowsDesktopCubit>()
+            : null;
+
+    Widget shell;
+    if (desktopCubit != null) {
+      shell = BlocBuilder<WindowsDesktopCubit, WindowsDesktopPrefs>(
+        bloc: desktopCubit,
+        buildWhen: (p, c) => p.navStyle != c.navStyle,
+        builder: (_, prefs) => AdaptiveNavScaffold(
+          currentIndex: _currentIndex,
+          onTap: _selectTab,
+          items: items,
+          tabs: tabs,
+          desktopNavOverride: _mapOverride(prefs.navStyle),
+        ),
+      );
+    } else {
+      shell = AdaptiveNavScaffold(
+        currentIndex: _currentIndex,
+        onTap: _selectTab,
+        items: items,
+        tabs: tabs,
+      );
+    }
+
+    if (sl.isRegistered<PrayerTimesCubit>()) {
+      return BlocProvider(
+        create: (_) => sl<PrayerTimesCubit>()..loadPrayerTimes(),
+        child: shell,
+      );
+    }
+    return shell;
   }
 }

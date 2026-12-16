@@ -4,12 +4,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/services/native/permission_readiness_cubit.dart';
-import '../../../../core/services/native/permission_readiness_state.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/utils/haptics.dart';
-import '../../../../core/widgets/permissions_checklist_sheet.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../notifications/presentation/cubit/permission_readiness_cubit.dart';
+import '../../../notifications/presentation/cubit/permission_readiness_state.dart';
+import '../../../notifications/presentation/widgets/permissions_checklist_sheet.dart';
 
 /// Banner prompting the user when essential notification, alarm, or location permissions are missing.
 class HomePermissionBanner extends StatefulWidget {

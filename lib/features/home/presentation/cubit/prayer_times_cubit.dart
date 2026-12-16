@@ -3,7 +3,7 @@ import 'package:bloc/bloc.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/services/location_preference_service.dart';
-import '../../../../core/services/notification/prayer_alarm_scheduler.dart';
+import '../../../notifications/domain/repositories/notification_scheduler_repository.dart';
 import '../../../settings/data/datasources/settings_local_data_source.dart';
 import '../../data/datasources/location_service.dart';
 import '../../domain/repositories/prayer_repository.dart';
@@ -13,7 +13,7 @@ import 'prayer_times_state.dart';
 /// Cubit managing prayer times calculation, instant cached startup, and GPS refresh.
 class PrayerTimesCubit extends Cubit<PrayerTimesState> {
   final PrayerRepository _repository;
-  final PrayerAlarmScheduler? alarmScheduler;
+  final NotificationSchedulerRepository? alarmScheduler;
   final SettingsLocalDataSource? settingsDs;
   final PrayerAlarmSyncHelper _alarmSync = PrayerAlarmSyncHelper();
   Timer? _timer;

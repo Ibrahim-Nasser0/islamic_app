@@ -4,17 +4,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:quran/quran.dart' as quran;
 
-import '../../../../core/di/injection_container.dart';
-import '../../../../core/widgets/custom_skeleton.dart';
+import '../../../core/di/injection_container.dart';
+import '../../../core/responsive/responsive.dart';
+import '../../../core/widgets/custom_skeleton.dart';
 import '../presentation/cubit/quran_reader_cubit.dart';
 import '../presentation/cubit/quran_reader_state.dart';
-import 'widgets/quran_ayah_tile.dart';
-import 'widgets/quran_continuous_view.dart';
+import 'widgets/desktop/quran_reader_desktop_layout.dart';
 import 'widgets/quran_reader_app_bar.dart';
-import 'widgets/surah_header_banner.dart';
-import 'widgets/surah_navigation_row.dart';
+import 'widgets/quran_reader_scroll_view.dart';
 
-/// Full-screen Quran Reader supporting lazy Ayah-by-Ayah & Continuous Mushaf modes via [QuranReaderCubit].
+/// Full-screen Quran Reader supporting Mobile/Tablet single-pane & Desktop Master-Detail Mushaf.
 class QuranReaderScreen extends StatelessWidget {
   final int initialSurahNumber;
   final int initialAyah;
@@ -28,8 +27,8 @@ class QuranReaderScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          sl<QuranReaderCubit>()..initialize(initialSurahNumber: initialSurahNumber),
+      create: (_) => sl<QuranReaderCubit>()
+        ..initialize(initialSurahNumber: initialSurahNumber),
       child: const _QuranReaderBody(),
     );
   }
@@ -67,9 +66,7 @@ class _QuranReaderBody extends StatelessWidget {
           prev.isContinuousMode != curr.isContinuousMode,
       builder: (context, state) {
         final cubit = context.read<QuranReaderCubit>();
-        final surahNum = state.currentSurahNumber;
-        final totalVerses = quran.getVerseCount(surahNum);
-        final surahName = quran.getSurahNameArabic(surahNum);
+        final surahName = quran.getSurahNameArabic(state.currentSurahNumber);
 
         return Scaffold(
           appBar: QuranReaderAppBar(
@@ -86,68 +83,36 @@ class _QuranReaderBody extends StatelessWidget {
                     padding: EdgeInsets.all(16.r),
                     child: CustomSkeleton(height: 360.h, borderRadius: 18),
                   )
-                : CustomScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    slivers: [
-                      SliverPadding(
-                        padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
-                        sliver: SliverToBoxAdapter(
-                          child: SurahHeaderBanner(surahNumber: surahNum),
-                        ),
+                : AdaptiveLayoutBuilder.tiered(
+                    mobile: AdaptiveTierSlot.all(
+                      (ctx, _, spec) => QuranReaderScrollView(
+                        state: state,
+                        horizontalPadding: spec.horizontalGutter,
+                        onSetLastRead: (ayah) =>
+                            _onSetLastRead(ctx, cubit, ayah),
                       ),
-                      if (state.isContinuousMode)
-                        SliverPadding(
-                          padding: EdgeInsets.symmetric(horizontal: 16.w),
-                          sliver: SliverToBoxAdapter(
-                            child: QuranContinuousView(
-                              surahNumber: surahNum,
-                              totalVerses: totalVerses,
-                              fontSize: state.fontSize,
-                              onAyahTap: (ayah) =>
-                                  _onSetLastRead(context, cubit, ayah),
-                            ),
-                          ),
-                        )
-                      else
-                        SliverPadding(
-                          padding: EdgeInsets.symmetric(horizontal: 16.w),
-                          sliver: SliverList.builder(
-                            itemCount: totalVerses,
-                            itemBuilder: (context, index) {
-                              final ayahNum = index + 1;
-                              final verseText = quran.getVerse(
-                                surahNum,
-                                ayahNum,
-                                verseEndSymbol: false,
-                              );
-                              return BlocSelector<QuranReaderCubit,
-                                  QuranReaderState, bool>(
-                                selector: (s) => s.isBookmarked(surahNum, ayahNum),
-                                builder: (context, isBookmarked) => QuranAyahTile(
-                                  surahNumber: surahNum,
-                                  ayahNumber: ayahNum,
-                                  verseText: verseText,
-                                  fontSize: state.fontSize,
-                                  isBookmarked: isBookmarked,
-                                  onToggleBookmark: () =>
-                                      cubit.toggleBookmark(ayahNum),
-                                  onSetLastRead: () =>
-                                      _onSetLastRead(context, cubit, ayahNum),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      SliverPadding(
-                        padding: EdgeInsets.fromLTRB(16.w, 20.h, 16.w, 30.h),
-                        sliver: SliverToBoxAdapter(
-                          child: SurahNavigationRow(
-                            surahNumber: surahNum,
-                            onChangeSurah: cubit.changeSurah,
+                    ),
+                    tablet: AdaptiveTierSlot.all(
+                      (ctx, _, spec) => Center(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: spec.contentMaxWidth),
+                          child: QuranReaderScrollView(
+                            state: state,
+                            horizontalPadding: spec.horizontalGutter,
+                            onSetLastRead: (ayah) =>
+                                _onSetLastRead(ctx, cubit, ayah),
                           ),
                         ),
                       ),
-                    ],
+                    ),
+                    desktop: AdaptiveTierSlot.all(
+                      (ctx, _, spec) => QuranReaderDesktopLayout(
+                        state: state,
+                        spec: spec,
+                        onSetLastRead: (ayah) =>
+                            _onSetLastRead(ctx, cubit, ayah),
+                      ),
+                    ),
                   ),
           ),
         );

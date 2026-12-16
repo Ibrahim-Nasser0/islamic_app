@@ -73,7 +73,7 @@ class QiblaInfoCard extends StatelessWidget {
                   child: Text(
                     guidanceText,
                     style: TextStyle(
-                      fontSize: 14.sp,
+                      fontSize: 14.sp.clamp(12.5, 16.5),
                       fontWeight: FontWeight.bold,
                       color: isAligned
                           ? appColors.statusSuccess
@@ -160,23 +160,23 @@ class QiblaInfoCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icon, size: 14.sp, color: appColors.accentGold),
-                Gap(5.w),
+                Icon(icon, size: 14.sp.clamp(13.0, 17.0), color: appColors.accentGold),
+                Gap(5.w.clamp(4.0, 8.0)),
                 Expanded(
                   child: Text(
                     title,
-                    style: TextStyle(fontSize: 10.5.sp, color: appColors.textMuted),
+                    style: TextStyle(fontSize: 10.5.sp.clamp(10.0, 12.5), color: appColors.textMuted),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
             ),
-            Gap(6.h),
+            Gap(6.h.clamp(4.0, 8.0)),
             Text(
               value,
               style: TextStyle(
-                fontSize: 15.sp,
+                fontSize: 15.sp.clamp(13.5, 18.0),
                 fontWeight: FontWeight.bold,
                 color: theme.colorScheme.onSurface,
                 letterSpacing: 0.2,

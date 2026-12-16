@@ -82,9 +82,9 @@ class _SplashScreenState extends State<SplashScreen> {
                   _buildDotsIndicator(gold, reduceMotion: reduceMotion),
                   Gap(18.h),
                   Text(
-                    'app_version'.tr(
-                      namedArgs: {'version': AppConfig.appVersion},
-                    ),
+                    AppConfig.isDesktopPlatform()
+                        ? "${'app_version'.tr(namedArgs: {'version': AppConfig.displayVersion()})} • ${'desktop_beta_badge'.tr()}"
+                        : 'app_version'.tr(namedArgs: {'version': AppConfig.displayVersion()}),
                     style: TextStyle(fontSize: 12.sp, color: AppColors.textDarkPrimary.withValues(alpha: 0.45)),
                   ),
                   Gap(16.h),

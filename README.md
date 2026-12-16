@@ -4,20 +4,20 @@
 
 <img src="assets/images/app_logo.png" alt="Noorak Logo" width="120" />
 
-### رفيقك اليومي في الصلاة والقرآن والأذكار — بلا إعلانات ولا تتبع
-**An offline-first Flutter Islamic companion crafted with the *Celestial Sanctuary* design language, infinite native Android (`adhan2`) & iOS (`Swift`) alarm engines, Drift SQLite storage, and zero ads or tracking.**
+### رفيقك اليومي في الصلاة والقرآن والأذكار على الموبايل وسطح المكتب — بلا إعلانات ولا تتبع
+**An offline-first cross-platform Flutter Islamic companion (Android, iOS & Windows Desktop) crafted with the *Celestial Sanctuary* design language, autonomous native alarm & Dynamic Island engines, Drift SQLite storage, and zero ads or tracking.**
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.14%2B-0175C2?logo=dart&logoColor=white)](https://dart.dev)
+[![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20iOS%20%7C%20Windows-0D9488)](#architecture)
 [![Android Native](https://img.shields.io/badge/Android-Kotlin%20%2B%20adhan2-3DDC84?logo=android&logoColor=white)](#native-engine)
-[![iOS Native](https://img.shields.io/badge/iOS-Swift%20%2B%20BGTaskScheduler-000000?logo=apple&logoColor=white)](ios/NATIVE_IOS_SETUP.md)
-[![Storage](https://img.shields.io/badge/Storage-Drift%20SQLite-0D9488)](#architecture)
-[![Tests](https://img.shields.io/badge/Tests-111%20Passing%20(31%20Suites)-10B981)](#tech-stack-qa)
+[![Windows Native](https://img.shields.io/badge/Windows-v0.1.0--beta.1%20(Beta)-0078D4?logo=windows&logoColor=white)](#desktop-island)
+[![Tests](https://img.shields.io/badge/Tests-159%20Passing%20(41%20Suites)-10B981)](#tech-stack-qa)
 [![License](https://img.shields.io/badge/Waqf-Free%20%26%20Ad--Free-teal)](#waqf)
 
 > **﴿ رَبَّنَا أَتْمِمْ لَنَا نُورَنَا وَاغْفِرْ لَنَا إِنَّكَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ ﴾** — *[سورة التحريم: 8]*
 
-[نظرة عامة](#overview) · [المميزات والوظائف](#capabilities) · [المحرك الأصلي اللانهائي](#native-engine) · [نظام التصميم](#design-system) · [المعمارية](#architecture) · [التقنيات والجودة](#tech-stack-qa) · [المصادر الصوتية](#credits) · [الخصوصية والنشر](#privacy-release)
+[نظرة عامة](#overview) · [المميزات والوظائف](#capabilities) · [تجربة Windows والجزيرة التفاعلية](#desktop-island) · [المحرك الأصلي اللانهائي](#native-engine) · [نظام التصميم والاستجابة](#design-system) · [المعمارية](#architecture) · [التقنيات والجودة](#tech-stack-qa) · [المصادر الصوتية](#credits) · [الخصوصية والنشر](#privacy-release)
 
 </div>
 
@@ -26,105 +26,127 @@
 <a id="overview"></a>
 ## 1. 🎯 نظرة عامة وقيمة المنتج | Product Overview
 
-**نُورَك** تطبيق إسلامي شامل يعمل **بلا إنترنت أولاً (Offline-First)**، صُمّم لحل أبرز مشكلات تطبيقات المواقيت التقليدية: توقف الأذان بعد أيام من عدم فتح التطبيق، تشتّت الواجهات وكثرة الإعلانات، وغياب المتابعة اليومية للعبادات.
+**نُورَك** تطبيق إسلامي شامل متعدد المنصات (**Android · iOS · Windows**) يعمل **بلا إنترنت أولاً (Offline-First)**، صُمّم لحل أبرز مشكلات تطبيقات المواقيت التقليدية: توقف الأذان في الخلفية، تشتّت الواجهات وكثرة الإعلانات، وغياب المتابعة اليومية للعبادات.
 
 | الركيزة | ما يقدّمه التطبيق |
 | :--- | :--- |
-| **اعتمادية بلا حدود** | حساب فلكي وتجديد ذاتي للمواعيد داخل الطبقة الأصلية (Android Kotlin & iOS Swift) يعمل فوق شاشة القفل دون الحاجة لفتح التطبيق أو الاتصال بالإنترنت. |
-| **تجربة هادئة بلا تشتيت** | لغة تصميم **Celestial Sanctuary** المتكيفة بين الوضعين الفاتح والداكن بظلال ناعمة وتفاعلات لمسية مدروسة، وبصفر إعلانات أو تتبع. |
-| **متابعة عبادية متكاملة** | ربط مباشر بين مواقيت الصلاة، إشعار المتابعة بعد الأذان، الأذكار المؤقتة، الوِرد القرآني، السبحة، ولوحة الإحصاءات اليومية. |
-| **خصوصية مطلقة** | جميع بيانات العبادة والتفضيلات تُحفظ محلياً في `Drift SQLite`؛ ولا يُستخدم الإنترنت إلا عند طلب خريطة المساجد القريبة اختيارياً. |
+| **اعتمادية بلا حدود** | حساب فلكي وتجديد ذاتي للمواعيد داخل الطبقة الأصلية (`Android Kotlin` و`iOS Swift`)، ومحرك توقيت فوري في `Windows` مع صينية النظام دون الحاجة لفتح التطبيق. |
+| **حضور هادئ على سطح المكتب** | شريط علوي متمركز بصرياً (`SanctuaryTopNavBar v2`) + **جزيرة تفاعلية Win32/Direct2D (`Noorak Sanctuary Deck v3`)** تظل مفتوحة للقراءة الحرة دون سرقة التركيز وبصفر استنزاف للموارد. |
+| **تجربة هادئة متكيفة** | معمارية استجابة ثلاثية الأجهزة × خمس درجات (`Mobile / Tablet / Desktop × sm..xxl`) بلغة **Celestial Sanctuary**، وبصفر إعلانات أو تتبع. |
+| **متابعة عبادية متكاملة** | ربط مباشر بين مواقيت الصلاة، إشعار المتابعة بعد الأذان، الأذكار المؤقتة، الوِرد القرآني، السبحة، ولوحة الإحصاءات اليومية والختمة. |
+| **خصوصية مطلقة** | جميع بيانات العبادة والتفضيلات تُحفظ محلياً في `Drift SQLite` و`SharedPreferences`؛ ولا يُستخدم الإنترنت إلا اختيارياً لخريطة المساجد القريبة. |
 
 ---
 
 <a id="capabilities"></a>
 ## 2. ✨ المميزات والوظائف | Product Capabilities
 
-### 🏠 الشاشة الرئيسية والتنقل | Home & Navigation
-- **البطاقة الرئيسية التفاعلية (`KaabaAtmosphericHeroCard`)**: عرض الصلاة القادمة والعد التنازلي وشريط التقدم واليوم الهجري والموقع وملخص سريع لليوم، تتحوّل بسلاسة أثناء التمرير إلى شريط علوي مثبّت (`CompactPinnedHeroCard`).
-- **شريط الصلوات اليومية (`TodayPrayersHorizontalList`)**: تمركز تلقائي على الصلاة القادمة مع 4 حالات بصرية واضحة (القادمة، المؤدّاة، الفائتة غير المسجّلة، والشروق غير القابل للنقر).
-- **الاختصارات السريعة والبطاقات التحريرية الموحدة**: اختصارات سريعة بإطار ثماني إسلامي (`OctagonalIconFrame`) تضم إحصاءات العبادة والقبلة والمساجد والمواسم، مع بطاقة تحريرية موحدة (`SanctuaryEditorialCard`) لكلٍّ من **حديث اليوم**، **أذكار الوقت الحالي** (مع انتقال مباشر لتبويب الأذكار)، و**الوِرد القرآني اليومي**.
-- **شريط التنقل السفلي (`MorphingNavBar`)**: تنقل متكيف بين التبويبات الرئيسية باستجابة لمسية (`AppHaptics`).
+### 🏠 الشاشة الرئيسية والتنقل المتكيف | Adaptive Home & Navigation
+- **بطاقة البؤرة الرئيسية (`KaabaAtmosphericHeroCard`)**:
+  - **على الموبايل والتابلت**: بطاقة جوية متكيفة بالزمن تضم الصلاة القادمة والعدّاد التنازلي وشريط التقدم واليوم الهجري والموقع وملخص اليوم، وتتحوّل عند التمرير إلى شريط علوي مثبّت (`CompactPinnedHeroCard`).
+  - **على سطح المكتب (`Hero Cockpit`)**: تصميم متوازن بنسبة `5:7` يضع **`HeroFocusZone`** (الصلاة القادمة والعدّاد التنازلي الثابت العرض) في البؤرة بجانب لوحة القياس اليومية (`HeroDesktopSanctuaryPanel`: صلوات اليوم، أذكار الصباح/المساء، الصلاة على النبي ﷺ والتسبيح، سجل الأسبوع ذي الأعمدة السبعة وسلسلة الالتزام، وحلقة نسبة الختمة والوِرد اليومي)، ويربط الأسفل بـ **`HeroDayArc`** كمسار زمني أفقي واحد من الفجر إلى العشاء بمؤشر حي للحظة الراهنة ووقت الثلث الأخير من الليل — بدون شريط `Compact` مكرر على الديسكتوب.
+- **شريط الصلوات والبطاقات الموحدة**: شريط صلوات يومي (`TodayPrayersHorizontalList`) بأربع حالات بصرية واضحة، واختصارات سريعة بإطار ثماني (`OctagonalIconFrame`)، وبطاقة تحريرية موحدة (`SanctuaryEditorialCard`) لكلٍّ من **حديث اليوم**، **أذكار الوقت الحالي**، و**الوِرد القرآني اليومي**.
+- **تنقل ثلاثي المستويات (`AdaptiveNavScaffold`)**: شريط سفلي عائم على الموبايل (`MorphingNavBar`)، شريط جانبي على التابلت (`SanctuaryNavRail`)، وشريط علوي متكامل على سطح المكتب (`SanctuaryTopNavBar v2`).
 
 ### 🕌 مواقيت الصلاة، المتابعة الذكية، والقبلة | Prayer Times, Check-In & Qibla
-- **حساب فلكي محلي دقيق**: حساب المواقيت دون اتصال عبر `adhan` مع دعم الموقع عبر GPS أو الاختيار اليدوي للمدينة، وضبط طريقة الحساب والمذهب الفقهي.
-- **متابعة الصلاة بعد الأذان (Post-Prayer Check-In)**: إشعار لطيف بعد كل صلاة بمدة يختارها المستخدم (`15 · 20 · 30 · 45 · 60 د` أو أي رقم مخصص بين `5` و`120` دقيقة بضبط `±5`)، يحتوي على زرَّي تفاعل فوري من الإشعار دون فتح التطبيق:
+- **حساب فلكي محلي دقيق**: عبر `adhan` مع دعم GPS أو الاختيار اليدوي للمدينة، وضبط طريقة الحساب والمذهب الفقهي.
+- **متابعة الصلاة بعد الأذان (Post-Prayer Check-In)**: إشعار لطيف بعد كل صلاة بمدة يختارها المستخدم (`15 · 20 · 30 · 45 · 60 د` أو أي رقم مخصص بين `5` و`120` دقيقة بضبط `±5`)، بزرَّي تفاعل فوري من الإشعار دون فتح التطبيق:
   - **«صلّيت ✓»**: يسجّل الصلاة فوراً في قاعدة البيانات بتزامن مضمون (`idempotent`) ويُغلق الإشعار.
-  - **«لم أصلِّ بعد (ذكّرني)»**: يجدول تذكيراً لطيفاً واحداً (`10 / 15 / 20 د`) بشرط أن يسبق الصلاة التالية.
-  - **الكتم الذكي (Smart Suppression)**: إذا سجّل المستخدم الصلاة من التطبيق مسبقاً، يُكتم إشعار المتابعة لتلك الصلاة تلقائياً، ويمكن تعطيل الميزة أو كتم صوتها بالكامل من الإعدادات.
+  - **«لم أصلِّ بعد (ذكّرني)»**: يجدول تذكيراً لطيفاً واحداً (`10 / 15 / 20 د`) قبل الصلاة التالية.
+  - **الكتم الذكي**: تُكتم المتابعة تلقائياً إذا سُجّلت الصلاة مسبقاً، مع إتاحة تعطيل الميزة أو كتم صوتها من الإعدادات.
 - **بوصلة القبلة التفاعلية**: تحديد اتجاه الكعبة المشرفة لحظياً عبر حساسات الجهاز (`flutter_compass`) مع عرض الزاوية والمسافة.
 
 ### 📖 القرآن الكريم، الأذكار، الحديث، والأدعية | Sacred Content Library
-- **المصحف الشريف والوِرد اليومي**: قراءة القرآن بالرسم العثماني مع البحث والإشارات المرجعية وتتبع **الوِرد القرآني اليومي** والختمات.
-- **الأذكار والسبحة الإلكترونية**: تصنيف الأذكار حسب الوقت (الصباح، المساء، بعد الصلاة، مع **فصل أذكار النوم عن أذكار الاستيقاظ**)، مزامنة ثنائية مع نافذة أذكار شاشة القفل، وسبحة إلكترونية بوضعَي **الحر** و**الوِرد**.
-- **مكتبة الأحاديث والأدعية المحلية**: قاعدة بيانات Drift مستقلة للحديث النبوي (`HadithCatalogDatabase`) تدعم البحث الفوري والتصفية حسب الكتب، إلى جانب مكتبة أدعية مصنّفة بالكامل في Drift.
+- **المصحف الشريف والوِرد اليومي**: قراءة القرآن بالرسم العثماني مع البحث والإشارات المرجعية وتتبع **الوِرد القرآني اليومي** ونسبة الختمة الكلية.
+- **الأذكار والسبحة الإلكترونية**: تصنيف الأذكار حسب الفترة (الاستيقاظ، الصباح، المساء، بعد الصلاة، والنوم مع فصل تام بين الاستيقاظ والنوم)، ومزامنة ثنائية مع نافذة القفل/الجزيرة، وسبحة بوضعَي **الحر** و**الوِرد**.
+- **مكتبة الأحاديث والأدعية المحلية**: قاعدة بيانات Drift مستقلة للحديث النبوي (`HadithCatalogDatabase`) مع البحث والتصفية، ومكتبة أدعية مصنّفة في `AppDatabase`.
 
-### 📊 لوحة العبادات، التقويم الهجري، والمواسم | Worship Analytics, Hijri & Seasons
-- **لوحة إحصاءات العبادات (`WorshipDashboard`)**: متابعة الصلوات الخمس، الصيام، التسبيح، تقدّم الختمة، وسلاسل الالتزام اليومي (Streaks) مع تسجيل فوري للصلوات.
-- **التقويم الهجري الكامل**: عرض شهري ومناسبات إسلامية ومواقيت كل يوم، مع إمكانية تعديل **تحرّي الهلال من `-4` إلى `+4` أيام**.
-- **المواسم (رمضان والعيد)**: وضع رمضان والإمساكية الفلكية وتنبيهات السحور والتراويح والليالي الوترية، ومشغّل **تكبيرات العيد** وسننه.
+### 📊 لوحة العبادات، التقويم الهجري، المواسم، والمساجد | Worship, Calendar, Seasons & Mosques
+- **لوحة إحصاءات العبادات (`WorshipDashboard`)**: متابعة الصلوات الخمس، سجل الـ 7 أيام، التسبيح، الصيام، الختمة، وسلاسل الالتزام اليومية (`Streaks`).
+- **التقويم الهجري والمواسم**: عرض شهري ومناسبات وتعديل **تحرّي الهلال من `-4` إلى `+4` أيام**، ووضع رمضان والإمساكية الفلكية ومشغّل **تكبيرات العيد** وسننه.
+- **دليل المساجد القريبة**: خريطة تفاعلية عبر `OpenStreetMap` مع بحث فوري وبطاقات مساجد عائمة ودوائر النطاق الجغرافي.
 
-### 🗺️ دليل المساجد القريبة | Nearby Mosques Sanctuary
-- خريطة تفاعلية عبر `OpenStreetMap` (تعمل عند الطلب فقط) مع دوائر النطاق الجغرافي، وبطاقات مساجد عائمة قابلة للتمرير (`MosqueFloatingDeck`)، وعرض قائمة ببحث فوري وسحب للتحديث (`AppRefreshIndicator`).
+### ⚙️ منظومة التنبيهات والأصوات | Notifications, Audio & Readiness
+- **ميزة التنبيهات المستقلة (`features/notifications/`)**: توحيد منطق الجدولة عبر Android وiOS وWindows، مع اختيار المؤذن، تخصيص تنبيه ما قبل الأذان (`5 / 10 / 15 د`)، تذكير **«صلِّ على محمد ﷺ»** بساعات هدوء وزر `+1`، ونافذة تشخيص جاهزية الأذونات (`PermissionsChecklistSheet`).
 
-### ⚙️ الإعدادات، الأصوات، والجاهزية | Settings, Audio & Readiness
-- **منظومة التنبيهات الصوتية**: اختيار المؤذن، تخصيص تنبيه ما قبل الأذان (`5 / 10 / 15 د` بصوت ناطق باسم الصلاة أو نداء قصير أو نغمة هادئة أو صامت)، وتذكير **«صلِّ على محمد ﷺ»** بفترة تكرار وساعات هدوء قابلة للتخصيص وزر `+1` مباشر في الإشعار يضيف للتسبيح اليومي.
-- **تشخيص الجاهزية والخصوصية**: نافذة فحص الأذونات (`PermissionsChecklistSheet`) مع شارة حالة التغطية (`AlarmCoverageBadge`)، وشاشة **سياسة الخصوصية** داخل الإعدادات.
+---
+
+<a id="desktop-island"></a>
+## 3. 🖥️ تجربة سطح المكتب والجزيرة التفاعلية (Beta) | Windows Desktop `v0.1.0-beta.1`
+
+تم بناء **الإصدار التجريبي الأول لسطح المكتب (`0.1.0-beta.1`)** بإصدار مستقل عن نسخة الموبايل (`1.1.0`) وشارة **`تجريبي / BETA`** ظاهرة في شريط التنقل العلوي، شاشة البداية، بطاقة الإعدادات، وإطار النافذة، مع تجربة Windows أصلية تجمع بين واجهة Flutter ونافذة Win32/Direct2D عالية الأداء:
+
+### 🏝️ الجزيرة التفاعلية — `Noorak Sanctuary Deck v3` (`windows/runner/island/`)
+- **نافذة علوية غير خاطفة للتركيز**: مبنية بـ `WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE` مع رسم Direct2D/DirectWrite على سطح شفاف بدقة البيكسل (`UpdateLayeredWindow`).
+- **ثلاث وضعيات مقصودة + قراءة حرة بدون ماوس**:
+  1. **`Always Open Deck` (الوضع المفتوح للقراءة)**: تبقى الجزيرة مفتوحة تلقائياً للقراءة الحرة أثناء العمل مع زر طيّ/فتح بنقرة واحدة (`▴ / ▾`).
+  2. **`Slim Countdown Pill` (شريط العدّاد المدمج)**: يعرض دائماً **اسم الصلاة القادمة + وقتها بنظام 12 ساعة (`hh:mm ص/م`) + كبسولة عداد `HH:MM:SS` ثابت العرض (`tnum`)**، مع خيار **«فتح تلقائي أثناء الأذكار»** يفتحها لحين إتمام أذكار الفترة ثم يطويها تلقائياً.
+  3. **`Mini Rub el-Hizb Orb`**: تصغير لأيقونة ربع الحزب (`۞`) أو عدسة تفاعلية تتوهج أثناء تشغيل الصوت (`Equalizer`).
+- **بث سياقي ذكي بدون `TabBar`**: يستبدل شريط التبويبات المزدحم ببث هادئ يتنقل تلقائياً وبالأسهم `‹ • • • • ›`: أذكار الفترة أولاً حتى تكتمل ← تناوب الوِرد القرآني وحديث اليوم ← المسبحة السريعة، مع إجراءات فورية (`صلّيت ✓`، إيقاف الأذان، وضع التركيز، الهدوء ساعة، وتقليب الصفحات بعجلة الماوس والأزرار) وخط **`Amiri`** المضمّن.
+- **استهلاك موارد صفري في الاستقرار**: عداد `1Hz` محلي في C++ بدون استدعاءات `MethodChannel` كل ثانية، تخزين مؤقت لفرش Direct2D وتخطيطات `IDWriteTextLayout` وسطح الـ DIB، وتجميد تلقائي للمؤقتات عند قفل الشاشة (`WTSRegisterSessionNotification`)، وضع السكون، أو تطبيقات ملء الشاشة.
+- **سحب وتخصيص كامل**: سحب أفقي بمحاذاة أعلى الشاشة مع التثبيت على الوسط/اليمين/اليسار، تعتيم هادئ عند الخمول، واختصارات عالمية (`Ctrl+Alt+N` للتصغير/التكبير و`Ctrl+Alt+S` لتسبيحة سريعة).
+
+### 🧭 الشريط العلوي المتوازن وإطار النافذة | `SanctuaryTopNavBar v2` & Window Shell
+- **تمركز بصري متطابق (`True Optical Center`)**: محاذاة عمودية دقيقة بين نجمة شريط البسملة بالأعلى وكبسولة التبويبات المنزلقة (`DesktopNavPillGroup`) وجوهرة الفاصل الذهبي بالأسفل عبر جميع المستويات (`sm..xxl`).
+- **إنتاجية سطح المكتب**: اختصارات لوحة المفاتيح **`Ctrl+1..5`** بين الأقسام الخمسة، شعار تفاعلي للعودة للرئيسية، شارة الصلاة القادمة خارج الرئيسية (`DesktopPrayerStatusChip`)، وتبديل سريع للثيم واللغة.
+- **إطار نافذة Windows موحّد**: أزرار التصغير والتكبير/الاستعادة والإغلاق لصينية النظام (`DesktopWindowControls`) مدمجة في كلٍّ من `SanctuaryTopNavBar` و`CustomAppBar` للشاشات الفرعية، مع بوابة `TickerMode` لإيقاف Tickers الواجهة عند التصغير للـ Tray، والتشغيل الاختياري مع بدء Windows (`launch_at_startup`).
 
 ---
 
 <a id="native-engine"></a>
-## 3. 🕰️ محرك الأذان والتنبيهات اللانهائي | Infinite Offline Engine
+## 4. 🕰️ محرك الأذان والتنبيهات اللانهائي | Infinite Offline Engine
 
-تم بناء طبقة أصلية متكاملة لكلٍّ من Android وiOS لضمان استمرار الأذان والأذكار والمتابعات دون الحاجة لفتح التطبيق لفترات طويلة:
+طبقة أصلية متخصصة لكل منصة لضمان دقة الأذان والأذكار والمتابعات دون الحاجة لفتح التطبيق لفترات طويلة:
 
 | المنصة | الآلية والتنفيذ التقني |
 | :--- | :--- |
-| **Android (`Kotlin`)** | يعتمد على `com.batoulapps.adhan:adhan2:0.0.7` (`NativeCalendarCache.kt` + `NativeHijriHelper.kt`) لحساب **14 يوماً** قادمة متجددة ذاتياً من الإحداثيات والمذهب المحفوظين، مع تجديد يومي تلقائي (`AlarmReplenishReceiver` الساعة `03:15 AM` + `AlarmReplenishJobService` + `NativeBootReceiver`)، وشاشة قفل أصلية كاملة (`SanctuaryLockActivity` + `AdhanForegroundService`)، ومستقبلات مستقلة لمتابعة الصلاة (`PostPrayerCheckinReceiver`) والصلاة على النبي (`SalawatAlarmReceiver`) والمواسم (`SeasonalAudioReceiver`). |
-| **iOS (`Swift`)** | حاسبة صلاة فلكية مكافئة بـ Swift (`IosPrayerCalculator.swift`) ومجدول متدحرج (`IosAlarmScheduler.swift` + `IosPeriodicRemindersScheduler.swift`) يرتب التنبيهات ضمن سقف Apple (`60` خانة صلاة وتنبيه مسبق + إشعارات دورية ضمن حد 64 إشعاراً)، مع امتداد واجهة الإشعارات (`ZadNotificationUI`) والتجديد بالخلفية عبر `BGAppRefreshTask` (`AppDelegate.swift`). |
-| **جسر المزامنة (`Flutter`)** | يربط `NativeAlarmBridgeService` و`NativeSyncCoordinator` بين الطبقة الأصلية وDrift لمزامنة تسبيحات «صلِّ على محمد ﷺ»، إتمام الأذكار من شاشة القفل، وتسجيل الصلوات من إشعار «صلّيت ✓»، مع عرض حالة التغطية عبر `PermissionReadinessCubit`. |
+| **Android (`Kotlin`)** | `com.batoulapps.adhan:adhan2:0.0.7` (`NativeCalendarCache.kt` + `NativeHijriHelper.kt`) لحساب **14 يوماً** قادمة متجددة ذاتياً، وتجديد يومي تلقائي (`AlarmReplenishReceiver` الساعة `03:15 AM` + `AlarmReplenishJobService` + `NativeBootReceiver`)، وشاشة قفل أصلية كاملة (`SanctuaryLockActivity` + `AdhanForegroundService`)، ومستقبلات مستقلة لمتابعة الصلاة والصلوات على النبي والمواسم. |
+| **iOS (`Swift`)** | حاسبة صلاة فلكية بـ Swift (`IosPrayerCalculator.swift`) ومجدول متدحرج (`IosAlarmScheduler.swift` + `IosPeriodicRemindersScheduler.swift`) ضمن حد Apple (`64` إشعاراً)، مع امتداد الواجهة (`ZadNotificationUI`) والتجديد بالخلفية عبر `BGAppRefreshTask` (`AppDelegate.swift`). |
+| **Windows (`C++ / Dart`)** | محرك مؤقتات `WindowsAlarmRuntime` مع مشغّل صوت محلي (`AudioPlayersWindowsAlarmPlayer`)، إشعارات Windows Toast، وجسر ثنائي الاتجاه مع جزيرة `NoorakIslandWindow` عبر القناة `com.ibrahimnasser.noorak/windows_island`. |
+| **جسر المزامنة (`Flutter`)** | يربط `NativeAlarmBridgeService` و`NativeSyncCoordinator` بين الطبقات الأصلية وDrift لمزامنة التسبيح والأذكار وإتمام الصلوات فورياً. |
 
 ---
 
 <a id="design-system"></a>
-## 4. 🎨 نظام التصميم وتجربة المستخدم | Design System & UX
+## 5. 🎨 نظام التصميم والاستجابة | Design System & Adaptive UI
 
-- **هوية Celestial Sanctuary**: عمق بصري هادئ عبر تباين الأسطح والحدود الشعرية (`0.8–1.0px`) والظلال الخفيفة دون توهجات حادة.
-- **سياسة Zero-Conditional Theme**: جميع الألوان والحدود والظلال تُشتق حصراً من `ColorScheme` و`AppThemeColors` و`HeroCardThemeTokens` دون أي شروط `isDark` داخل واجهات العرض.
-- **مكونات أساسية موحّدة**: نوافذ سفلية عبر `showCustomBottomSheet`، تنبيهات وحوارات عبر `AppDialogs`، قوائم تصفية عبر `CustomFilterDropdown`، أزرار تبديل عبر `CustomSegmentedControl`، حقول نصية عبر `CustomTextField`، مؤشرات تحميل هيكلية (`CustomSkeleton`)، وتحديث بالسحب (`AppRefreshIndicator`).
-- **التعريب وحفظ النصوص الشرعية**: دعم كامل للعربية والإنجليزية (`assets/lang/ar.json` & `en.json` بتماثل تام للمفاتيح)، مع بقاء **آيات القرآن الكريم والأذكار والأدعية النبوية** بنصها العربي الأصيل في جميع اللغات.
-- **الاستجابة والتفاعلية**: مقاسات متجاوبة عبر `flutter_screenutil` ونقاط توقف متعددة (`AppResponsive`)، احترام `MediaQuery.disableAnimationsOf` لتقليل الحركة، واستجابة لمسية متدرجة عبر `AppHaptics`.
+- **مصفوفة الاستجابة (`3 Devices × 5 Tiers`)**: تخطيط متكيف (`AdaptiveLayoutBuilder` / `ResponsiveSpec`) عبر الموبايل (`< 600dp`)، التابلت (`600–1023dp`)، وسطح المكتب (`>= 1024dp`) مع المستويات الخمسة (`sm · md · lg · xl · xxl`) في كل فئة.
+- **هوية Celestial Sanctuary & Zero-`isDark`**: ظلال هادئة منخفضة الشفافية، حدود شعرية (`0.8–1.0px`)، واستخلاص كافة الألوان حصراً من `ColorScheme` و`AppThemeColors` و`HeroCardThemeTokens` دون أي شروط `isDark`.
+- **مكونات أساسية موحّدة**: نوافذ سفلية عبر `showCustomBottomSheet`، حوارات موحدة عبر `AppDialogs`، قوائم عبر `CustomFilterDropdown`، تحكم مجزأ (`CustomSegmentedControl`)، حقول نصية (`CustomTextField`)، تحميل هيكلي (`CustomSkeleton`)، وتحديث بالسحب (`AppRefreshIndicator`).
+- **التعريب وحفظ النصوص الشرعية**: تعريب ثنائي متطابق (`assets/lang/ar.json` & `en.json`) مع بقاء **آيات القرآن الكريم والأذكار والأدعية وصيغ الصلاة على النبي ﷺ** بنصها العربي الأصيل في جميع اللغات.
 
 ---
 
 <a id="architecture"></a>
-## 5. 🏗️ المعمارية وهيكلة المشروع | Architecture
+## 6. 🏗️ المعمارية وهيكلة المشروع | Architecture
 
-يتبع التطبيق معمارية **Clean Architecture + MVVM (`BLoC / Cubit`)** مع فصل صارم بين طبقات `domain` و`data` و`presentation`، وحقن اعتماديات عبر **GetIt**، ومعالجة أخطاء وظيفية بـ `Either<Failure, T>` (`dartz`)، وقاعدتَي بيانات محليتين عبر **Drift SQLite**:
+يتبع التطبيق معمارية **Clean Architecture + MVVM (`BLoC / Cubit`)** مع فصل `domain/` و`data/` و`presentation/` (مقسّمة إلى `mobile/` و`tablet/` و`desktop/` عند اختلاف البنية)، وحقن اعتماديات عبر **GetIt**، ومعالجة أخطاء بـ `Either<Failure, T>` (`dartz`)، وتخزين محلي عبر **Drift SQLite**:
 
 ```text
 lib/
 ├── core/
 │   ├── config/         # AppConfig (الهوية، الإصدار، ومصادر الإسناد)
-│   ├── database/       # AppDatabase + HadithCatalogDatabase + 6 DAOs + SharedPrefsMigrator
+│   ├── database/       # AppDatabase + HadithCatalogDatabase + DAOs + SharedPrefsMigrator
 │   ├── di/             # حقن الاعتماديات (GetIt)
+│   ├── responsive/     # WindowSizeClass + Desktop/Tablet/Mobile ResponsiveSpec + AdaptiveLayoutBuilder
 │   ├── routes/         # Routes & AppRouter
-│   ├── services/       # native/ (Bridge, SyncCoordinator, Coverage) & notification/ (Schedulers)
-│   ├── theme/          # Light/Dark Themes + Semantic ThemeExtensions + Typography
-│   └── widgets/        # المكونات الموحدة (AppDialogs, MorphingNavBar, SanctuaryEditorialCard...)
-├── features/           # 15 ميزة معزولة (Clean Architecture + Cubit)
+│   ├── services/       # native/ (Android/iOS Bridge & Sync) & windows/ (Shell, Island Binder, Focus, Tasbeeh)
+│   ├── theme/          # Light/Dark Themes, ThemeCubit, AppThemeColors & HeroCardThemeTokens
+│   └── widgets/        # المكونات الموحدة + navbar/ (MorphingNavBar, SanctuaryNavRail, SanctuaryTopNavBar v2)
+├── features/           # 16 ميزة معزولة (Clean Architecture + Cubit)
 │   ├── adhan/          # شاشة الأذان والتشغيل الصوتي
-│   ├── azkar/          # الأذكار المؤقتة واليومية ومزامنة شاشة القفل
+│   ├── azkar/          # الأذكار المؤقتة واليومية ومزامنة القفل والجزيرة
 │   ├── duas/           # مكتبة الأدعية الشاملة
 │   ├── hadith/         # كتب الأحاديث والبحث والشروح
 │   ├── hijri_calendar/ # التقويم الهجري وتعديل تحرّي الهلال (±4 أيام)
-│   ├── home/           # الشاشة الرئيسية، Hero Card، الصلوات، الاختصارات، والبطاقات التحريرية
+│   ├── home/           # الرئيسية، Hero Cockpit + HeroDayArc (Desktop)، شريط الصلوات، والبطاقات التحريرية
 │   ├── mosques/        # خريطة وقائمة المساجد القريبة (OSM / Overpass / Photon)
-│   ├── onboarding/     # شرائح التهيئة الأولى وميثاق الأذونات
+│   ├── notifications/  # جدولة التنبيهات الموحّدة، تشخيص الأذونات، وطبقة Windows HUD Runtime
+│   ├── onboarding/     # التهيئة الأولى وميثاق الأذونات
 │   ├── qibla/          # بوصلة القبلة التفاعلية
 │   ├── quran/          # المصحف الشريف، البحث، الإشارات، والوِرد اليومي
 │   ├── seasonal/       # وضع رمضان، الإمساكية، وتكبيرات وسنن العيد
-│   ├── settings/       # الإعدادات، المؤذن، التنبيهات الصوتية، متابعة الصلاة، وسياسة الخصوصية
+│   ├── settings/       # الإعدادات، المؤذن، التنبيهات، تفضيلات Windows، وسياسة الخصوصية
 │   ├── splash/         # الإطلاق الذكي وتوجيه الإشعارات
 │   ├── tasbeeh/        # السبحة الإلكترونية (الحر والوِرد)
 │   └── worship_stats/  # لوحة إحصاءات العبادات وسجل الصلوات اليومي
@@ -132,15 +154,16 @@ lib/
 ```
 
 <details>
-<summary>📂 تفاصيل الطبقة الأصلية (Android Kotlin & iOS Swift) وقواعد البيانات</summary>
+<summary>📂 تفاصيل الطبقة الأصلية (Android Kotlin · iOS Swift · Windows C++/Direct2D)</summary>
 
 - **Drift SQLite (`lib/core/database/`)**:
   - `AppDatabase`: `AzkarDao`, `DuasDao`, `QuranDao`, `TasbeehDao`, `WorshipStatsDao` + `SharedPrefsToDriftMigrator`.
   - `HadithCatalogDatabase`: `HadithDao` + `hadith_search_helper.dart`.
-- **Android Native (`android/app/src/main/kotlin/com/example/islamic_app/alarm/`)**:
+- **Windows Native (`windows/runner/`)**:
+  - `flutter_window.cpp` + `island/`: `noorak_island_window*.cpp`, `noorak_island_renderer.cpp`, `noorak_island_render_pass.cpp`, `noorak_island_deck.cpp`, `noorak_island_paging.cpp`, `noorak_island_primitives.cpp`, `noorak_island_state.h`, `noorak_island_channel_codec.h`.
+- **Android Native (`android/app/src/main/kotlin/.../alarm/`)**:
   - الجدولة والحساب: `NativeAlarmScheduler.kt`, `NativeCalendarCache.kt`, `NativeHijriHelper.kt`, `NativeAlarmReplenisher.kt`, `NativeScheduleStore.kt`, `NotificationChannelRegistry.kt`.
-  - المستقبلات والجسر: `NativeAlarmDispatcher.kt`, `Receivers.kt`, `PostPrayerCheckinReceiver.kt`, `SalawatAlarmReceiver.kt`, `AzkarAlarmReceiver.kt`, `SeasonalAudioReceiver.kt`, `NativeMethodChannelHandler.kt`.
-  - واجهات شاشة القفل والخدمة: `AdhanForegroundService.kt`, `SanctuaryLockActivity.kt`, `AdhanLockPresenter.kt`, `AzkarLockPresenter.kt`, `AtmosphericSkyView.kt`, `BreathingRosetteView.kt`, `MihrabArchDrawable.kt`, `SanctuaryDesignTokens.kt`.
+  - المستقبلات والشاشة: `NativeAlarmDispatcher.kt`, `PostPrayerCheckinReceiver.kt`, `SalawatAlarmReceiver.kt`, `AzkarAlarmReceiver.kt`, `SeasonalAudioReceiver.kt`, `AdhanForegroundService.kt`, `SanctuaryLockActivity.kt`.
 - **iOS Native (`ios/`)**:
   - `Runner/AppDelegate.swift`, `Runner/IosPrayerCalculator.swift`, `Runner/IosAlarmScheduler.swift`, `Runner/IosPeriodicRemindersScheduler.swift`, `Runner/NativeSanctuarySheet.swift`, `ZadNotificationUI/NotificationViewController.swift` — تفاصيل إضافية في [ios/NATIVE_IOS_SETUP.md](ios/NATIVE_IOS_SETUP.md).
 
@@ -149,24 +172,25 @@ lib/
 ---
 
 <a id="tech-stack-qa"></a>
-## 6. 🛠️ التقنيات وضمان الجودة | Tech Stack & QA
+## 7. 🛠️ التقنيات وضمان الجودة | Tech Stack & QA
 
 | المجال | التقنيات المعتمدة |
 | :--- | :--- |
 | **إدارة الحالة والمعمارية** | `flutter_bloc` · `bloc` · `equatable` · `get_it` · `dartz` |
 | **التخزين المحلي** | `drift` · `drift_flutter` (SQLite) · `shared_preferences` |
 | **الفلك والموقع والقبلة** | `adhan` · `com.batoulapps.adhan:adhan2` · `geolocator` · `geocoding` · `flutter_compass` |
+| **سطح المكتب (Windows)** | Win32 `UpdateLayeredWindow` · Direct2D & DirectWrite (`Amiri` + `Cairo`) · `window_manager` · `tray_manager` · `launch_at_startup` |
 | **المحتوى والخرائط والصوت** | `quran` · `flutter_map` · `latlong2` · `dio` · `audioplayers` |
 | **التنبيهات والتعريب والواجهة** | `flutter_local_notifications` · `timezone` · `easy_localization` · `flutter_screenutil` · `flutter_islamic_icons` · `gap` · `shimmer` · `flutter_animate` |
 
 **التغطية الاختبارية ومعايير الجودة**:
-- **31 ملف اختبار آلي (111 اختبار وحدة وواجهة)** تغطي: حساب المواقيت ومتابعة ما بعد الصلاة، ترحيل قواعد Drift، المزامنة مع الطبقة الأصلية، الاستجابة على مقاسات الهواتف والأجهزة اللوحية مع تكبير الخطوط (`1.25x`)، والتحقق باللغتين العربية والإنجليزية.
-- سياسات جودة صارمة: حد أقصى `200` سطر للملف البرمجي، منع ابتلاع الاستثناءات الصامت، ومنع أي شروط ثيم مباشرة داخل الـ UI.
+- **41 ملف اختبار آلي (159 اختبار وحدة وواجهة)** تغطي: حساب المواقيت ومتابعة ما بعد الصلاة، ترحيل قواعد Drift، المزامنة مع الطبقة الأصلية، منطق الجزيرة التفاعلية ووضعيات Windows، مسار `HeroDayArc` وتخطيط `SanctuaryTopNavBar v2` عبر المستويات الخمسة (`sm..xxl`) مع تكبير الخطوط (`1.25x`) وباللغتين العربية والإنجليزية.
+- سياسات جودة صارمة: حد أقصى `200` سطر للملف البرمجي، منع ابتلاع الاستثناءات الصامت، ومنع أي شروط `isDark` داخل الـ UI.
 
 ---
 
 <a id="credits"></a>
-## 7. 🎙️ المصادر الصوتية والشرعية | Credits & Sources
+## 8. 🎙️ المصادر الصوتية والشرعية | Credits & Sources
 
 - **تسجيلات صوت الأذان (مكة المكرمة، عبد الباسط عبد الصمد، مشاري العفاسي)**: مأخوذة من موقع **[islamweb.net](https://www.islamweb.net)** ومضمّنة محلياً للعمل دون اتصال بالإنترنت.
 - **تكبيرات العيد (الحرم المكي — الشيخ علي ملا)**: من تسجيلات الحرمين عبر **[Archive.org (`EidTakbirBySheikhAliMullah`)](https://archive.org/details/EidTakbirBySheikhAliMullah)**.
@@ -178,7 +202,7 @@ lib/
 ---
 
 <a id="privacy-release"></a>
-## 8. 📦 الخصوصية وتجهيز النشر | Privacy & Release
+## 9. 📦 الخصوصية وتجهيز النشر | Privacy & Release
 
 | البند | التفاصيل |
 | :--- | :--- |
@@ -190,6 +214,6 @@ lib/
 ---
 
 <a id="waqf"></a>
-## 9. 🤲 صدقة جارية | Waqf
+## 10. 🤲 صدقة جارية | Waqf
 
 تطبيق **نُورَك** مجاني بالكامل وخالٍ من الإعلانات والتتبع، متاح كصدقة جارية لوجه الله تعالى.

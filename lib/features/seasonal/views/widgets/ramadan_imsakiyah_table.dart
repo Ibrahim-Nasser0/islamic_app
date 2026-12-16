@@ -33,14 +33,17 @@ class RamadanImsakiyahTable extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+            padding: EdgeInsets.symmetric(
+              horizontal: 12.w.clamp(10.0, 18.0),
+              vertical: 10.h.clamp(8.0, 14.0),
+            ),
             decoration: BoxDecoration(
               color: appColors.surfaceSubtle,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(18.r)),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(18.r.clamp(14.0, 22.0))),
             ),
             child: Row(
               children: [
-                _HeaderCell('ramadan_col_day'.tr(), flex: 2),
+                _HeaderCell('ramadan_col_day'.tr(), flex: 3),
                 _HeaderCell('ramadan_imsak_label'.tr(), flex: 3),
                 _HeaderCell('ramadan_fajr_label'.tr(), flex: 3),
                 _HeaderCell('ramadan_iftar_label'.tr(), flex: 3),
@@ -67,17 +70,20 @@ class RamadanImsakiyahTable extends StatelessWidget {
 
               return Container(
                 color: rowTint,
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+                padding: EdgeInsets.symmetric(
+                  horizontal: 12.w.clamp(10.0, 18.0),
+                  vertical: 10.h.clamp(8.0, 13.0),
+                ),
                 child: Row(
                   children: [
                     Expanded(
-                      flex: 2,
+                      flex: 3,
                       child: Row(
                         children: [
                           Text(
                             '${d.ramadanDay}',
                             style: TextStyle(
-                              fontSize: 12.5.sp,
+                              fontSize: 12.5.sp.clamp(11.5, 14.5),
                               fontWeight: isToday ? FontWeight.w800 : FontWeight.w700,
                               color: isToday
                                   ? theme.colorScheme.primary
@@ -85,21 +91,21 @@ class RamadanImsakiyahTable extends StatelessWidget {
                             ),
                           ),
                           if (d.isOddNight) ...[
-                            Gap(3.w),
+                            Gap(3.w.clamp(2.0, 5.0)),
                             Icon(
                               Icons.auto_awesome_rounded,
-                              size: 11.sp,
+                              size: 11.sp.clamp(10.0, 14.0),
                               color: appColors.accentGold,
                             ),
                           ],
-                          Gap(4.w),
+                          Gap(4.w.clamp(3.0, 6.0)),
                           Expanded(
                             child: Text(
                               dateLabel,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 10.sp,
+                                fontSize: 10.sp.clamp(9.5, 12.0),
                                 color: appColors.textMuted,
                               ),
                             ),
@@ -147,7 +153,7 @@ class _HeaderCell extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          fontSize: 11.sp,
+          fontSize: 11.sp.clamp(10.0, 13.0),
           fontWeight: FontWeight.w700,
           color: context.appColors.textSecondary,
         ),
@@ -171,8 +177,10 @@ class _TimeCell extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          fontSize: 12.sp,
+          fontSize: 12.sp.clamp(11.0, 14.0),
           fontWeight: highlight ? FontWeight.bold : FontWeight.w500,
           color: isIftar && highlight ? appColors.accentGold : appColors.textPrimary,
         ),

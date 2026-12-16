@@ -5,14 +5,14 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_app/core/di/injection_container.dart' as di;
-import 'package:islamic_app/core/services/native/native_alarm_bridge_service.dart';
-import 'package:islamic_app/core/services/native/permission_readiness_cubit.dart';
-import 'package:islamic_app/core/services/notification/azkar_alarm_scheduler.dart';
-import 'package:islamic_app/core/services/notification/notification_service.dart';
-import 'package:islamic_app/core/services/notification/prayer_alarm_scheduler.dart';
 import 'package:islamic_app/core/theme/app_theme.dart';
 import 'package:islamic_app/core/theme/theme_cubit.dart';
 import 'package:islamic_app/core/widgets/custom_skeleton.dart';
+import 'package:islamic_app/features/home/data/datasources/prayer_calculation_service.dart';
+import 'package:islamic_app/features/notifications/data/datasources/local_notifications_service.dart';
+import 'package:islamic_app/features/notifications/data/datasources/mobile_alarm_channel_gateway.dart';
+import 'package:islamic_app/features/notifications/data/repositories/notification_scheduler_repository_impl.dart';
+import 'package:islamic_app/features/notifications/presentation/cubit/permission_readiness_cubit.dart';
 import 'package:islamic_app/features/quran/presentation/cubit/daily_wird_cubit.dart';
 import 'package:islamic_app/features/settings/data/datasources/settings_audio_store.dart';
 import 'package:islamic_app/features/settings/data/datasources/settings_local_data_source.dart';
@@ -83,11 +83,18 @@ void main() {
       await di.sl.reset();
       di.sl.registerLazySingleton<SettingsLocalDataSource>(() => ds);
       di.sl.registerFactory(() => SettingsCubit(ds, audioStore: SettingsAudioStore(prefs)));
+      const gateway = MobileAlarmChannelGateway(platformSupportedOverride: false);
+      final localNotifs = LocalNotificationsService(gateway: gateway, prefs: prefs);
       di.sl.registerFactory(() => PermissionReadinessCubit(
-            bridge: NativeAlarmBridgeService(platformSupportedOverride: false),
-            notificationService: NotificationService(),
-            prayerScheduler: PrayerAlarmScheduler(),
-            azkarScheduler: AzkarAlarmScheduler(),
+            gateway: gateway,
+            localNotifications: localNotifs,
+            scheduler: NotificationSchedulerRepositoryImpl(
+              gateway: gateway,
+              localNotifications: localNotifs,
+              settingsDs: ds,
+              audioStore: SettingsAudioStore(prefs),
+              calculationService: PrayerCalculationService(),
+            ),
             settingsDs: ds,
           ));
       di.sl.registerLazySingleton(() => DailyWirdCubit(settingsDs: ds));

@@ -4,12 +4,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:flutter/material.dart';
 
-import 'package:islamic_app/core/services/native/permission_readiness_cubit.dart';
-import 'package:islamic_app/core/services/native/permission_readiness_state.dart';
 import 'package:islamic_app/core/theme/typography.dart';
 import 'package:islamic_app/core/utils/extensions.dart';
 import 'package:islamic_app/core/utils/haptics.dart';
 import 'package:islamic_app/core/widgets/widgets.dart';
+import 'package:islamic_app/features/notifications/presentation/cubit/permission_readiness_cubit.dart';
+import 'package:islamic_app/features/notifications/presentation/cubit/permission_readiness_state.dart';
 import '../../models/page_view_item_model.dart';
 import 'onboarding_permission_tile.dart';
 

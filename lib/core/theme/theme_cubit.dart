@@ -40,4 +40,22 @@ class ThemeCubit extends Cubit<ThemeMode> {
     }
     await prefs.setString(AppConstants.themeKey, val);
   }
+
+  bool _resolvesDark(Brightness platformBrightness) =>
+      state == ThemeMode.dark ||
+      (state == ThemeMode.system && platformBrightness == Brightness.dark);
+
+  IconData toggleIconFor(Brightness platformBrightness) =>
+      _resolvesDark(platformBrightness)
+          ? Icons.light_mode_rounded
+          : Icons.dark_mode_rounded;
+
+  String toggleTooltipKeyFor(Brightness platformBrightness) =>
+      _resolvesDark(platformBrightness)
+          ? 'switch_to_light_theme'
+          : 'switch_to_dark_theme';
+
+  Future<void> toggleTheme(Brightness platformBrightness) => setThemeMode(
+        _resolvesDark(platformBrightness) ? ThemeMode.light : ThemeMode.dark,
+      );
 }
