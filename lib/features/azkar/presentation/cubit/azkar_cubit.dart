@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/services/native/native_sync_coordinator.dart';
 import '../../../../core/utils/haptics.dart';
+import '../../../notifications/data/sync/native_sync_coordinator.dart';
 import '../../domain/entities/azkar_category.dart';
 import '../../domain/repositories/azkar_repository.dart';
 import 'azkar_state.dart';

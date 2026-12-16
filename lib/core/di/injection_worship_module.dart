@@ -15,18 +15,16 @@ import '../../features/worship_stats/presentation/cubit/worship_checkin_cubit.da
 import '../../features/worship_stats/presentation/cubit/worship_stats_cubit.dart';
 import '../database/app_database.dart';
 import '../database/daos/worship_stats_dao.dart';
-import '../services/native/native_sync_coordinator.dart';
-import '../services/notification/audio_reminders_scheduler.dart';
 
 /// Modular DI registration keeping injection_container.dart strictly under 200 lines.
 void registerPlan4Dependencies(GetIt sl) {
   sl.registerLazySingleton<WorshipStatsDao>(() => sl<AppDatabase>().worshipStatsDao);
   sl.registerLazySingleton<WorshipStatsRepository>(
-    () => WorshipStatsRepositoryImpl(dao: sl(), settingsDs: sl(), nativeBridge: sl()),
+    () => WorshipStatsRepositoryImpl(dao: sl(), settingsDs: sl(), gateway: sl()),
   );
   sl.registerFactory(() => WorshipStatsCubit(repository: sl()));
   sl.registerLazySingleton(
-    () => WorshipCheckinCubit(repository: sl(), nativeBridge: sl()),
+    () => WorshipCheckinCubit(repository: sl(), gateway: sl()),
   );
   sl.registerLazySingleton(
     () => DailySalawatCubit(prefs: sl(), tasbeehDao: sl()),
@@ -40,7 +38,7 @@ void registerPlan4Dependencies(GetIt sl) {
     () => SeasonalRepositoryImpl(
       settingsDs: sl(),
       audioStore: sl(),
-      audioScheduler: sl(),
+      scheduler: sl(),
     ),
   );
   sl.registerLazySingleton(
@@ -55,32 +53,12 @@ void registerPlan4Dependencies(GetIt sl) {
 /// Phase 5 audio & periodic reminder registrations.
 void registerPlan5Dependencies(GetIt sl) {
   sl.registerLazySingleton(() => SettingsAudioStore(sl()));
-  sl.registerLazySingleton<NativeSyncCoordinator>(
-    () => NativeSyncCoordinator(
-      bridge: sl(),
-      azkarLocalDataSource: sl(),
-      tasbeehDao: sl(),
-      dailySalawatCubit: sl(),
-      worshipStatsDao: sl(),
-      worshipCheckinCubit: sl(),
-    ),
-  );
-  sl.registerLazySingleton<AudioRemindersScheduler>(
-    () => AudioRemindersScheduler(
-      bridge: sl(),
-      calc: sl(),
-      settingsDs: sl(),
-      audioStore: sl(),
-    ),
-  );
   sl.registerFactory(
     () => SettingsCubit(
       sl(),
       audioStore: sl(),
-      alarmScheduler: sl(),
-      azkarScheduler: sl(),
-      audioScheduler: sl(),
-      nativeBridge: sl(),
+      scheduler: sl(),
+      gateway: sl(),
     ),
   );
   sl.registerFactory(() => EidAudioCubit());

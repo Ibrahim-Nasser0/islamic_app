@@ -100,14 +100,22 @@ class MosqueRadiusBar extends StatelessWidget {
 
     return Container(
       margin: floating
-          ? EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h)
-          : EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 6.h),
-      padding: EdgeInsets.all(4.r),
+          ? EdgeInsets.symmetric(
+              horizontal: 14.w.clamp(10.0, 20.0),
+              vertical: 10.h.clamp(8.0, 14.0),
+            )
+          : EdgeInsets.fromLTRB(
+              16.w.clamp(12.0, 20.0),
+              10.h.clamp(8.0, 12.0),
+              16.w.clamp(12.0, 20.0),
+              6.h.clamp(4.0, 8.0),
+            ),
+      padding: EdgeInsets.all(4.r.clamp(3.0, 6.0)),
       decoration: BoxDecoration(
         color: floating
             ? theme.colorScheme.surface.withValues(alpha: 0.94)
             : appColors.surfaceSubtle,
-        borderRadius: BorderRadius.circular(15.r),
+        borderRadius: BorderRadius.circular(15.r.clamp(12.0, 18.0)),
         border: Border.all(
           color: floating
               ? appColors.accentGold.withValues(alpha: 0.36)

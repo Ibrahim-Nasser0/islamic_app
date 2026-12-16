@@ -43,6 +43,8 @@ class EidAudioState extends Equatable {
 
 /// Manages compressed Eid Takbeerat playback lifecycle with loop and AudioFocus safety.
 class EidAudioCubit extends Cubit<EidAudioState> {
+  static final ValueNotifier<bool> globalIsPlaying = ValueNotifier(false);
+  static EidAudioCubit? activeCubit;
   static const String _takbeerAsset = 'audio/seasonal/takbeerat_eid.mp3';
   AudioPlayer? _player;
   final List<StreamSubscription<dynamic>> _subs = [];
@@ -51,6 +53,7 @@ class EidAudioCubit extends Cubit<EidAudioState> {
   EidAudioCubit({AudioPlayer? player})
       : _player = player,
         super(const EidAudioState()) {
+    activeCubit = this;
     if (_player != null) _bindPlayerStreams(_player!);
   }
 
@@ -77,14 +80,15 @@ class EidAudioCubit extends Cubit<EidAudioState> {
       );
       _subs.add(
         player.onPlayerStateChanged.listen((s) {
-          if (!isClosed) {
-            emit(state.copyWith(isPlaying: s == PlayerState.playing));
-          }
+          final playing = s == PlayerState.playing;
+          globalIsPlaying.value = playing;
+          if (!isClosed) emit(state.copyWith(isPlaying: playing));
         }),
       );
       _subs.add(
         player.onPlayerComplete.listen((_) {
           if (!isClosed && !state.isLooping) {
+            globalIsPlaying.value = false;
             emit(state.copyWith(isPlaying: false, position: Duration.zero));
           }
         }),
@@ -169,6 +173,8 @@ class EidAudioCubit extends Cubit<EidAudioState> {
         debugPrint('[EidAudioCubit] Dispose error: $e');
       }
     }
+    if (activeCubit == this) activeCubit = null;
+    globalIsPlaying.value = false;
     return super.close();
   }
 }

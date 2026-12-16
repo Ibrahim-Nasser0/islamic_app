@@ -5,11 +5,12 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_app/core/database/app_database.dart';
-import 'package:islamic_app/core/services/native/native_alarm_bridge_service.dart';
-import 'package:islamic_app/core/services/native/native_sync_coordinator.dart';
-import 'package:islamic_app/core/services/notification/post_prayer_schedule_calculator.dart';
 import 'package:islamic_app/core/theme/app_theme.dart';
 import 'package:islamic_app/features/home/domain/entities/prayer_time_entry.dart';
+import 'package:islamic_app/features/notifications/data/datasources/mobile_alarm_channel_gateway.dart';
+import 'package:islamic_app/features/notifications/data/sync/native_sync_coordinator.dart';
+import 'package:islamic_app/features/notifications/domain/entities/native_sync_records.dart';
+import 'package:islamic_app/features/notifications/domain/services/post_prayer_schedule_calculator.dart';
 import 'package:islamic_app/features/settings/data/datasources/settings_audio_store.dart';
 import 'package:islamic_app/features/settings/domain/entities/audio_reminder_prefs.dart';
 import 'package:islamic_app/features/settings/presentation/models/muadhin_option.dart';
@@ -21,22 +22,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/home_layout_fakes.dart';
 
-class _FakeBridgeWithCheckins extends NativeAlarmBridgeService {
-  final List<Map<String, String>> pendingCheckins;
+class _FakeGatewayWithCheckins extends MobileAlarmChannelGateway {
+  final List<NativePrayerCheckin> pendingCheckins;
   final List<Map<String, dynamic>> suppressedCalls = [];
 
-  _FakeBridgeWithCheckins(this.pendingCheckins)
+  _FakeGatewayWithCheckins(this.pendingCheckins)
       : super(platformSupportedOverride: true);
 
   @override
-  Future<List<Map<String, dynamic>>> consumeNativeDhikrUpdates() async => const [];
+  Future<List<NativeDhikrUpdate>> consumeNativeDhikrUpdates() async => const [];
 
   @override
   Future<int> consumeSalawatCount() async => 0;
 
   @override
-  Future<List<Map<String, String>>> consumePrayerCheckins() async {
-    final copy = List<Map<String, String>>.from(pendingCheckins);
+  Future<List<NativePrayerCheckin>> consumePrayerCheckins() async {
+    final copy = List<NativePrayerCheckin>.from(pendingCheckins);
     pendingCheckins.clear();
     return copy;
   }
@@ -118,15 +119,15 @@ void main() {
       final afterDouble = await db.worshipStatsDao.getPrayerLogForDate(todayKey);
       expect(afterDouble?.dhuhrDone, isTrue);
 
-      final bridge = _FakeBridgeWithCheckins([
-        {'dateKey': todayKey, 'prayerKey': 'asr'},
+      final gateway = _FakeGatewayWithCheckins([
+        NativePrayerCheckin(dateKey: todayKey, prayerKey: 'asr'),
       ]);
-      final repo = WorshipStatsRepositoryImpl(dao: db.worshipStatsDao, nativeBridge: bridge);
-      final checkinCubit = WorshipCheckinCubit(repository: repo, nativeBridge: bridge);
+      final repo = WorshipStatsRepositoryImpl(dao: db.worshipStatsDao, gateway: gateway);
+      final checkinCubit = WorshipCheckinCubit(repository: repo, gateway: gateway);
       addTearDown(checkinCubit.close);
 
       final sync = NativeSyncCoordinator(
-        bridge: bridge,
+        gateway: gateway,
         azkarLocalDataSource: FakeAzkarLocalDataSource(),
         worshipStatsDao: db.worshipStatsDao,
         worshipCheckinCubit: checkinCubit,
@@ -137,7 +138,7 @@ void main() {
 
       await checkinCubit.togglePrayer(PrayerType.maghrib);
       expect(
-        bridge.suppressedCalls.any((c) => c['prayerKey'] == 'maghrib' && c['suppressed'] == true),
+        gateway.suppressedCalls.any((c) => c['prayerKey'] == 'maghrib' && c['suppressed'] == true),
         isTrue,
       );
     });

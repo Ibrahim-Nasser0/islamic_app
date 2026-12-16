@@ -9,12 +9,11 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/theme_cubit.dart';
 import 'core/di/injection_container.dart' as di;
 import 'core/localization/localization_manager.dart';
+import 'core/services/windows/windows_app_bootstrap.dart';
 import 'core/widgets/app_unfocus.dart';
-import 'core/services/native/native_sync_coordinator.dart';
-import 'core/services/notification/notification_service.dart';
-import 'core/services/notification/prayer_alarm_scheduler.dart';
-import 'core/services/notification/audio_reminders_scheduler.dart';
-import 'core/services/notification/azkar_alarm_scheduler.dart';
+import 'features/notifications/data/datasources/local_notifications_service.dart';
+import 'features/notifications/data/sync/native_sync_coordinator.dart';
+import 'features/notifications/domain/repositories/notification_scheduler_repository.dart';
 import 'features/settings/data/datasources/settings_local_data_source.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -22,15 +21,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
 
-  // Allow all orientations; adaptive layouts handle portrait and landscape
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-    DeviceOrientation.landscapeLeft,
-    DeviceOrientation.landscapeRight,
-  ]);
-
-  // Set system UI overlay style
+  await SystemChrome.setPreferredOrientations(DeviceOrientation.values);
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -38,14 +29,15 @@ void main() async {
     ),
   );
 
-  // Initialize dependency injection
+  // Initialize dependency injection & Windows desktop window/tray chrome
   await di.init();
+  await WindowsAppBootstrap.initializeBeforeRunApp(di.sl);
 
   // Bind native lockscreen deep links & initialize notifications safely without blocking launch
   final syncCoordinator = di.sl<NativeSyncCoordinator>();
   syncCoordinator.bindForegroundRouteHandler();
 
-  final notificationService = di.sl<NotificationService>();
+  final notificationService = di.sl<LocalNotificationsService>();
   try {
     await notificationService
         .init(
@@ -105,7 +97,7 @@ void main() async {
 
 Future<void> _bootstrapPostFrameServices({
   required NativeSyncCoordinator syncCoordinator,
-  required NotificationService notificationService,
+  required LocalNotificationsService notificationService,
 }) async {
   try {
     await syncCoordinator.syncPendingDhikrUpdates();
@@ -118,13 +110,12 @@ Future<void> _bootstrapPostFrameServices({
     try {
       await notificationService.requestPermissions();
     } catch (e) {
-      debugPrint('NotificationService requestPermissions error: $e');
+      debugPrint('LocalNotificationsService requestPermissions error: $e');
     }
   }
 
   try {
-    final scheduler = di.sl<PrayerAlarmScheduler>();
-    final azkarScheduler = di.sl<AzkarAlarmScheduler>();
+    final scheduler = di.sl<NotificationSchedulerRepository>();
     final loc = settingsDs.getLocation();
     await scheduler.schedulePrayerAlarms(
       latitude: loc.lat,
@@ -134,10 +125,10 @@ Future<void> _bootstrapPostFrameServices({
       preAlertEnabled: settingsDs.getPrayerNotification() &&
           settingsDs.getPrePrayerNotification(),
     );
-    await azkarScheduler.scheduleDailyAzkar(
+    await scheduler.scheduleDailyAzkar(
       enabled: settingsDs.getAzkarNotification(),
     );
-    await di.sl<AudioRemindersScheduler>().syncAll();
+    await scheduler.syncAudioReminders();
   } catch (e) {
     debugPrint('Scheduler bootstrap error: $e');
   }
@@ -149,10 +140,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.sizeOf(context);
-    // Cap ScreenUtil scale factor on wide/tablet viewports so .w/.sp stay balanced.
-    final adaptiveDesignSize = screenSize.width > 450
-        ? Size(screenSize.width / 1.15, screenSize.height / 1.15)
-        : const Size(375, 812);
+    final adaptiveDesignSize = WindowsAppBootstrap.designSizeFor(screenSize);
 
     return BlocProvider(
       create: (_) => di.sl<ThemeCubit>(),
@@ -163,6 +151,12 @@ class MyApp extends StatelessWidget {
         builder: (context, child) {
           return BlocBuilder<ThemeCubit, ThemeMode>(
             builder: (context, themeMode) {
+              WindowsAppBootstrap.syncThemeAndLocale(
+                di.sl,
+                themeMode: themeMode,
+                locale: context.locale,
+                platformBrightness: MediaQuery.platformBrightnessOf(context),
+              );
               return MaterialApp(
                 navigatorKey: AppRouter.navigatorKey,
                 title: 'Noorak',
@@ -187,7 +181,9 @@ class MyApp extends StatelessWidget {
                         maxScaleFactor: 1.25,
                       ),
                     ),
-                    child: AppUnfocus(child: child ?? const SizedBox.shrink()),
+                    child: WindowsAppBootstrap.wrapDesktopTickerGate(
+                      AppUnfocus(child: child ?? const SizedBox.shrink()),
+                    ),
                   );
                 },
               );

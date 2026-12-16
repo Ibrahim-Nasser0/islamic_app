@@ -8,6 +8,7 @@ import '../errors/failure.dart';
 ///
 /// [Type] - Return type of the use case
 /// [Params] - Parameters required by the use case
+// ignore: avoid_types_as_parameter_names
 abstract class UseCase<Type, Params> {
   /// Executes the use case
   ///

@@ -7,10 +7,11 @@ import '../../../../../core/utils/extensions.dart';
 import '../../../../../core/utils/haptics.dart';
 import '../../../../../core/widgets/widgets.dart';
 
-/// Celestial Sanctuary AppBar with live count badge, refresh action, & Map/List segmented toggle.
+/// Celestial Sanctuary AppBar with live count badge, refresh action, & optional Map/List segmented toggle.
 class MosquesAppBar extends StatelessWidget implements PreferredSizeWidget {
   final int mosquesCount;
   final bool isMapView;
+  final bool showViewToggle;
   final ValueChanged<bool> onSelectMapView;
   final VoidCallback onRefresh;
 
@@ -18,12 +19,15 @@ class MosquesAppBar extends StatelessWidget implements PreferredSizeWidget {
     super.key,
     required this.mosquesCount,
     required this.isMapView,
+    this.showViewToggle = true,
     required this.onSelectMapView,
     required this.onRefresh,
   });
 
   @override
-  Size get preferredSize => Size.fromHeight(118.h);
+  Size get preferredSize => Size.fromHeight(
+        showViewToggle ? 118.h.clamp(114.0, 164.0) : 76.h.clamp(70.0, 92.0),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -104,15 +108,21 @@ class MosquesAppBar extends StatelessWidget implements PreferredSizeWidget {
                 ],
               ),
             ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(16.w, 2.h, 16.w, 8.h),
-              child: CustomSegmentedControl(
-                height: 38.h,
-                options: ['view_map'.tr(), 'view_list'.tr()],
-                selectedIndex: isMapView ? 0 : 1,
-                onValueChanged: (idx) => onSelectMapView(idx == 0),
+            if (showViewToggle)
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  16.w.clamp(12.0, 20.0),
+                  2.h.clamp(2.0, 4.0),
+                  16.w.clamp(12.0, 20.0),
+                  8.h.clamp(6.0, 10.0),
+                ),
+                child: CustomSegmentedControl(
+                  height: 38.h.clamp(36.0, 44.0),
+                  options: ['view_map'.tr(), 'view_list'.tr()],
+                  selectedIndex: isMapView ? 0 : 1,
+                  onValueChanged: (idx) => onSelectMapView(idx == 0),
+                ),
               ),
-            ),
             const GoldHairlineDivider(),
           ],
         ),

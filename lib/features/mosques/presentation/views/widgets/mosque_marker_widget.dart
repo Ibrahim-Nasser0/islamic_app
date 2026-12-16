@@ -1,7 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../core/theme/colors.dart';
 import '../../../../../core/utils/extensions.dart';
@@ -55,7 +54,7 @@ class MosqueMarkerWidget extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding: EdgeInsets.all(isSelected ? 7.r : 5.5.r),
+                padding: EdgeInsets.all(isSelected ? 7.0 : 5.5),
                 decoration: BoxDecoration(
                   gradient: isSelected
                       ? LinearGradient(
@@ -80,13 +79,13 @@ class MosqueMarkerWidget extends StatelessWidget {
                 ),
                 child: Icon(
                   FlutterIslamicIcons.locationMosque,
-                  size: isSelected ? 17.sp : 14.sp,
+                  size: isSelected ? 17.0 : 14.0,
                   color: iconColor,
                 ),
               ),
               RepaintBoundary(
                 child: CustomPaint(
-                  size: Size(8.w, 5.h),
+                  size: const Size(8, 5),
                   painter: _MarkerArrowPainter(
                     color: isSelected ? appColors.emeraldBevelBottom : borderColor,
                   ),

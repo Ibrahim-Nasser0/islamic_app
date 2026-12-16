@@ -1,10 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../../core/services/native/permission_readiness_cubit.dart';
-import '../../../../../core/widgets/permissions_checklist_sheet.dart';
+import '../../../../notifications/presentation/cubit/permission_readiness_cubit.dart';
+import '../../../../notifications/presentation/widgets/permissions_checklist_sheet.dart';
 import '../../cubit/settings_cubit.dart';
 import '../../cubit/settings_state.dart';
 import 'settings_location_card.dart';
@@ -104,19 +106,21 @@ class SettingsWorshipSection extends StatelessWidget {
             syncSalawat: true,
           ),
         ),
-        Gap(10.h),
-        SettingsLockscreenCard(
-          adhanLockscreen: state.adhanLockscreen,
-          isReliabilityOptimal: state.isReliabilityOptimal,
-          onLockscreenChanged: cubit.setAdhanLockscreen,
-          onPreviewAdhan: cubit.previewNativeAdhan,
-          onPreviewAzkar: cubit.previewNativeAzkar,
-          onFixPermissions: () => PermissionsChecklistSheet.show(
-            context,
-            context.read<PermissionReadinessCubit>(),
-            onUpdated: cubit.refreshReliability,
+        if (!Platform.isWindows) ...[
+          Gap(10.h),
+          SettingsLockscreenCard(
+            adhanLockscreen: state.adhanLockscreen,
+            isReliabilityOptimal: state.isReliabilityOptimal,
+            onLockscreenChanged: cubit.setAdhanLockscreen,
+            onPreviewAdhan: cubit.previewNativeAdhan,
+            onPreviewAzkar: cubit.previewNativeAzkar,
+            onFixPermissions: () => PermissionsChecklistSheet.show(
+              context,
+              context.read<PermissionReadinessCubit>(),
+              onUpdated: cubit.refreshReliability,
+            ),
           ),
-        ),
+        ],
         Gap(10.h),
         const SettingsWirdCard(),
         Gap(10.h),
